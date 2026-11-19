@@ -440,7 +440,7 @@ function AppSidebar() {
                   collapsed && 'md:flex-none md:justify-center md:px-0',
                   IS_DESKTOP && 'group-hover/sidebar:hidden',
                 )}
-                aria-label="Consistent home"
+                aria-label="Orbito home"
               >
                 <span className="workspace-brand-mark" aria-hidden="true">
                   <Layers3 className="size-[19px]" strokeWidth={1.8} />
@@ -451,7 +451,7 @@ function AppSidebar() {
                     collapsed && 'md:hidden',
                   )}
                 >
-                  Consistent
+                  Orbito
                 </h3>
               </button>
 

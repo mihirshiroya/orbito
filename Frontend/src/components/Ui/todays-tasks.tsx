@@ -69,7 +69,7 @@ export function TodaysTasks() {
 
   return (
     // Fixed container height
-    <div className="workspace-panel relative flex h-[360px] w-full flex-col overflow-hidden">
+    <div className="workspace-panel todays-tasks-panel relative flex h-[360px] min-h-0 w-full shrink-0 flex-col overflow-hidden">
       {/* Header */}
       <div className="relative z-10 flex shrink-0 items-center justify-between">
         <div className="min-w-0">
@@ -115,7 +115,7 @@ export function TodaysTasks() {
         </Empty>
       ) : (
         /* Scrollable Task List Area */
-        <div className="relative z-10 mt-4 min-h-0 flex-1 overflow-y-auto pr-1 no-scrollbar">
+        <div className="relative z-10 mt-4 min-h-0 flex-1 overflow-y-auto pr-1 no-scrollbar" role="region" aria-label="Today's tasks" tabIndex={0}>
           <div className="flex flex-col gap-4">
             {tasks.map((task) => {
               const done = task.status === "COMPLETED" || task.completedAt != null

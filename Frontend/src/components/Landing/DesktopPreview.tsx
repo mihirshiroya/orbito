@@ -69,7 +69,7 @@ export default function DesktopPreview() {
   return (
     <div
       className="c-desktop"
-      aria-label="Interactive Consistent desktop preview with example content"
+      aria-label="Interactive Orbito desktop preview with example content"
     >
       <div className="c-windowbar">
         <span className="c-windowdots" aria-hidden="true">
@@ -77,7 +77,7 @@ export default function DesktopPreview() {
           <i />
           <i />
         </span>
-        <span>consistent — a little better, every day</span>
+        <span>orbito — a little better, every day</span>
         <span className="c-window-icon">
           <Settings2 size={12} />
         </span>
@@ -88,7 +88,7 @@ export default function DesktopPreview() {
             <span className="c-brandmark">
               <Check size={16} strokeWidth={3} />
             </span>{" "}
-            consistent
+            orbito
           </div>
           <div className="c-workspace-name">
             <span>My workspace</span>

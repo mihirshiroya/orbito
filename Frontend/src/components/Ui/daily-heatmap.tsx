@@ -114,7 +114,7 @@ export function DailyHeatmap({
 
   return (
     <section
-      className="workspace-panel focus-heatmap flex h-full min-h-0 flex-col"
+      className="workspace-panel focus-heatmap focus-heatmap--daily flex h-full min-h-0 w-full flex-col"
       aria-labelledby="daily-heatmap-title"
     >
       <div className="flex shrink-0 flex-wrap items-start justify-between gap-3">

@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useMemo, useState, type CSSProperties } from 'react'
 import { type HeatCell, formatMinutes, localDayKey } from './analytics-data'
 import { HeatmapLegend, heatmapBackground } from './heatmap-legend'
 
@@ -33,7 +33,7 @@ export function WeeklyHeatmap({ cells, weeks = 12 }: { cells: HeatCell[]; weeks?
   }, [cells, weeks])
 
   return (
-    <section className="workspace-panel focus-heatmap flex h-full min-h-0 flex-col" aria-labelledby="weekly-heatmap-title">
+    <section className="workspace-panel focus-heatmap focus-heatmap--weekly flex h-full min-h-0 w-full flex-col" style={{ '--heatmap-columns': weeks } as CSSProperties} aria-labelledby="weekly-heatmap-title">
       <header>
         <h3 id="weekly-heatmap-title" className="text-heading-5 text-primary">Weekly heatmap</h3>
         <p className="heatmap-summary">{activeDays} active days · {formatMinutes(totalMinutes)} focused in the last {weeks} weeks</p>

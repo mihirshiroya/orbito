@@ -128,7 +128,7 @@ export function DatabaseSetup({
         <header className="flex flex-col">
           <div className="welcome-card-brand">
             <img src={logo} alt="" />
-            <span>Consistent</span>
+            <span>Orbito</span>
           </div>
           <span className="mb-3 flex items-center gap-2 text-xs text-muted-foreground"><Database size={14} aria-hidden="true" /> YOUR WORKSPACE STARTS HERE</span>
           <div className="flex flex-col gap-1.5">

@@ -203,7 +203,7 @@ const AuthLayout: React.FC<AuthLayoutProps> = ({
         {/* Card */}
         <div className="auth-card">
           <div className="mb-6 flex w-full items-center justify-center">
-                       <h3 className="text-heading-1 text-black text-pretty tracking-wider">Consistent</h3>
+                       <h3 className="text-heading-1 text-black text-pretty tracking-wider">Orbito</h3>
           </div>
           {/* Inner bordered box with handles wrapping the form */}
           <div className="auth-form-frame">

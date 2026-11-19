@@ -23,12 +23,12 @@ export function Brand({ footer = false }: { footer?: boolean }) {
     <Link
       to="/"
       className={`c-brand ${footer ? "c-brand-footer" : ""}`}
-      aria-label="Consistent home"
+      aria-label="Orbito home"
     >
       <span className="c-brandmark">
         <Layers size={19} strokeWidth={2.5} />
       </span>
-      consistent<span className="c-brand-period">.</span>
+      orbito<span className="c-brand-period">.</span>
     </Link>
   );
 }
@@ -67,7 +67,7 @@ export function IntroSection() {
           </span>
         </div>
         <div className="c-intro-quote">
-          <span className="c-eyebrow">THE CONSISTENT WAY</span>
+          <span className="c-eyebrow">THE ORBITO WAY</span>
           <span className="c-big-quote">“</span>
           <p>
             You don&apos;t need to change everything.
@@ -398,14 +398,14 @@ export function ForYouSection() {
 export function FaqSection() {
   const questions = [
     {
-      question: "What is Consistent?",
+      question: "What is Orbito?",
       answer:
-        "Consistent is a calm productivity workspace for your tasks, projects, notes, and focus sessions. It brings the everyday tools you need into one place, so you can spend less energy organizing and more energy doing.",
+        "Orbito is a calm productivity workspace for your tasks, projects, notes, and focus sessions. It brings the everyday tools you need into one place, so you can spend less energy organizing and more energy doing.",
     },
     {
-      question: "Is Consistent a desktop app?",
+      question: "Is Orbito a desktop app?",
       answer:
-        "Yes. Consistent is being built as a desktop companion, with a floating focus timer and a workspace for your daily work. Desktop downloads are being prepared; you can create an account and explore the web workspace today.",
+        "Yes. Orbito is being built as a desktop companion, with a floating focus timer and a workspace for your daily work. Desktop downloads are being prepared; you can create an account and explore the web workspace today.",
     },
     {
       question: "Can I keep my notes and projects together?",
@@ -420,7 +420,7 @@ export function FaqSection() {
     {
       question: "Do I need a perfect routine to get started?",
       answer:
-        "Not at all. Add one task, write down one idea, or start one focus session. Consistent is built around returning to what matters—not keeping up with an impossible routine.",
+        "Not at all. Add one task, write down one idea, or start one focus session. Orbito is built around returning to what matters—not keeping up with an impossible routine.",
     },
   ];
   return (
@@ -450,7 +450,7 @@ export function FaqSection() {
       </div>
       <div className="c-faq-list">
         {questions.map(({ question, answer }, index) => (
-          <details key={question} name="consistent-faq" open={index === 0}>
+          <details key={question} name="orbito-faq" open={index === 0}>
             <summary>
               <span>{String(index + 1).padStart(2, "0")}</span>
               <h3>{question}</h3>
@@ -510,11 +510,11 @@ export function BottomSection() {
           </div>
         </div>
         <div className="c-footer-wordmark" aria-hidden="true">
-          consistent<span>®</span>
+          orbito<span>®</span>
         </div>
         <div className="c-footer-bottom">
           <span>
-            © {new Date().getFullYear()} Consistent. A little progress, every
+            © {new Date().getFullYear()} Orbito. A little progress, every
             day.
           </span>
           <span>Thoughtfully made. Intentionally simple.</span>

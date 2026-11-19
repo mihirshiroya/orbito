@@ -228,7 +228,7 @@ export function SessionHistory() {
       {/* Progress */}
       {/* Progress */}
 <section className="workspace-panel">
-  <div className="mb-4 flex items-center justify-between gap-4">
+  <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
     <h2 className="text-md font-semibold capitalize tracking-wider text-foreground">
       Progress
     </h2>
@@ -263,7 +263,7 @@ export function SessionHistory() {
 
       {/* Timeline chart panel */}
       <section className="workspace-panel">
-        <div className="mb-6 flex items-center justify-between mb-4">
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
           <h2 className="text-md font-semibold capitalize tracking-wider text-foreground">
             Timeline
           </h2>
@@ -283,7 +283,9 @@ export function SessionHistory() {
       {/* Two-column layout */}
       <div className="dashboard-row grid grid-cols-1 lg:h-[500px] lg:grid-cols-2">
         {/* Sessions */}
-        <section className="workspace-panel min-h-0 overflow-y-auto no-scrollbar">
+        <div className="dashboard-divided-block min-h-0">
+          <PixelDivider orientation="vertical" />
+          <section className="workspace-panel min-h-0 overflow-y-auto no-scrollbar">
           <h2 className="text-md font-semibold capitalize tracking-wider text-foreground mb-4">
             Sessions
           </h2>
@@ -322,7 +324,8 @@ export function SessionHistory() {
               )
             )}
           </ol>
-        </section>
+          </section>
+        </div>
 
         {/* By task */}
         <section className="workspace-panel min-h-0 overflow-y-auto no-scrollbar">

@@ -848,7 +848,7 @@ const KanbanColumn = memo(
   }: KanbanColumnProps) {
     return (
       <div
-        className="kumo-board-column h-[calc(100vh-220px)] min-h-[500px] min-w-0"
+        className="kumo-board-column min-h-[320px] min-w-0"
       >
         <PixelDivider orientation="vertical" />
     
@@ -914,7 +914,7 @@ const KanbanColumn = memo(
 
 
 
-        {/* Scrollable task area */}
+        {/* Task area */}
         <Droppable
           droppableId={status}
           isDropDisabled={
@@ -932,8 +932,6 @@ const KanbanColumn = memo(
               {...provided.droppableProps}
               className={[
                 "min-h-0 flex-1 bg-[var(--sidebar-bg)]",
-                "overflow-y-auto no-scrollbar",
-                "overflow-x-hidden",
                 "flex flex-col gap-3",
                 "p-2",
                 "bg-sidebar",

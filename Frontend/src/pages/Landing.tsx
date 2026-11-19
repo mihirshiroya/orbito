@@ -31,7 +31,7 @@ export default function Landing() {
     { name: "FAQs", href: "#faq" },
   ];
   return (
-    <div className="consistent-landing" id="top">
+    <div className="orbito-landing" id="top">
       <a className="c-skip-link" href="#main">
         Skip to content
       </a>
@@ -39,7 +39,7 @@ export default function Landing() {
         <section className="c-hero" aria-labelledby="c-hero-title">
           <img
             className="c-hero-image"
-            src="/consistent-sky.png"
+            src="/orbito-sky.png"
             alt=""
             fetchPriority="high"
           />
@@ -111,7 +111,7 @@ export default function Landing() {
                 Find your everyday flow <ArrowUpRight size={17} />
               </Link>
               <a href="#workspace" className="c-button c-button-glass">
-                Meet Consistent <ArrowDown size={15} />
+                Meet Orbito <ArrowDown size={15} />
               </a>
             </div>
             <span className="c-hero-platform">
