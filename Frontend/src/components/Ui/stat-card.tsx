@@ -28,7 +28,7 @@ export function StatCard({
   const periodLabel = mode === 'today' ? 'yesterday' : 'last week'
 
   return (
-    <div className="workspace-metric">
+    <div className="workspace-metric" data-trend={trend}>
       <div className="flex items-center justify-between gap-3">
         <span className="workspace-metric-label">{metric.label}</span>
         <span className="workspace-metric-icon" aria-hidden="true">
