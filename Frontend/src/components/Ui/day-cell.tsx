@@ -28,7 +28,7 @@ export function DayCell({
   return (
     <div
       className={cn(
-        "group relative flex min-h-28 flex-col gap-1 border-b border-r border-soft p-1.5 transition-colors sm:min-h-32 sm:p-2",
+        "group relative flex min-w-0 flex-col gap-1 border-b border-r border-soft p-1.5 transition-colors sm:p-2",
         !inMonth && "bg-muted/30",
       )}
     >
@@ -36,14 +36,11 @@ export function DayCell({
         <span
           className={cn(
             "flex size-6 items-center justify-center rounded-full text-xs font-medium font-inter!",
-            today
-              ? "bg-primary text-primary-foreground"
-              : inMonth
-                ? "text-foreground"
-                : "text-slate-600/60",
+            today ? "bg-primary text-primary-foreground" : inMonth ? "text-foreground" : "text-slate-600/60",
           )}
+          aria-current={today ? "date" : undefined}
         >
-          {format(date, "d")}
+          <time dateTime={format(date, "yyyy-MM-dd")}>{format(date, "d")}</time>
         </span>
       </div>
 

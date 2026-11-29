@@ -12,6 +12,7 @@ import {
 } from "../../store/slices/taskSlice"
 
 import { TimerPanel } from "./timer-panel"
+import { TimerDial } from "./timer-dial"
 
 export function TimerWidget() {
   const {
@@ -109,18 +110,10 @@ export function TimerWidget() {
           {formatDuration(remaining)}
         </span>
 
-        {/* Progress circle */}
-        <div
-          className="hidden h-9 w-9 shrink-0 place-items-center sm:grid"
-          aria-hidden="true"
-          style={{
-            borderRadius: "9999px",
-            background: `conic-gradient(var(--color-primary) ${pct}%, var(--color-muted) 0)`,
-          }}
-        >
-          <span className="grid h-7 w-7 place-items-center rounded-full bg-card text-[10px] font-semibold tabular-nums text-foreground">
-            {pct}%
-          </span>
+        <div className="hidden w-10 shrink-0 sm:block" aria-hidden="true">
+          <TimerDial progress={pct} finished={isOvertime}>
+            <span className="text-[9px] font-semibold leading-none text-foreground tabular-nums">{pct}%</span>
+          </TimerDial>
         </div>
 
         {/* Actions */}

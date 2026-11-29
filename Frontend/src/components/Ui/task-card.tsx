@@ -10,6 +10,7 @@ import {
   MoreHorizontal,
   Pencil,
   Trash2,
+  FileText,
   CalendarDays,
   Briefcase,
 } from "lucide-react"
@@ -25,10 +26,18 @@ import {
   type Task,
   type TimerState,
 } from "../../store/slices/taskSlice"
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "./dropdown-menu"
+import { Progress } from "./progress"
 
 interface TaskCardProps {
   task: Task
   isActive: boolean
+  onViewDetails: (task: Task) => void
   onEdit: (task: Task) => void
   onDelete: (task: Task) => void
   showWorkspace?: boolean
@@ -77,13 +86,12 @@ function computeRemaining(task: Task, timer: TimerState) {
 export const TaskCard = memo(function TaskCard({
   task,
   isActive,
+  onViewDetails,
   onEdit,
   onDelete,
   showWorkspace = true,
   dragHandleProps,
 }: TaskCardProps) {
-  const [menuOpen, setMenuOpen] = useState(false)
-
   /**
    * IMPORTANT:
    *
@@ -274,6 +282,7 @@ export const TaskCard = memo(function TaskCard({
   <div
     className="relative flex shrink-0 items-center gap-1"
     onPointerDown={(e) => e.stopPropagation()}
+    onKeyDown={(e) => e.stopPropagation()}
   >
     <span
       className={[
@@ -286,56 +295,28 @@ export const TaskCard = memo(function TaskCard({
       {priorityMeta.label}
     </span>
 
-    <button
-      type="button"
-      onClick={(e) => {
-        e.stopPropagation()
-        setMenuOpen((open) => !open)
-      }}
-      className="grid size-7 shrink-0 place-items-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground"
-      aria-label="Task actions"
-      aria-expanded={menuOpen}
-      aria-haspopup="menu"
-    >
-      <MoreHorizontal className="size-3 rotate-90" />
-    </button>
-
-    {menuOpen && (
-      <div
-        role="menu"
-        onPointerDown={(e) => e.stopPropagation()}
-        className="absolute right-0 top-full z-50 mt-1 w-40 overflow-hidden border border-soft bg-canvas p-1 shadow-xl"
+    <DropdownMenu>
+      <DropdownMenuTrigger
+        aria-label={`Task actions for ${task.title}`}
+        className="grid size-7 shrink-0 place-items-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground"
       >
-        <button
-          type="button"
-          role="menuitem"
-          disabled={locked}
-          onClick={(e) => {
-            e.stopPropagation()
-            setMenuOpen(false)
-            onEdit(task)
-          }}
-          className="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm text-secondary transition-colors hover:bg-gray-tint hover:text-ink disabled:cursor-not-allowed disabled:opacity-40"
-        >
-          <Pencil className="size-4" />
+        <MoreHorizontal className="size-3 rotate-90" aria-hidden />
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end" className="w-40">
+        <DropdownMenuItem onClick={() => onViewDetails(task)}>
+          <FileText aria-hidden />
+          View details
+        </DropdownMenuItem>
+        <DropdownMenuItem disabled={locked} onClick={() => onEdit(task)}>
+          <Pencil aria-hidden />
           Edit
-        </button>
-
-        <button
-          type="button"
-          role="menuitem"
-          onClick={(e) => {
-            e.stopPropagation()
-            setMenuOpen(false)
-            onDelete(task)
-          }}
-          className="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm text-error transition-colors hover:bg-rose"
-        >
-          <Trash2 className="size-4" />
+        </DropdownMenuItem>
+        <DropdownMenuItem variant="destructive" onClick={() => onDelete(task)}>
+          <Trash2 aria-hidden />
           Delete
-        </button>
-      </div>
-    )}
+        </DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
   </div>
 </div>
 
@@ -422,37 +403,14 @@ export const TaskCard = memo(function TaskCard({
         <p className="mt-2 text-[11px] text-warning font-semibold">Available {startLabel}</p>
       )}
 
-      {/* Progress */}
-      {task.status !== "COMPLETED" &&
-        task.plannedDurationSeconds > 0 &&
-        (() => {
-          const spent = taskSpentSeconds(task, timer)
-
-          const progress = Math.min(
-            100,
-            Math.max(
-              0,
-              Math.floor((spent / task.plannedDurationSeconds) * 10) * 10,
-            ),
-          )
-
-          const completedSegments = progress / 10
-
-          return (
-            <div className="mt-4" aria-label={`${progress}% complete`}>
-              <div className="flex w-full gap-1 overflow-hidden">
-                {Array.from({ length: 10 }).map((_, index) => (
-                  <div
-                    key={index}
-                    className={`h-2 flex-1 origin-left border-[0.5px] border-soft transition-colors duration-300 ${
-                      index < completedSegments ? "bg-primary skew-x-20" : "bg-muted -skew-x-20 "
-                    }`}
-                  />
-                ))}
-              </div>
-            </div>
-          )
-        })()}
+      {task.status !== "COMPLETED" && task.plannedDurationSeconds > 0 && (
+        <Progress
+          value={(timeSpent / task.plannedDurationSeconds) * 100}
+          label={`Planned time used for ${task.title}`}
+          size="sm"
+          className="mt-4"
+        />
+      )}
 
       {/* Footer */}
       <div className="mt-3 flex items-center justify-between pt-2 text-[11px] text-muted-foreground font-inter!">

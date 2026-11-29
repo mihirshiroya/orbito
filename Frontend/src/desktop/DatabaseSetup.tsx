@@ -131,9 +131,9 @@ export function DatabaseSetup({
             <span>Orbito</span>
           </div>
           <span className="mb-3 flex items-center gap-2 text-xs text-muted-foreground"><Database size={14} aria-hidden="true" /> YOUR WORKSPACE STARTS HERE</span>
-          <div className="flex flex-col gap-1.5">
-            <h1 id={`${id}-title`} className="text-balance text-2xl font-semibold text-foreground">{copy.title}</h1>
-            <p className="text-pretty text-sm leading-relaxed text-muted-foreground">{copy.description}</p>
+          <div>
+            <h1 id={`${id}-title`} className="app-section-title app-page-title text-balance">{copy.title}</h1>
+            <p className="app-section-subtitle text-pretty">{copy.description}</p>
           </div>
         </header>
 

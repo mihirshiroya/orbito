@@ -309,6 +309,29 @@ func (s *Server) getTask(w http.ResponseWriter, r *http.Request) {
 	}{serializeTask(t, &spent), serializeSession(open)})
 }
 
+// GET /api/tasks/{taskId}/sessions lists the full history for one owned task.
+func (s *Server) getTaskFocusSessions(w http.ResponseWriter, r *http.Request) {
+	ctx := r.Context()
+	taskID, userID := urlParam(r, "taskId"), reqctx.UserID(ctx)
+	task, err := findOwnedTask(ctx, s.db, taskID, userID)
+	if err != nil {
+		s.taskServerError(w, err)
+		return
+	}
+	if task == nil {
+		httpx.Error(w, http.StatusNotFound, "Task not found")
+		return
+	}
+
+	sessions, err := listTaskSessions(ctx, s.db, taskID, userID)
+	if err != nil {
+		s.taskServerError(w, err)
+		return
+	}
+	w.Header().Set("Cache-Control", "private, no-store")
+	httpx.JSON(w, http.StatusOK, sessions)
+}
+
 // POST /api/tasks
 func (s *Server) createTask(w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()

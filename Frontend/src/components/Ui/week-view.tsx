@@ -47,8 +47,9 @@ export function WeekView({
                   <span
                     className={cn(
                       "flex size-6 items-center justify-center rounded-full text-sm font-semibold tabular-nums",
-                      isToday(day) ? "bg-primary text-primary-foreground" : "text-foreground"
+                      isToday(day) ? "bg-primary text-primary-foreground" : "text-foreground",
                     )}
+                    aria-current={isToday(day) ? "date" : undefined}
                   >
                     {format(day, "d")}
                   </span>

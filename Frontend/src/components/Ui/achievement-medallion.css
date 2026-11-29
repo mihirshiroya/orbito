@@ -1,0 +1,73 @@
+.achievement-medallion {
+  --medallion-outline: polygon(
+    24.03% 5.5%, 25.65% 3.09%, 27.52% 1.38%, 29.66% 0.34%, 32.06% 0%,
+    67.94% 0%, 70.34% 0.34%, 72.48% 1.38%, 74.35% 3.09%, 75.97% 5.5%,
+    97.03% 44.5%, 98.14% 47.25%, 98.51% 50%, 98.14% 52.75%, 97.03% 55.5%,
+    75.97% 94.5%, 74.35% 96.91%, 72.48% 98.63%, 70.34% 99.66%, 67.94% 100%,
+    32.06% 100%, 29.66% 99.66%, 27.52% 98.63%, 25.65% 96.91%, 24.03% 94.5%,
+    2.97% 55.5%, 1.86% 52.75%, 1.49% 50%, 1.86% 47.25%, 2.97% 44.5%
+  );
+  --medallion-neutral: #85868d;
+  --medallion-enamel: var(--medallion-neutral);
+  --medallion-reveal: var(--medallion-progress, 0%);
+  --medallion-accent: color-mix(in srgb, var(--medallion-tier, var(--medallion-neutral)) 70%, var(--medallion-neutral));
+  position: relative;
+  display: inline-grid;
+  flex: none;
+  inline-size: var(--achievement-medallion-size, 80px);
+  max-inline-size: 100%;
+  aspect-ratio: 8 / 7;
+  filter: drop-shadow(0 1px 1px #11182433) drop-shadow(0 3px 3px #11182426);
+}
+
+.dark .achievement-medallion {
+  --medallion-neutral: #737a89;
+}
+
+.achievement-medallion[data-unlocked='true'] {
+  --medallion-enamel: var(--medallion-tier, #69788f);
+}
+
+.achievement-medallion-rim,
+.achievement-medallion-rim::after,
+.achievement-medallion-face {
+  position: absolute;
+  clip-path: var(--medallion-outline);
+}
+
+.achievement-medallion-rim {
+  inset: 0;
+  background:
+    conic-gradient(var(--medallion-accent) 0% var(--medallion-reveal), transparent var(--medallion-reveal) 100%),
+    linear-gradient(148deg, color-mix(in srgb, var(--medallion-enamel) 68%, #fff), var(--medallion-enamel) 56%, color-mix(in srgb, var(--medallion-enamel) 84%, #172131));
+}
+
+.achievement-medallion-rim::after {
+  inset: 5%;
+  background: linear-gradient(150deg, var(--medallion-enamel), color-mix(in srgb, var(--medallion-enamel) 76%, #172131));
+  content: '';
+}
+
+.achievement-medallion-face {
+  inset: 11%;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(
+    150deg,
+    color-mix(in srgb, var(--medallion-enamel) 61%, #151b27),
+    color-mix(in srgb, var(--medallion-enamel) 43%, #111723)
+  );
+  color: #f8faff;
+}
+
+.achievement-medallion-emblem {
+  inline-size: 54%;
+  block-size: 60%;
+}
+
+@media (forced-colors: active) {
+  .achievement-medallion-rim, .achievement-medallion-face { forced-color-adjust: none; }
+  .achievement-medallion-rim { background: CanvasText; }
+  .achievement-medallion-rim::after { display: none; }
+  .achievement-medallion-face { background: Canvas; color: CanvasText; }
+}

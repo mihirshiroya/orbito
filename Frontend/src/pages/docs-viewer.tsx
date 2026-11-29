@@ -1,14 +1,14 @@
-import { useMemo, useState, useEffect, useRef, useCallback } from 'react'
+import { useMemo, useState, useEffect, useRef } from 'react'
 import { useSelector } from 'react-redux'
 import { useAppDispatch } from '../store'
 import { DocsCodeBlock, DocsWorkspaceHeader, DocsSidebarFooter, DocsSidebarHeader } from '../components/Ui/docs-screen'
 import { DocsNavTree } from '../components/Ui/docs-nav-tree'
+import { DocsToc } from '../components/Ui/docs-toc'
 import { DocsEmptyState } from '../components/Ui/docs-empty-set'
 import { INITIAL_DOCS, type Doc, type Topic, type Subtopic } from '../lib/docs-data'
 import { fetchDoc, selectDoc, selectDocStatus, selectFolders } from '../store/slices/notesSlice'
 import {
   ChevronRight,
-  FileText,
   ArrowRight,
   ArrowLeft,
   Home,
@@ -158,7 +158,7 @@ function DocsViewerContent({ folderId }: { folderId: string }) {
 
   const topic = doc.topics.find((item) => item.id === topicId) ?? doc.topics[0]
   const subtopic = topic?.subtopics.find((item) => item.id === subtopicId) ?? topic?.subtopics[0]
-  const { toc, activeTocId, setActiveTocId } = useDocsToc(mainScrollRef, subtopic?.content)
+  const { toc, scrollToHeading, navigation } = useDocsToc(mainScrollRef, subtopic?.content)
 
   // ---------------------------------------------------------------------------
   // ALL SUBTOPICS + PREVIOUS / NEXT
@@ -195,38 +195,19 @@ function DocsViewerContent({ folderId }: { folderId: string }) {
     setSubtopicId(targetSubtopic?.id ?? '')
     setExpanded((old) => ({ ...old, [nextTopic.id]: true }))
     setMobileOpen(false)
-    setActiveTocId(null)
-
-    mainScrollRef.current?.scrollTo({ top: 0, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' })
+    mainScrollRef.current?.scrollTo({ top: 0, behavior: 'instant' })
 
     window.history.replaceState(null, '', `#${targetSubtopic?.id ?? nextTopic.id}`)
   }
 
   // ---------------------------------------------------------------------------
-  // SCROLL TO TOC SECTION
+  // SCROLL TO SEARCH RESULT
   // ---------------------------------------------------------------------------
-
-  const scrollTo = useCallback((id: string) => {
-    const container = mainScrollRef.current
-    const element = document.getElementById(id)
-    if (!container || !element) return
-
-    setActiveTocId(id)
-
-    const containerRect = container.getBoundingClientRect()
-    const elementRect = element.getBoundingClientRect()
-    const targetTop = container.scrollTop + (elementRect.top - containerRect.top) - 24
-
-    container.scrollTo({ top: Math.max(targetTop, 0), behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' })
-    window.history.replaceState(null, '', `#${id}`)
-    element.setAttribute('tabindex', '-1')
-    element.focus({ preventScroll: true })
-  }, [setActiveTocId])
 
   useEffect(() => {
     if (!pendingSearch || subtopic?.id !== pendingSearch.subtopic.id || topic?.id !== pendingSearch.topic.id) return
     if (pendingSearch.anchorId) {
-      scrollTo(pendingSearch.anchorId)
+      scrollToHeading(pendingSearch.anchorId)
     } else {
       mainScrollRef.current?.scrollTo({ top: 0, behavior: 'instant' })
       const title = mainScrollRef.current?.querySelector('h1')
@@ -234,7 +215,7 @@ function DocsViewerContent({ folderId }: { folderId: string }) {
       title?.focus({ preventScroll: true })
     }
     setPendingSearch(null)
-  }, [pendingSearch, subtopic?.id, topic?.id, scrollTo])
+  }, [pendingSearch, subtopic?.id, topic?.id, scrollToHeading])
 
   const openSearchResult = (result: SearchResult) => {
     setTopicId(result.topic.id)
@@ -336,7 +317,7 @@ function DocsViewerContent({ folderId }: { folderId: string }) {
           ref={mainScrollRef}
           className="min-h-0 min-w-0 flex-1 overflow-y-auto overscroll-contain bg-docs-paper"
         >
-          <div className="mx-auto w-full max-w-[900px] px-6 pb-12 pt-6 md:px-12 md:pb-16 md:pt-8 min-[1100px]:px-16 min-[1100px]:pt-9">
+          <div className="mx-auto flex min-h-full w-full max-w-[900px] flex-col px-6 pb-12 pt-6 md:px-12 md:pb-16 md:pt-8 min-[1100px]:px-16 min-[1100px]:pt-9">
             {/* BREADCRUMB */}
             <div className={`mb-6 flex flex-wrap items-center gap-2 text-[11px] font-medium md:mb-7 font-inter! ${MUTED}`}>
               <Link to="/notes" className={`transition-colors hover:text-docs-ink ${FOCUS}`}>
@@ -351,13 +332,12 @@ function DocsViewerContent({ folderId }: { folderId: string }) {
             </div>
 
             {/* PAGE HEADER */}
-            <div className="mb-8">
-              <h1 className={`text-[clamp(26px,2.5vw,34px)] font-semibold leading-tight font-inter! capitalize [overflow-wrap:anywhere] ${INK}`}>
+            <header className="mb-8">
+              <h1 className="app-section-title app-page-title">
                 {subtopic?.title ?? 'Select a subtopic'}
               </h1>
-
-           
-            </div>
+              {subtopic?.description && <p className="app-section-subtitle">{subtopic.description}</p>}
+            </header>
 
             {/* CONTENT */}
             {subtopic?.content && subtopic.content.length > 0 ? (
@@ -365,7 +345,7 @@ function DocsViewerContent({ folderId }: { folderId: string }) {
                 {subtopic.content.map((item) => (
                   <section id={`content-${item.id}`} key={item.id} className="scroll-mt-6">
                     {!isMarkdownContent(item) && <div className="mb-4 flex items-center justify-between">
-                      <h2 className={`text-[18px] font-bold leading-normal [overflow-wrap:anywhere] ${INK}`}>
+                      <h2 className="app-section-title">
                         {item.title}
                       </h2>
                     </div>}
@@ -435,49 +415,14 @@ function DocsViewerContent({ folderId }: { folderId: string }) {
           </div>
         </main>
 
-        {/* RIGHT TOC */}
-        <aside
-          aria-label="On this page"
-          className="no-scrollbar hidden min-h-0 w-[200px] shrink-0 overflow-y-auto overscroll-contain py-9 pl-0 pr-6 min-[900px]:block"
-        >
-          <div>
-            <h2 className={`mb-[18px] flex items-center gap-[7px] text-[13px] font-semibold ${MUTED}`}>
-              <FileText size={13} /> On this page
-            </h2>
-
-            {toc.length > 0 ? (
-              <nav className={`border-l ${LINE} ml-1`}>
-                {toc.map((item) => {
-                  const isActive = activeTocId === item.id
-
-                  return (
-                    <button
-                      key={item.id}
-                      type="button"
-                      onClick={() => scrollTo(item.id)}
-                      aria-current={isActive ? 'location' : undefined}
-                      className={`relative flex w-full items-center bg-transparent px-3 py-2 text-left text-[11px] font-medium leading-relaxed transition-colors hover:text-docs-ink ${FOCUS} ${
-                        isActive ? INK : MUTED
-                      }`}
-                    >
-                      {isActive && (
-                        <span className="absolute -left-[2px] top-0 h-full w-[2px] bg-docs-accent rounded-2xl" />
-                      )}
-                      <span className="[overflow-wrap:anywhere] font-inter! capitalize">{item.title}</span>
-                    </button>
-                  )
-                })}
-              </nav>
-            ) : (
-              <DocsEmptyState
-                variant="sections"
-                size="sm"
-                title="No sections yet"
-                description="Sections will appear here once content is added."
-              />
-            )}
-          </div>
-        </aside>
+        <DocsToc
+          key={subtopic?.id}
+          entries={toc}
+          containerRef={mainScrollRef}
+          navigation={navigation}
+          onSelect={scrollToHeading}
+          className="no-scrollbar hidden min-h-0 w-[200px] shrink-0 overflow-y-auto overscroll-contain py-9 pl-2 pr-6 min-[900px]:block"
+        />
       </div>
 
       {/* MOBILE BACKDROP */}

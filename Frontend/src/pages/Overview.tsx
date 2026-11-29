@@ -74,12 +74,11 @@ export default function Overview() {
     <div className="workspace-overview">
       <div className="flex w-full flex-col gap-[clamp(1rem,3vw,1.75rem)]">
         <header className="workspace-overview-header flex w-full flex-wrap items-center justify-between gap-4">
-          <div className="flex flex-col gap-1">
-            <p className="workspace-eyebrow">Your workspace at a glance</p>
-            <h1 className="text-heading-3 text-primary text-balance !font-inter">
+          <div>
+            <h1 className="app-section-title app-page-title text-balance">
               {getGreeting(user?.firstName || "there")}
             </h1>
-            <p className="workspace-subtitle">A clear view of your focus, tasks, and progress.</p>
+            <p className="app-section-subtitle">A clear view of your focus, tasks, and progress.</p>
           </div>
 
           <div className="flex items-center gap-2">

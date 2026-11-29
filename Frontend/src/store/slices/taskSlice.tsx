@@ -92,17 +92,17 @@ export const STATUS_META: Record<
   { title: string; accent: string; tint: string }
 > = {
  TODO: {
-  title: "To Do",
+  title: "To do",
   accent: "var(--color-text-secondary)",
   tint: "var(--color-surface-soft)",
 },
   IN_PROGRESS: {
-    title: "In Progress",
+    title: "In progress",
     accent: "var(--color-primary)",
     tint: "var(--color-primary-soft)",
   },
   ON_HOLD: {
-    title: "On Hold",
+    title: "On hold",
     accent: "var(--color-warning)",
     tint: "var(--color-warning-soft)",
   },
@@ -331,6 +331,12 @@ interface ApiSession {
   startedAt: number | null
   endedAt: number | null
   committedSeconds: number
+}
+
+export type TaskFocusSession = ApiSession & { taskId: string; startedAt: number }
+
+export function getTaskFocusSessions(taskId: string, signal?: AbortSignal) {
+  return request<TaskFocusSession[]>(TASKS_API, `/${encodeURIComponent(taskId)}/sessions`, { signal })
 }
 
 /**

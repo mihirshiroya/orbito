@@ -53,7 +53,9 @@ export function CheckinCard({
           <h2 id="checkin-title" className="kumo-dialog-title">
             Still focusing?
           </h2>
-
+          <p id="checkin-desc" className="app-section-subtitle">
+            {"If you don't respond, this task will go on hold automatically."}
+          </p>
         </div>
 
         <button
@@ -68,9 +70,6 @@ export function CheckinCard({
 
       <div className={embedded ? 'flex min-h-0 flex-col' : 'kumo-dialog-card'}>
       <div className={embedded ? 'flex flex-col gap-4' : 'kumo-dialog-body'}>
-      {!embedded && <p id="checkin-desc" className="kumo-dialog-description">
-        {"If you don't respond, this task will be moved to On Hold automatically."}
-      </p>}
       <div className="flex h-10 min-w-0 shrink-0 items-center justify-center gap-2 rounded-md border border-soft bg-background px-3 text-center">
         <span className="flex min-w-0 max-w-[40%] items-center gap-1">
           <Folder className="h-3 w-3 shrink-0 text-muted-foreground" aria-hidden="true" />
@@ -92,31 +91,26 @@ export function CheckinCard({
         </span>
       </div>
 
-      <div className="flex flex-col items-center gap-4 pt-6 pb-2 text-primary">
-        <div className="w-full max-w-48" role="timer" aria-live="off">
-          <TimerDial progress={progress} finished={secondsLeft === 0}>
-            <RobotHead state="listening" size={26} color="currentColor" className="shrink-0" />
-
+      <div className="flex flex-col items-center gap-3 pb-2 pt-4">
+        <div className="w-full max-w-36" role="timer" aria-live="off">
+          <TimerDial progress={progress} finished={secondsLeft === 0} label="Time left to respond">
             <span
-              className="text-[36px] font-semibold leading-none text-primary tabular-nums"
+              className="focus-progress-countdown text-foreground"
               aria-label={`${secondsLeft} seconds until auto-pause`}
             >
               {countdownText}
             </span>
-
-            <span className="text-[9px] leading-3 font-semibold uppercase tracking-[2px] text-[#a3a3a3]">
-              Auto-pause
-            </span>
           </TimerDial>
         </div>
 
-        <div className="flex h-4 items-center justify-center gap-2 text-[10px] text-muted-foreground">
-          <span aria-hidden="true" className="h-3 w-3.5 shrink-0 bg-primary" />
-          <span>
-            <strong className="font-mono font-medium text-foreground">{formatDuration(spentSeconds)}</strong>{" "}
-            spent so far
-          </span>
-        </div>
+        <p className="flex items-center justify-center gap-1.5 text-xs text-muted-foreground">
+          <RobotHead state="listening" size={18} color="currentColor" className="shrink-0" />
+          Auto-pause
+        </p>
+        <p className="text-xs text-muted-foreground">
+          <strong className="font-mono font-medium text-foreground">{formatDuration(spentSeconds)}</strong>{" "}
+          spent so far
+        </p>
       </div>
 
       </div>

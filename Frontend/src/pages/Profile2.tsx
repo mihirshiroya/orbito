@@ -179,8 +179,8 @@ function ProductivityCard({
     <section className="border border-soft p-5 sm:p-6" aria-busy={loading}>
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h3 className="text-heading-5 text-primary">Daily productivity</h3>
-          <p className="mt-1 text-body-sm text-steel !font-semibold !font-inter">
+          <h3 className="app-section-title">Daily productivity</h3>
+          <p className="app-section-subtitle">
             {monthly ? `${monthly.avgTasksPerDay} tasks/day` : '—'}
           </p>
         </div>
@@ -306,8 +306,8 @@ function FocusTimeCard({
     <section className="border border-soft p-5 sm:p-6" aria-busy={loading}>
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h3 className="text-heading-5 text-primary">Focus time</h3>
-          <p className="mt-1 text-body-sm text-steel !font-semibold !font-inter">
+          <h3 className="app-section-title">Focus time</h3>
+          <p className="app-section-subtitle">
             {focus
               ? `${formatMinutes(focus.avgMinutesPerDay)}/day · ${formatMinutes(focus.totalMinutes)} total`
               : '—'}
@@ -654,7 +654,7 @@ export default function ProductivityProfile() {
 </section>
         <PixelDivider />
 
-        <AchievementsSection data={data} />
+        <AchievementsSection data={data} loading={status === 'idle' || loading} />
         <PixelDivider />
 
         <ProfileProjects projects={data?.projects ?? null} />

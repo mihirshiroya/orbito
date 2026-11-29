@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { AlertTriangle, CircleAlert, CircleCheck, Info, Loader2, X } from 'lucide-react'
+import { Progress } from './progress'
 
 export type AppToastType = 'success' | 'error' | 'warning' | 'info' | 'loading'
 
@@ -135,10 +136,11 @@ export function AppToast({ type, title, description, action, duration, showCount
       ) : null}
 
       {timed && !stopped ? (
-        <span
-          aria-hidden="true"
-          className="absolute bottom-0 left-0 h-0.5 rounded-full transition-[width] duration-100 ease-linear"
-          style={{ width: `${progress * 100}%`, backgroundColor: tone.color, opacity: footerVisible ? 0.9 : 0.5 }}
+        <Progress
+          value={progress * 100}
+          size="sm"
+          accent={tone.color}
+          className={`app-toast-countdown ${footerVisible ? 'opacity-90' : 'opacity-50'}`}
         />
       ) : null}
     </div>

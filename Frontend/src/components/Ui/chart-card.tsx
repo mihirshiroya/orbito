@@ -14,7 +14,10 @@ export function ChartCard({ title, subtitle, value, format = formatNumber, child
   return (
     <section aria-label={title} className={`work-card flex min-w-0 flex-col gap-5 p-5 sm:p-6 ${className}`}>
       <header className="flex flex-wrap items-start justify-between gap-3">
-        <div><h3 className="text-sm font-semibold">{title}</h3>{subtitle && <p className="mt-1 text-body-sm text-steel !font-semibold !font-inter">{subtitle}</p>}</div>
+        <div>
+          <h3 className="app-section-title">{title}</h3>
+          {subtitle && <p className="app-section-subtitle">{subtitle}</p>}
+        </div>
         {value !== undefined && <span className="text-2xl font-semibold tracking-tight tabular-nums">{format(animated)}</span>}
       </header>
       {children}

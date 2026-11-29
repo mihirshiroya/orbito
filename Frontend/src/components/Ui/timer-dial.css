@@ -1,0 +1,76 @@
+.focus-progress-dial {
+  --focus-progress-track: #c9c4d3;
+  --focus-progress-active: #6036bd;
+  position: relative;
+  display: grid;
+  container-type: inline-size;
+  flex-shrink: 0;
+  width: min(100%, 224px);
+  aspect-ratio: 1;
+}
+
+.dark .focus-progress-dial {
+  --focus-progress-track: #554e62;
+  --focus-progress-active: #b99bff;
+}
+
+.focus-progress-dial[data-finished='true'] { --focus-progress-active: #b43d52; }
+.dark .focus-progress-dial[data-finished='true'] { --focus-progress-active: #ff8fa8; }
+
+.focus-progress-arc,
+.focus-progress-reading {
+  grid-area: 1 / 1;
+}
+
+.focus-progress-arc {
+  align-self: start;
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.focus-progress-tick {
+  stroke: var(--focus-progress-track);
+  transition: stroke 150ms ease;
+}
+
+.focus-progress-tick[data-filled='true'] {
+  stroke: var(--focus-progress-active);
+}
+
+.focus-progress-reading {
+  display: flex;
+  align-self: center;
+  align-items: center;
+  flex-direction: column;
+  justify-content: center;
+  gap: 6px;
+  min-width: 0;
+  padding-inline: 16%;
+  text-align: center;
+}
+
+.focus-progress-countdown {
+  font-size: clamp(10px, 17cqi, 28px);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.focus-progress-countdown[data-long='true'] {
+  font-size: clamp(9px, 12cqi, 22px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .focus-progress-tick { transition: none; }
+}
+
+@media (forced-colors: active) {
+  .focus-progress-tick {
+    forced-color-adjust: none;
+    stroke: GrayText;
+  }
+
+  .focus-progress-tick[data-filled='true'] { stroke: Highlight; }
+}

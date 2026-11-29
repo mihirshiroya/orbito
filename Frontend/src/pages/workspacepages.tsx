@@ -33,7 +33,7 @@ export function ProjectPage() {
       <BoardView
         key={workspaceId}
         title={name}
-        description={name ? `All tasks for ${name}.` : undefined}
+        description={workspace ? workspace.description?.trim() || "Tasks in this project" : undefined}
         workspaceId={workspaceId}
       />
     </section>

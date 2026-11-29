@@ -1,4 +1,4 @@
-import { useId, useMemo, useState } from 'react'
+import { useId, useMemo, useState, type CSSProperties } from 'react'
 import { type HeatCell, formatMinutes, localDayKey } from './analytics-data'
 import { HEATMAP_LEVELS, HeatmapLegend } from './heatmap-legend'
 
@@ -9,6 +9,11 @@ function addDays(date: Date, days: number) {
   const next = new Date(date)
   next.setDate(next.getDate() + days)
   return next
+}
+
+function describeActivity(cell: HeatCell) {
+  const focused = `${formatMinutes(cell.minutes)} focused`
+  return cell.completed === undefined ? focused : `${cell.completed.toLocaleString()} tasks completed · ${focused}`
 }
 
 export function ActivityHeatmap({ cells, year }: { cells: HeatCell[]; year?: number }) {
@@ -44,11 +49,11 @@ export function ActivityHeatmap({ cells, year }: { cells: HeatCell[]; year?: num
   return (
     <section className="workspace-panel focus-heatmap" aria-labelledby={titleId}>
       <header>
-        <h3 id={titleId} className="text-heading-5 text-primary">Consistency heatmap</h3>
-        <p className="heatmap-summary">{activeDays} active days · {formatMinutes(totalMinutes)} focused in {currentYear}</p>
+        <h3 id={titleId} className="app-section-title">Consistency heatmap</h3>
+        <p className="app-section-subtitle">{activeDays} active days · {formatMinutes(totalMinutes)} focused in {currentYear}</p>
       </header>
       <div className="heatmap-scroll" role="region" aria-label={`${currentYear} focus calendar, scroll to see all months`} tabIndex={0}>
-        <div className="year-heatmap-grid" style={{ gridTemplateColumns: `28px repeat(${weeks.length}, minmax(8px, 1fr))` }}>
+        <div className="heatmap-tiles year-heatmap-grid" style={{ '--heatmap-columns': weeks.length } as CSSProperties}>
           <span aria-hidden="true" />
           {weeks.map((_, index) => <span key={`month-${index}`} className="heatmap-axis heatmap-month">{monthLabels.get(index) ?? ''}</span>)}
           {DAYS.map((day, dayIndex) => (
@@ -59,9 +64,10 @@ export function ActivityHeatmap({ cells, year }: { cells: HeatCell[]; year?: num
                 if (!date) return <span key={`empty-${weekIndex}`} />
                 const key = localDayKey(date)
                 const cell = cellsByDate.get(key) ?? { date: key, value: 0, minutes: 0 }
-                const label = `${key}: ${formatMinutes(cell.minutes)} focused`
+                const label = `${key}: ${describeActivity(cell)}`
                 return (
                   <button key={key} type="button" className="heatmap-dot" aria-label={label} title={label}
+                    data-active={active?.date === key || undefined}
                     style={{ background: HEATMAP_LEVELS[Math.min(4, Math.max(0, Math.round(cell.value)))] }}
                     onMouseEnter={() => setActive(cell)} onMouseLeave={() => setActive(null)}
                     onFocus={() => setActive(cell)} onBlur={() => setActive(null)} />
@@ -72,7 +78,7 @@ export function ActivityHeatmap({ cells, year }: { cells: HeatCell[]; year?: num
         </div>
       </div>
       <footer className="heatmap-footer">
-        <span className="heatmap-axis" aria-live="polite">{active ? `${active.date} · ${formatMinutes(active.minutes)} focused` : 'Mon – Sun, top to bottom'}</span>
+        <span className="heatmap-axis" aria-live="polite">{active ? `${active.date} · ${describeActivity(active)}` : 'Mon – Sun, top to bottom'}</span>
         <HeatmapLegend />
       </footer>
     </section>

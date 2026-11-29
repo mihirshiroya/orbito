@@ -60,20 +60,8 @@ export function FunnelChartCard({
 
   return (
     <ChartCard
-      title={
-        <div className="flex items-center gap-2">
-          <h3
-        id="heatmap-title"
-        className="text-heading-5 text-primary"
-      >
-        Projects
-      </h3>
-          <span className="work-pill px-2 py-0.5 text-xs font-medium tabular-nums">
-            3
-          </span>
-        </div>
-      }
-      subtitle={active !== null ? stages[active]?.name : '12 tasks'}
+      title={title}
+      subtitle={active !== null ? stages[active]?.name : subtitle}
       value={active !== null ? stages[active]?.value : stages[0]?.value}
     >
       

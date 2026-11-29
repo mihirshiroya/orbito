@@ -1,101 +1,67 @@
-
 "use client"
 
-import type { ReactNode } from "react"
-import { format } from "date-fns"
-import {
-  Activity,
-  CalendarClock,
-  CalendarDays,
-  Clock,
-  Flag,
-  FolderOpen,
-  Hourglass,
-} from "lucide-react"
-
-import {
-  Sheet,
-  SheetContent,
-  SheetHeader,
-  SheetTitle,
-  SheetDescription,
-} from "./sheet"
-
+import { useId, useRef, type ReactNode } from "react"
+import { useSelector } from "react-redux"
+import { format, isSameDay, isValid } from "date-fns"
+import { Check, Clock3, FolderOpen, Pencil, Timer } from "lucide-react"
+import { useTaskFocusSessions, type TaskFocusSession } from "../../hooks/use-task-focus-sessions"
+import { getPriorityVisual, getWorkspaceVisual, STATUS_CONFIG, useWorkspaceMap, type Task } from "../../lib/tasks"
+import { formatCompact } from "../../lib/time"
+import { selectTimer, taskSpentSeconds, type TasksRootState } from "../../store/slices/taskSlice"
+import { Button } from "./button"
 import { Progress } from "./progress"
+import { Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle } from "./sheet"
+import "./task-detail-sheet.css"
 
-import {
-  getWorkspaceVisual,
-  getPriorityVisual,
-  useWorkspaceMap,
-  STATUS_CONFIG,
-  formatDurationLabel,
-  type Task,
-} from "../../lib/tasks"
-
-import { cn } from "../../lib/utills"
-
-function getPriorityClass(priority: Task["priority"]) {
-  switch (priority?.toLowerCase()) {
-    case "urgent":
-      return "badge-priority-urgent"
-    case "high":
-      return "badge-priority-high"
-    case "medium":
-      return "badge-priority-medium"
-    case "low":
-      return "badge-priority-low"
-    default:
-      return "badge-priority-default"
-  }
+function TaskDate({ value, fallback }: { value: number | null; fallback?: string }) {
+  const date = value == null ? null : new Date(value)
+  return date && isValid(date) ? (
+    <time dateTime={date.toISOString()}>{format(date, "MMM d, yyyy · h:mm a")}</time>
+  ) : <span className="task-detail-muted">{fallback}</span>
 }
 
-function formatDate(
-  value: number | null,
-  pattern = "EEE, MMM d, yyyy",
-) {
-  return value ? format(new Date(value), pattern) : null
-}
-
-function SectionHeading({
-  children,
-}: {
-  children: ReactNode
-}) {
+function DetailRow({ label, children }: { label: string; children: ReactNode }) {
   return (
-    <h3 className="text-[15px] font-bold font-inter! Capitalize text-muted-foreground">
-      {children}
-    </h3>
-  )
-}
-
-function PropertyRow({
-  icon: Icon,
-  label,
-  children,
-}: {
-  icon: typeof Clock
-  label: string
-  children: ReactNode
-}) {
-  return (
-    <div className="grid grid-cols-[8.5rem_1fr] items-center gap-3 py-2.5">
-      <dt className="flex items-center gap-2 text-xs text-steel font-semibold font-inter!">
-        <Icon className="size-3.5 shrink-0" aria-hidden="true" />
-        {label}
-      </dt>
-
-      <dd className="min-w-0 truncate text-xs font-bold font-inter! text-foreground">
-        {children}
-      </dd>
+    <div className="task-detail-property">
+      <dt>{label}</dt>
+      <dd>{children}</dd>
     </div>
   )
 }
 
-function Empty({ children }: { children: ReactNode }) {
+function SessionTimeline({ sessions, now }: { sessions: TaskFocusSession[]; now: number }) {
   return (
-    <span className="min-w-0 truncate text-xs font-bold font-inter! text-foreground">
-      {children}
-    </span>
+    <ol className="task-session-list" aria-label="Focus session history">
+      {sessions.map((session) => {
+        const start = new Date(session.startedAt)
+        const end = session.endedAt == null ? null : new Date(session.endedAt)
+        const seconds = end
+          ? session.committedSeconds
+          : Math.max(session.committedSeconds, Math.floor((now - session.startedAt) / 1000))
+        const Icon = end ? Check : Timer
+
+        return (
+          <li key={session.id} className="task-session-row" data-running={!end || undefined}>
+            <span className="task-session-marker" aria-hidden="true"><Icon size={14} /></span>
+            <div className="task-session-entry">
+              <span className="task-session-date">{format(start, "EEE, MMM d, yyyy")}</span>
+              <p className="task-session-time">
+                <time dateTime={start.toISOString()}>{format(start, "h:mm a")}</time>
+                {end ? (
+                  <>
+                    {" – "}
+                    <time dateTime={end.toISOString()}>
+                      {format(end, isSameDay(start, end) ? "h:mm a" : "MMM d, yyyy · h:mm a")}
+                    </time>
+                  </>
+                ) : <span className="task-session-running"> · In progress</span>}
+              </p>
+            </div>
+            <span className="task-session-duration">{formatCompact(seconds)}</span>
+          </li>
+        )
+      })}
+    </ol>
   )
 }
 
@@ -103,176 +69,116 @@ export function TaskDetailSheet({
   task,
   open,
   onOpenChange,
+  onEdit,
 }: {
   task: Task | null
   open: boolean
   onOpenChange: (open: boolean) => void
+  onEdit?: (task: Task) => void
 }) {
-  const workspaceMap = useWorkspaceMap()
+  const id = useId()
+  const editRequested = useRef(false)
+  const workspaces = useWorkspaceMap()
+  const history = useTaskFocusSessions(task?.id, open)
+  const taskTimer = useSelector((state: TasksRootState) => {
+    const timer = selectTimer(state)
+    return open && timer.taskId === task?.id ? timer : null
+  })
 
   if (!task) return null
 
-  const workspace = getWorkspaceVisual(
-    workspaceMap.get(task.workspaceId),
-  )
-
+  const workspace = getWorkspaceVisual(workspaces.get(task.workspaceId))
   const status = STATUS_CONFIG[task.status]
-  const priorityLabel = getPriorityVisual(task.priority).label
-
+  const priority = getPriorityVisual(task.priority)
   const planned = task.plannedDurationSeconds
-  const spent = task.actualDurationSeconds
-
-  const progress =
-    planned > 0
-      ? Math.min(100, Math.round((spent / planned) * 100))
-      : 0
-
-  const totalSegments = 10
-  const completedSegments = Math.round(
-    (progress / 100) * totalSegments,
-  )
-
-  const overrun = planned > 0 && spent > planned
-
-  const deadline = formatDate(task.deadlineDate)
-  const start = formatDate(
-    task.startDate,
-    "EEE, MMM d · h:mm a",
-  )
-  const created = formatDate(task.createdAt, "MMM d, yyyy")
-  const completed = formatDate(
-    task.completedAt,
-    "MMM d, yyyy · h:mm a",
-  )
+  const spent = taskTimer ? taskSpentSeconds(task, taskTimer) : task.actualDurationSeconds
+  const percent = planned > 0 ? spent / planned * 100 : 0
+  const sessions = history.data
+  const now = taskTimer?.now || history.dataUpdatedAt
+  const description = task.description?.trim()
 
   return (
-    <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent
-        side="right"
-        className="flex w-full flex-col gap-0 bg-canvas p-0 sm:max-w-md"
-      >
-        <SheetHeader className="gap-3 border-b border-soft p-5 pr-12">
-          <SheetTitle className="text-lg font-bold leading-snug text-balance capitalize font-inter!">
-            {task.title}
-          </SheetTitle>
-
-          <SheetDescription className="sr-only">
-            Task details for {task.title}
+    <Sheet
+      open={open}
+      onOpenChange={onOpenChange}
+      onOpenChangeComplete={(isOpen) => {
+        if (!isOpen && editRequested.current) {
+          editRequested.current = false
+          onEdit?.(task)
+        }
+      }}
+    >
+      <SheetContent side="right" className="task-detail-sheet">
+        <SheetHeader className="task-detail-header">
+          <SheetTitle className="task-detail-title">{task.title}</SheetTitle>
+          <SheetDescription className="task-detail-workspace">
+            <span aria-hidden="true" className="task-detail-workspace-icon" style={workspace.chipStyle}>
+              <FolderOpen size={13} />
+            </span>
+            {workspace.label}
           </SheetDescription>
         </SheetHeader>
 
-        <div className="flex flex-1 flex-col gap-6 overflow-y-auto p-5">
-          <section
-            className="flex flex-col gap-2"
-            aria-labelledby="task-description"
-          >
-            <SectionHeading>
-              <span id="task-description">Description</span>
-            </SectionHeading>
+        <div className="task-detail-body" role="region" aria-label="Task details" tabIndex={0}>
+          <ul className="task-detail-summary" aria-label="Task summary">
+            <li className="task-detail-chip task-detail-status" data-status={task.status}>
+              <span className="task-detail-status-dot" aria-hidden="true" />
+              {status.label}
+            </li>
+            <li className="task-detail-chip" style={priority.chipStyle}>{priority.label} priority</li>
+            <li className="task-detail-chip"><Clock3 size={13} aria-hidden="true" />{formatCompact(spent)} tracked</li>
+            {planned > 0 && <li className="task-detail-chip">{formatCompact(planned)} planned</li>}
+          </ul>
 
-            <p
-              className={cn(
-                " text-sm text-secondary font-semibold"
-              )}
-            >
-              {task.description || "No description provided."}
-            </p>
-          </section>
-
-          <section
-            className="flex flex-col gap-1"
-            aria-labelledby="task-properties"
-          >
-            <SectionHeading>
-              <span id="task-properties">Details</span>
-            </SectionHeading>
-
-            <dl className="">
-              <PropertyRow icon={Activity} label="Status">
-                {status.label}
-              </PropertyRow>
-
-              <PropertyRow icon={Flag} label="Priority">
-                <span
-                  className={cn(
-                    "px-2 py-0.5 text-[11px]",
-                    getPriorityClass(task.priority),
-                  )}
-                >
-                  {priorityLabel}
-                </span>
-              </PropertyRow>
-
-              <PropertyRow icon={FolderOpen} label="Workspace">
-                {workspace.label}
-              </PropertyRow>
-
-              <PropertyRow icon={CalendarClock} label="Start">
-                {start ?? <Empty>Not scheduled</Empty>}
-              </PropertyRow>
-
-              <PropertyRow icon={CalendarDays} label="Deadline">
-                {deadline ?? <Empty>No deadline</Empty>}
-              </PropertyRow>
+          <section aria-labelledby={`${id}-details`}>
+            <h3 id={`${id}-details`} className="app-section-title">Details</h3>
+            <dl className="task-detail-properties">
+              <DetailRow label="Scheduled start"><TaskDate value={task.startDate} fallback="Not scheduled" /></DetailRow>
+              <DetailRow label="Deadline"><TaskDate value={task.deadlineDate} fallback="No deadline" /></DetailRow>
+              {task.startedAt != null && <DetailRow label="First started"><TaskDate value={task.startedAt} /></DetailRow>}
+              {task.completedAt != null && <DetailRow label="Completed"><TaskDate value={task.completedAt} /></DetailRow>}
             </dl>
+            {description && <p className="task-detail-description"><span className="sr-only">Description </span>{description}</p>}
           </section>
 
-          <section
-            className="flex flex-col gap-3"
-            aria-labelledby="task-time"
-          >
-            <SectionHeading>
-              <span id="task-time">Time tracking</span>
-            </SectionHeading>
+          {planned > 0 && (
+            <section className="task-detail-tracking" aria-labelledby={`${id}-tracking`}>
+              <div className="task-detail-section-heading">
+                <h3 id={`${id}-tracking`} className="app-section-title">Time tracking</h3>
+                <span className="task-detail-muted">{Math.round(percent)}% of plan</span>
+              </div>
+              <Progress value={percent} label="Planned task time used" />
+            </section>
+          )}
 
-            <div className="flex flex-col gap-3">
-  <div className="grid grid-cols-2 gap-4">
-    <div className="flex flex-col gap-1">
-      <div className="flex items-center justify-between">
-        <span className="text-xs text-steel font-semibold">
-          Planned
-        </span>
-
-        <Clock
-          className="size-3.5 text-steel"
-          aria-hidden="true"
-        />
-      </div>
-
-      <span className="text-base font-semibold tabular-nums text-foreground">
-        {planned > 0 ? formatDurationLabel(planned) : "—"}
-      </span>
-    </div>
-
-    <div className="flex flex-col gap-1">
-      <div className="flex items-center justify-between">
-        <span className="text-xs text-steel font-semibold">
-          Spent
-        </span>
-
-        <Hourglass
-          className="size-3.5 text-steel"
-          aria-hidden="true"
-        />
-      </div>
-
-      <span className="text-base font-semibold tabular-nums text-foreground">
-        {formatDurationLabel(spent)}
-      </span>
-    </div>
-  </div>
-
-  {planned > 0 && (
-    <div className="flex flex-col gap-2">
-      <Progress
-        total={totalSegments}
-        completed={completedSegments}
-      />
-    </div>
-  )}
-</div>
+          <section aria-labelledby={`${id}-history`} aria-busy={history.isFetching}>
+            <div className="task-detail-section-heading">
+              <h3 id={`${id}-history`} className="app-section-title">Focus sessions</h3>
+              {sessions && <span className="task-detail-muted">{sessions.length} {sessions.length === 1 ? "session" : "sessions"}</span>}
+            </div>
+            {history.isError && (
+              <div className="task-session-state task-session-error">
+                <p role="alert">{sessions ? "Couldn’t refresh focus sessions." : "Couldn’t load focus sessions."}</p>
+                <Button variant="outline" size="sm" disabled={history.isFetching} onClick={() => void history.refetch()}>Retry</Button>
+              </div>
+            )}
+            {!sessions && !history.isError && <p className="task-session-state" role="status">Loading focus sessions…</p>}
+            {sessions && sessions.length === 0 && !history.isError && <p className="task-session-state">No focus sessions recorded.</p>}
+            {sessions && sessions.length > 0 && <SessionTimeline sessions={sessions} now={now} />}
           </section>
         </div>
+
+        <SheetFooter className="task-detail-footer">
+          <p className="task-detail-muted"><span>Created </span><TaskDate value={task.createdAt} fallback="—" /></p>
+          {onEdit && (
+            <Button size="lg" onClick={() => {
+              editRequested.current = true
+              onOpenChange(false)
+            }}>
+              <Pencil size={14} aria-hidden="true" />Edit task
+            </Button>
+          )}
+        </SheetFooter>
       </SheetContent>
     </Sheet>
   )

@@ -1,23 +1,33 @@
-import React from "react";
-import { cn } from "../../lib/utills"; // if you use a className utility
+import type { CSSProperties } from "react"
+import { cn } from "../../lib/utills"
+import "./progress.css"
 
-interface TaskProgressProps {
-  total: number;
-  completed: number;
+interface ProgressProps {
+  value: number
+  label?: string
+  size?: "sm" | "md" | "lg"
+  accent?: string
+  className?: string
 }
 
-export const Progress: React.FC<TaskProgressProps> = ({ total, completed }) => {
+export function Progress({ value, label, size = "md", accent, className }: ProgressProps) {
+  const percent = Number.isFinite(value) ? Math.min(100, Math.max(0, value)) : 0
+
   return (
-    <div className="flex gap-1 w-full">
-      {Array.from({ length: total }).map((_, idx) => (
-        <div
-          key={idx}
-          className={cn(
-            "h-2 flex-1 transition-colors duration-300 border skew-x-20 border-soft",
-            idx < completed ? "bg-primary" : "bg-surface-secondary"
-          )}
-        />
-      ))}
+    <div
+      className={cn("app-progress", className)}
+      data-size={size}
+      data-complete={percent === 100 || undefined}
+      style={accent ? { "--progress-accent": accent } as CSSProperties : undefined}
+      {...(label ? {
+        role: "progressbar",
+        "aria-label": label,
+        "aria-valuenow": Math.round(percent),
+        "aria-valuemin": 0,
+        "aria-valuemax": 100,
+      } : { "aria-hidden": true })}
+    >
+      <span className="app-progress-value" style={{ inlineSize: `${percent}%` }} aria-hidden="true" />
     </div>
-  );
-};
+  )
+}

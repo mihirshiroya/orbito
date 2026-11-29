@@ -94,9 +94,9 @@ export default function DesktopSettings() {
 
   return (
     <div className="mx-auto flex w-full max-w-3xl flex-col gap-6 pb-10">
-      <header className="flex flex-col gap-1">
-        <h1 className="text-balance text-2xl font-semibold text-foreground">Desktop settings</h1>
-        <p className="text-pretty text-sm text-muted-foreground">
+      <header>
+        <h1 className="app-section-title app-page-title text-balance">Desktop settings</h1>
+        <p className="app-section-subtitle text-pretty">
           Database connection, timer window, tray, shortcuts and startup behavior for this computer.
         </p>
       </header>
@@ -513,9 +513,9 @@ function Section({
         <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-primary-soft text-primary" aria-hidden="true">
           <Icon size={16} />
         </span>
-        <div className="flex flex-col gap-0.5">
-          <h2 id={id} className="text-base font-semibold text-foreground">{title}</h2>
-          {description && <p className="text-pretty text-sm text-muted-foreground">{description}</p>}
+        <div className="min-w-0">
+          <h2 id={id} className="app-section-title">{title}</h2>
+          {description && <p className="app-section-subtitle text-pretty">{description}</p>}
         </div>
       </div>
       <div className="flex flex-col divide-y divide-border">{children}</div>

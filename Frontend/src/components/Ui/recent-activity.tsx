@@ -108,9 +108,16 @@ export function RecentActivity({
           : "workspace-panel flex h-full flex-col"
       }
     >
-      {!isPanel && <h3 className="text-heading-5 text-primary">Recent activity</h3>}
+      {!isPanel && (
+        <header>
+          <h3 className="app-section-title">Recent activity</h3>
+          <p className="app-section-subtitle">
+            {items.length === 0 ? "No recent updates" : `${items.length} recent ${items.length === 1 ? "update" : "updates"}`}
+          </p>
+        </header>
+      )}
       {items.length === 0 ? (
-        <div className="flex min-h-0 flex-1 flex-col items-center justify-center py-8 text-center">
+        <div className="flex min-h-0 flex-1 flex-col items-center justify-center-safe py-8 text-center">
           <ThemedSvg
             raw={noResultsRaw}
             ariaLabel="No recent activity"

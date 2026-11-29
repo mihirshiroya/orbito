@@ -16,7 +16,6 @@ import {
 } from 'lucide-react'
 import { cn } from '../../lib/utills'
 import logo from '../../assets/logo.png'
-import ThemeSwitcher from '../../pages/ThemeSwitcher'
 
 type NavItem = {
   id: string

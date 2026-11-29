@@ -170,9 +170,14 @@ export function Notes() {
         {/* ----------------------------------------------------------------- */}
 
         <header className="workspace-toolbar workspace-page-heading flex items-center gap-3">
-          <h1 className="shrink-0 text-heading-3 text-primary text-balance !font-inter">
-            All Notes
-          </h1>
+          <div className="min-w-0">
+            <h1 className="app-section-title app-page-title">All notes</h1>
+            <p className="app-section-subtitle">
+              {!mounted
+                ? 'Loading folders…'
+                : `${filtered.length} ${filtered.length === 1 ? 'folder' : 'folders'}`}
+            </p>
+          </div>
 
           <div className="workspace-search ml-auto flex h-9 min-w-0 flex-1 items-center gap-2 border border-soft px-3 sm:max-w-xs !font-inter">
             <Search className="size-4 shrink-0 text-stone" />
@@ -203,7 +208,7 @@ export function Notes() {
         {/* Folder list                                                       */}
         {/* ----------------------------------------------------------------- */}
 
-        <div className="min-h-0 flex-1 overflow-y-auto">
+        <div className="flex min-h-0 flex-1 flex-col overflow-y-auto">
           {!mounted ? (
             <div className="dashboard-folder-grid grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4">
               {Array.from({ length: 5 }).map((_, index) => (
@@ -225,15 +230,15 @@ export function Notes() {
               ))}
             </div>
           ) : (
-            <div className="flex min-h-[320px] flex-col items-center justify-center border-b border-soft px-6 py-10 text-center">
+            <div className="flex min-h-[320px] flex-1 flex-col items-center justify-center-safe border-b border-soft px-6 py-10 text-center">
               <ThemedSvg
                 raw={isSearching ? noResultsRaw : journalRaw}
                 className="mb-4 h-32 w-32 [&>svg]:h-full [&>svg]:w-full"
               />
-              <h2 className="text-base font-medium text-ink">
+              <h2 className="app-section-title">
                 {isSearching ? 'No matching notes' : 'No notes found'}
               </h2>
-              <p className="mt-1 max-w-xs text-sm text-steel">
+              <p className="app-section-subtitle max-w-xs">
                 {isSearching
                   ? `Nothing matches "${query.trim()}". Try a different search.`
                   : 'Start a note to capture your thoughts and keep them organized.'}

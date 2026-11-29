@@ -39,15 +39,15 @@ const Security: React.FC = () => {
   return (
     <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
       <div className="mb-8">
-        <h1 className="text-3xl font-bold text-gray-900">Security Settings</h1>
-        <p className="mt-2 text-gray-600">
+        <h1 className="app-section-title app-page-title">Security settings</h1>
+        <p className="app-section-subtitle">
           Manage your password and security preferences.
         </p>
       </div>
 
       <div className="space-y-8">
         <Card>
-          <h2 className="text-lg font-semibold text-gray-900 mb-6">Change Password</h2>
+          <h2 className="app-section-title mb-6">Change password</h2>
           
           {user?.provider === 'GOOGLE' ? (
             <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
@@ -129,7 +129,7 @@ const Security: React.FC = () => {
 
         <Card>
           <div className="flex items-center justify-between mb-6">
-            <h2 className="text-lg font-semibold text-gray-900">Active Sessions</h2>
+            <h2 className="app-section-title">Active sessions</h2>
             <Button
               variant="danger"
               onClick={handleLogoutAll}
@@ -201,14 +201,14 @@ const Security: React.FC = () => {
               <svg className="mx-auto h-12 w-12 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
               </svg>
-              <h3 className="mt-2 text-sm font-medium text-gray-900">No active sessions</h3>
-              <p className="mt-1 text-sm text-gray-500">You don't have any active sessions.</p>
+              <h3 className="app-section-title mt-2">No active sessions</h3>
+              <p className="app-section-subtitle">You don't have any active sessions.</p>
             </div>
           )}
         </Card>
 
         <Card>
-          <h2 className="text-lg font-semibold text-gray-900 mb-6">Security Information</h2>
+          <h2 className="app-section-title mb-6">Security information</h2>
           
           <div className="space-y-4">
             <div className="flex items-start">
@@ -218,8 +218,8 @@ const Security: React.FC = () => {
                 </svg>
               </div>
               <div className="ml-3">
-                <h3 className="text-sm font-medium text-gray-900">Email Verification</h3>
-                <p className="text-sm text-gray-600">
+                <h3 className="app-section-title">Email verification</h3>
+                <p className="app-section-subtitle">
                   Your email address is {user?.isEmailVerified ? 'verified' : 'not verified'}
                 </p>
               </div>
@@ -232,8 +232,8 @@ const Security: React.FC = () => {
                 </svg>
               </div>
               <div className="ml-3">
-                <h3 className="text-sm font-medium text-gray-900">Authentication Method</h3>
-                <p className="text-sm text-gray-600">
+                <h3 className="app-section-title">Authentication method</h3>
+                <p className="app-section-subtitle">
                   You're using {user?.provider === 'GOOGLE' ? 'Google OAuth' : 'Email and Password'} to sign in
                 </p>
               </div>
@@ -246,8 +246,8 @@ const Security: React.FC = () => {
                 </svg>
               </div>
               <div className="ml-3">
-                <h3 className="text-sm font-medium text-gray-900">Account Status</h3>
-                <p className="text-sm text-gray-600">
+                <h3 className="app-section-title">Account status</h3>
+                <p className="app-section-subtitle">
                   Your account is {user?.isActive ? 'active' : 'inactive'}
                 </p>
               </div>

@@ -13,6 +13,7 @@ import {
 import { invoke, listen } from "./tauri"
 import { timerDisplay, useTimer, type LiveTimer } from "./timer-store"
 import type { DesktopPreferences, TimerAction } from "./types"
+import { TimerDial } from "../components/Ui/timer-dial"
 
 /**
  * Contents of the always-on-top floating window. Actions are relayed through
@@ -140,13 +141,18 @@ function FullView({ live, onCompact }: { live: LiveTimer; onCompact: () => void 
         ) : !state ? (
           <p className="pointer-events-none text-sm text-muted-foreground">Connecting to the timer...</p>
         ) : hasTask ? (
-          <div className="pointer-events-none flex flex-col gap-0.5">
-            <span
-              className={`font-mono text-4xl font-semibold leading-none tabular-nums ${display.overtime ? "text-destructive" : "text-foreground"}`}
-            >
-              {display.value}
-            </span>
-            <span className="truncate text-sm text-muted-foreground">{state.taskTitle}</span>
+          <div className="pointer-events-none flex flex-col items-center gap-0.5">
+            <div className="w-full max-w-[74px]">
+              <TimerDial progress={pct} finished={display.overtime} label="Planned focus time used">
+                <span
+                  className={`focus-progress-countdown ${display.overtime ? "text-destructive" : "text-foreground"}`}
+                  data-long={display.value.length > 5 || undefined}
+                >
+                  {display.value}
+                </span>
+              </TimerDial>
+            </div>
+            <span className="max-w-full truncate text-xs text-muted-foreground">{state.taskTitle}</span>
           </div>
         ) : (
           <p className="pointer-events-none text-pretty text-sm text-muted-foreground">
@@ -154,15 +160,6 @@ function FullView({ live, onCompact }: { live: LiveTimer; onCompact: () => void 
           </p>
         )}
       </section>
-
-      {hasTask && (
-        <div className="mx-4 h-1 shrink-0 overflow-hidden rounded-full bg-muted" aria-hidden="true">
-          <div
-            className={`h-full rounded-full transition-[width] duration-1000 ${display.overtime ? "bg-destructive" : "bg-primary"}`}
-            style={{ width: `${pct}%` }}
-          />
-        </div>
-      )}
 
       <footer className="flex shrink-0 items-center gap-2 p-3">
         <button

@@ -17,6 +17,7 @@ import {
 import {
   Sheet,
   SheetContent,
+  SheetDescription,
   SheetHeader,
   SheetTitle,
 } from "./sheet"
@@ -65,9 +66,12 @@ export function DayTasksSheet({
         className="w-full bg-canvas sm:max-w-sm"
       >
         <SheetHeader className="border-b border-soft pb-3">
-          <SheetTitle className="text-lg font-bold">
+          <SheetTitle>
             {format(date, "EEEE, MMMM d")}
           </SheetTitle>
+          <SheetDescription>
+            {tasks.length === 0 ? "No tasks scheduled" : `${tasks.length} ${tasks.length === 1 ? "task" : "tasks"} scheduled`}
+          </SheetDescription>
         </SheetHeader>
 
         <div className="flex flex-col gap-y-4 overflow-y-auto py-3">

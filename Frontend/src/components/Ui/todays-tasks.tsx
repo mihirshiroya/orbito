@@ -14,6 +14,7 @@ import {
 import { useTodayTasks } from "../../store/slices/taskSlice"
 import { ThemedSvg } from "../../lib/svg-theme"
 import getStartedRaw from "../../assets/01-streak-flame.svg?raw"
+import { Progress } from "./progress"
 
 function getPriorityClass(priority: string | undefined) {
   switch (priority?.toLowerCase()) {
@@ -68,14 +69,13 @@ export function TodaysTasks() {
     tasks.length > 0 ? Math.round((completedCount / tasks.length) * 100) : 0
 
   return (
-    // Fixed container height
-    <div className="workspace-panel todays-tasks-panel relative flex h-[360px] min-h-0 w-full shrink-0 flex-col overflow-hidden">
+    <div className="workspace-panel relative flex h-full min-h-[420px] w-full flex-col overflow-hidden">
       {/* Header */}
       <div className="relative z-10 flex shrink-0 items-center justify-between">
         <div className="min-w-0">
-          <h3 className="text-heading-5 text-primary">Today&apos;s tasks</h3>
+          <h3 className="app-section-title">Today&apos;s tasks</h3>
 
-          <p className="mt-1 text-body-sm text-steel !font-semibold !font-inter">
+          <p className="app-section-subtitle">
             {tasks.length === 0
               ? "No tasks scheduled"
               : `${completedCount} of ${tasks.length} complete`}
@@ -85,19 +85,13 @@ export function TodaysTasks() {
         <BookOpenCheck className="size-5 shrink-0 text-steel" aria-hidden="true" />
       </div>
 
-      {/* Progress */}
       {tasks.length > 0 && (
-        <div className="relative z-10 mt-4 h-1.5 w-full shrink-0 overflow-hidden rounded-notion-full bg-surface">
-          <div
-            className="h-full rounded-notion-full bg-primary transition-all duration-500"
-            style={{ width: `${pct}%` }}
-          />
-        </div>
+        <Progress value={pct} label="Today's task completion" className="mt-4" />
       )}
 
       {/* Empty state */}
       {tasks.length === 0 ? (
-        <Empty size="md" className="relative z-10 my-auto border-0 p-0">
+        <Empty size="md" className="relative z-10 min-h-0 border-0 p-0">
           <EmptyHeader>
             {/* Themed illustration replaces the icon */}
             <EmptyMedia variant="illustration">
@@ -115,7 +109,7 @@ export function TodaysTasks() {
         </Empty>
       ) : (
         /* Scrollable Task List Area */
-        <div className="relative z-10 mt-4 min-h-0 flex-1 overflow-y-auto pr-1 no-scrollbar" role="region" aria-label="Today's tasks" tabIndex={0}>
+        <div className="relative z-10 mt-4 min-h-0 flex-1 overflow-y-auto pr-1 contain-size no-scrollbar" role="region" aria-label="Today's tasks" tabIndex={0}>
           <div className="flex flex-col gap-4">
             {tasks.map((task) => {
               const done = task.status === "COMPLETED" || task.completedAt != null

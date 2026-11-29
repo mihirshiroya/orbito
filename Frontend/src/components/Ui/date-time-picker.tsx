@@ -1,15 +1,13 @@
 import { useCallback, useEffect, useId, useRef, useState } from "react"
-import {
-  addDays, addMonths, endOfMonth, endOfWeek, format, isAfter, isBefore, isSameDay, isSameMonth,
-  isToday, isValid, parse, startOfDay, startOfMonth, startOfWeek, subMonths,
-} from "date-fns"
-import { CalendarDays, ChevronDown, ChevronLeft, ChevronRight, Clock, X } from "lucide-react"
+import { format, isAfter, isBefore, isValid, parse, startOfDay, startOfMonth } from "date-fns"
+import { CalendarDays, ChevronDown, Clock, X } from "lucide-react"
+import { CalendarPeriodControls } from "./calendar-controls"
+import { CalendarDateGrid } from "./calendar-date-grid"
 import { AnchoredPopover } from "./popup"
 
 // Value formats match the native datetime-local / date inputs.
 const DATETIME_FORMAT = "yyyy-MM-dd'T'HH:mm"
 const DATE_FORMAT = "yyyy-MM-dd"
-const WEEKDAYS = ["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"]
 const HOURS = Array.from({ length: 12 }, (_, i) => i + 1)
 const MINUTES = Array.from({ length: 12 }, (_, i) => i * 5)
 
@@ -20,6 +18,7 @@ interface DateTimePickerProps {
   placeholder?: string
   minValue?: string
   maxValue?: string
+  rangeStart?: string
   defaultHour?: number
   mode?: "datetime" | "date"
   clearable?: boolean
@@ -35,14 +34,6 @@ function parseValue(value: string, valueFormat: string): Date | null {
   return isValid(d) ? d : null
 }
 
-function buildMonthGrid(month: Date): Date[] {
-  const start = startOfWeek(startOfMonth(month), { weekStartsOn: 1 })
-  const end = endOfWeek(endOfMonth(month), { weekStartsOn: 1 })
-  const days: Date[] = []
-  for (let d = start; !isBefore(end, d); d = addDays(d, 1)) days.push(d)
-  return days
-}
-
 export function DateTimePicker({
   value,
   onChange,
@@ -50,6 +41,7 @@ export function DateTimePicker({
   placeholder,
   minValue,
   maxValue,
+  rangeStart,
   defaultHour = 9,
   mode = "datetime",
   clearable = true,
@@ -59,6 +51,7 @@ export function DateTimePicker({
   showChevron = false,
 }: DateTimePickerProps) {
   const triggerRef = useRef<HTMLButtonElement>(null)
+  const dialogRef = useRef<HTMLDivElement>(null)
   const dialogId = useId()
   const [open, setOpen] = useState(false)
 
@@ -72,14 +65,24 @@ export function DateTimePicker({
 
   useEffect(() => {
     if (!open) return
-    const current = parseValue(value, valueFormat)
-    setDraft(current)
-    setViewMonth(startOfMonth(current ?? minDate ?? new Date()))
-    // Only re-sync when the popover opens.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    const frame = requestAnimationFrame(() => dialogRef.current?.focus({ preventScroll: true }))
+    return () => cancelAnimationFrame(frame)
   }, [open])
 
   const close = useCallback(() => setOpen(false), [])
+
+  function togglePicker() {
+    if (!open) {
+      setDraft(selected)
+      setViewMonth(startOfMonth(selected ?? minDate ?? new Date()))
+    }
+    setOpen(!open)
+  }
+
+  function dismiss() {
+    close()
+    triggerRef.current?.focus()
+  }
 
   function isDisabledDay(day: Date) {
     if (minDate && isBefore(day, startOfDay(minDate))) return true
@@ -102,11 +105,11 @@ export function DateTimePicker({
   const pickDay = (day: Date) => {
     if (dateOnly) {
       onChange(format(day, DATE_FORMAT))
-      setOpen(false)
-      triggerRef.current?.focus()
+      dismiss()
       return
     }
     setDraft(withTime(day, hour24, minute))
+    setViewMonth(startOfMonth(day))
   }
   const setHour12 = (h: number) => setDraft(withTime(draft ?? startOfDay(new Date()), (h % 12) + (isPM ? 12 : 0), minute))
   const setMinute = (m: number) => setDraft(withTime(draft ?? startOfDay(new Date()), hour24, m))
@@ -117,13 +120,12 @@ export function DateTimePicker({
 
   const commit = () => {
     onChange(draft ? format(draft, valueFormat) : "")
-    setOpen(false)
-    triggerRef.current?.focus()
+    dismiss()
   }
 
   const clear = () => {
     onChange("")
-    setOpen(false)
+    dismiss()
   }
 
   const jumpToNow = () => {
@@ -138,7 +140,6 @@ export function DateTimePicker({
     setViewMonth(startOfMonth(rounded))
   }
 
-  const days = buildMonthGrid(viewMonth)
   const draftTooEarly = !!(draft && minDate && isBefore(draft, minDate))
   const draftTooLate = !!(draft && maxDate && isAfter(draft, maxDate))
   const draftInvalid = draftTooEarly || draftTooLate
@@ -153,8 +154,8 @@ export function DateTimePicker({
           aria-expanded={open}
           aria-controls={dialogId}
           aria-labelledby={labelId}
-          onClick={() => setOpen((o) => !o)}
-          className={`flex h-9 w-full items-center gap-2.5 border border-soft bg-background px-3 ${clearable ? "pr-9" : "pr-3"} text-left text-sm outline-none transition hover:bg-muted/60 focus-visible:ring-2 focus-visible:ring-ring ${open ? "ring-2 ring-ring" : ""} ${triggerClassName}`}
+          onClick={togglePicker}
+          className={`calendar-trigger flex h-9 w-full items-center gap-2.5 border border-soft bg-background px-3 ${clearable ? "pr-9" : "pr-3"} text-left text-sm transition hover:bg-muted/60 ${triggerClassName}`}
         >
           <CalendarDays size={16} aria-hidden className="shrink-0 text-steel" />
           {selected ? (
@@ -183,112 +184,80 @@ export function DateTimePicker({
             type="button"
             onClick={clear}
             aria-label="Clear date"
-            className="absolute right-1.5 top-1/2 grid h-6 w-6 -translate-y-1/2 place-items-center text-muted-foreground hover:bg-muted hover:text-foreground"
+            className="absolute right-1.5 top-1/2 grid h-6 w-6 -translate-y-1/2 place-items-center rounded-full text-muted-foreground hover:bg-muted hover:text-foreground"
           >
             <X size={14} />
           </button>
         )}
       </div>
 
-      <AnchoredPopover open={open} anchorRef={triggerRef} onClose={close} id={dialogId} className="w-[min(14.5rem,calc(100vw-1rem))]">
-        <div role="dialog" aria-label={dateOnly ? "Choose date" : "Choose date and time"} className="flex flex-col">
-          <div className="flex items-center justify-between px-2 pb-1 pt-2">
-            <button type="button" onClick={() => setViewMonth((m) => subMonths(m, 1))} aria-label="Previous month"
-              className="grid h-6 w-6 place-items-center text-muted-foreground hover:bg-muted hover:text-foreground">
-              <ChevronLeft size={14} />
-            </button>
-            <span className="font-inter! text-xs font-semibold" aria-live="polite">{format(viewMonth, "MMMM yyyy")}</span>
-            <button type="button" onClick={() => setViewMonth((m) => addMonths(m, 1))} aria-label="Next month"
-              className="grid h-6 w-6 place-items-center text-muted-foreground hover:bg-muted hover:text-foreground">
-              <ChevronRight size={14} />
-            </button>
-          </div>
-
-          <div className="grid grid-cols-7 px-2 text-center text-[10px] font-medium uppercase text-muted-foreground">
-            {WEEKDAYS.map((d) => <span key={d} className="py-0.5">{d}</span>)}
-          </div>
-
-          <div role="grid" className="grid grid-cols-7 px-2 pb-2">
-            {days.map((day) => {
-              const current = dateOnly ? selected : draft
-              const isSelectedDay = current ? isSameDay(day, current) : false
-              const outside = !isSameMonth(day, viewMonth)
-              const disabled = isDisabledDay(day)
-              return (
-                <button
-                  key={day.toISOString()}
-                  type="button"
-                  role="gridcell"
-                  disabled={disabled}
-                  aria-selected={isSelectedDay}
-                  aria-label={format(day, "EEEE, MMMM d, yyyy")}
-                  onClick={() => pickDay(day)}
-                  className={`relative grid h-7 place-items-center text-xs tabular-nums transition-colors disabled:cursor-not-allowed disabled:opacity-30 ${
-                    isSelectedDay
-                      ? "bg-primary font-semibold text-primary-foreground"
-                      : `hover:bg-muted ${outside ? "text-muted-foreground/60" : "text-foreground"}`
-                  }`}
-                >
-                  {format(day, "d")}
-                  {isToday(day) && !isSelectedDay && (
-                    <span aria-hidden className="absolute bottom-0.5 h-0.5 w-0.5 rounded-full bg-primary" />
-                  )}
-                </button>
-              )
-            })}
-          </div>
+      <AnchoredPopover open={open} anchorRef={triggerRef} onClose={close} id={dialogId} className="calendar-picker" fitViewport>
+        <div
+          ref={dialogRef}
+          role="dialog"
+          aria-label={dateOnly ? "Choose date" : "Choose date and time"}
+          className="outline-none"
+          tabIndex={-1}
+        >
+          <CalendarPeriodControls date={viewMonth} onChange={setViewMonth} />
+          <span className="sr-only" aria-live="polite">{format(viewMonth, "MMMM yyyy")}</span>
+          <CalendarDateGrid
+            month={viewMonth}
+            selected={dateOnly ? selected : draft}
+            rangeStart={parseValue(rangeStart ?? "", valueFormat)}
+            isDisabled={isDisabledDay}
+            onSelect={pickDay}
+          />
 
           {!dateOnly && (
-          <div className="border-t border-soft px-2 py-2">
-            <div className="flex items-stretch gap-1.5">
-              <Clock size={12} aria-hidden className="mt-1 shrink-0 text-muted-foreground" />
-              <TimeColumn label="Hour" options={HOURS} value={hour12} onSelect={setHour12} render={(h) => String(h)} />
-              <TimeColumn label="Minute" options={minuteOptions} value={minute} onSelect={setMinute} render={(m) => String(m).padStart(2, "0")} />
-              <div role="radiogroup" aria-label="AM or PM" className="flex w-10 flex-col border border-soft">
-                {[false, true].map((pm) => (
-                  <button
-                    key={pm ? "pm" : "am"}
-                    type="button"
-                    role="radio"
-                    aria-checked={isPM === pm}
-                    onClick={() => setMeridiem(pm)}
-                    className={`flex-1 text-[10px] font-semibold transition-colors ${isPM === pm ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:bg-muted"}`}
-                  >
-                    {pm ? "PM" : "AM"}
-                  </button>
-                ))}
+            <div className="calendar-time-options">
+              <div className="flex items-stretch gap-2">
+                <Clock size={14} aria-hidden className="mt-1.5 shrink-0 text-muted-foreground" />
+                <TimeColumn label="Hour" options={HOURS} value={hour12} onSelect={setHour12} render={(h) => String(h)} />
+                <TimeColumn label="Minute" options={minuteOptions} value={minute} onSelect={setMinute} render={(m) => String(m).padStart(2, "0")} />
+                <div role="radiogroup" aria-label="AM or PM" className="flex w-12 flex-col">
+                  {[false, true].map((pm) => (
+                    <button
+                      key={pm ? "pm" : "am"}
+                      type="button"
+                      role="radio"
+                      aria-checked={isPM === pm}
+                      onClick={() => setMeridiem(pm)}
+                      className="flex-1 text-xs font-medium"
+                    >
+                      {pm ? "PM" : "AM"}
+                    </button>
+                  ))}
+                </div>
               </div>
+              {draftInvalid && (
+                <p role="alert" className="mt-2 text-xs text-destructive">
+                  {draftTooEarly ? "Must be after the start date." : "Must be before the latest allowed date."}
+                </p>
+              )}
             </div>
-            {draftInvalid && (
-              <p role="alert" className="mt-1.5 text-[11px] text-destructive">
-                {draftTooEarly ? "Must be after the start date." : "Must be before the latest allowed date."}
-              </p>
-            )}
-          </div>
           )}
 
-          <div className="flex items-center gap-1 border-t border-soft px-2 py-1.5">
-            <button type="button" onClick={jumpToNow} className="px-1.5 py-1 text-[11px] font-medium text-primary hover:bg-muted">
-              {dateOnly ? "Today" : "Now"}
-            </button>
+          <div className="calendar-picker-actions">
             {clearable && (
               <button
                 type="button"
                 onClick={dateOnly ? clear : () => setDraft(null)}
-                className="px-1.5 py-1 text-[11px] font-medium text-muted-foreground hover:bg-muted"
+                className="calendar-action"
               >
                 Clear
               </button>
             )}
-            {!dateOnly && (
-            <button
-              type="button"
-              onClick={commit}
-              disabled={draftInvalid}
-              className="ml-auto bg-primary px-2.5 py-1 text-[11px] font-semibold text-primary-foreground hover:opacity-90 disabled:opacity-40"
-            >
-              Done
+            <button type="button" onClick={jumpToNow} className="calendar-action">
+              {dateOnly ? "Today" : "Now"}
             </button>
+            {!dateOnly && (
+              <div className="ml-auto flex items-center gap-1">
+                <button type="button" className="calendar-action" onClick={dismiss}>Cancel</button>
+                <button type="button" className="calendar-action calendar-action--confirm" onClick={commit} disabled={draftInvalid}>
+                  Done
+                </button>
+              </div>
             )}
           </div>
         </div>
@@ -319,7 +288,7 @@ function TimeColumn({ label, options, value, onSelect, render }: TimeColumnProps
       ref={listRef}
       role="radiogroup"
       aria-label={label}
-      className="flex h-[4.5rem] flex-1 snap-y flex-col overflow-y-auto border border-soft no-scrollbar"
+      className="relative flex h-[4.75rem] flex-1 snap-y flex-col overflow-y-auto no-scrollbar"
     >
       {options.map((opt) => (
         <button
@@ -328,9 +297,7 @@ function TimeColumn({ label, options, value, onSelect, render }: TimeColumnProps
           role="radio"
           aria-checked={opt === value}
           onClick={() => onSelect(opt)}
-          className={`shrink-0 snap-center py-0.5 text-xs tabular-nums transition-colors ${
-            opt === value ? "bg-primary font-semibold text-primary-foreground" : "text-foreground hover:bg-muted"
-          }`}
+          className="shrink-0 snap-center py-0.5 text-xs tabular-nums"
         >
           {render(opt)}
         </button>

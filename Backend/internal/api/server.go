@@ -194,6 +194,7 @@ func (s *Server) Routes() http.Handler {
 		r.Post("/{taskId}/complete", s.completeTask)
 		r.Post("/{taskId}/sync", s.syncTime)
 		r.Patch("/{taskId}/move", s.moveTask)
+		r.Get("/{taskId}/sessions", s.getTaskFocusSessions)
 
 		r.With(cached).Get("/{taskId}", s.getTask)
 		r.Patch("/{taskId}", s.updateTask)

@@ -88,8 +88,8 @@ const UsersManagement: React.FC = () => {
     <div className="container mx-auto px-4 py-8">
       {confirmationDialog}
       <div className="mb-8">
-        <h1 className="text-3xl font-bold text-gray-900">Users Management</h1>
-        <p className="text-gray-600 mt-2">Manage all users in the system</p>
+        <h1 className="app-section-title app-page-title">User management</h1>
+        <p className="app-section-subtitle">Manage all users in the system</p>
       </div>
 
       {/* Search and Filters */}

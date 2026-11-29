@@ -52,10 +52,9 @@ export function DayView({
           <span
             className={cn(
               "flex size-8 items-center justify-center rounded-full text-sm font-semibold tabular-nums",
-              isToday(anchor)
-                ? "bg-primary text-primary-foreground"
-                : "text-foreground",
+              isToday(anchor) ? "bg-primary text-primary-foreground" : "text-foreground",
             )}
+            aria-current={isToday(anchor) ? "date" : undefined}
           >
             {format(anchor, "d")}
           </span>

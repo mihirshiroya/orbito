@@ -118,7 +118,7 @@ const VerifyEmail: React.FC = () => {
         eyebrow="Email verification"
         headline="That link didn't work"
         points={points}
-        title="Verification Failed"
+        title="Verification failed"
         description="The verification link is invalid or has expired."
       >
         <Link to="/dashboard" className={`${authOutlineButton} block text-center`}>
@@ -134,7 +134,7 @@ const VerifyEmail: React.FC = () => {
         eyebrow="Email verification"
         headline="You're verified and ready to go"
         points={points}
-        title="Email Verified!"
+        title="Email verified"
         description="Your email address has been successfully verified. You now have access to all features of your account."
       >
         <Link to="/dashboard">
@@ -149,7 +149,7 @@ const VerifyEmail: React.FC = () => {
       eyebrow="Email verification"
       headline="One quick step to verify your email"
       points={points}
-      title="Check Your Email"
+      title="Check your email"
       description={`We've sent a verification link to ${user?.email ?? 'your email'}`}
       footer={
         <Link to="/dashboard" className={authLinkClass}>

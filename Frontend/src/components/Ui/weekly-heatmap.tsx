@@ -35,21 +35,22 @@ export function WeeklyHeatmap({ cells, weeks = 12 }: { cells: HeatCell[]; weeks?
   return (
     <section className="workspace-panel focus-heatmap focus-heatmap--weekly flex h-full min-h-0 w-full flex-col" style={{ '--heatmap-columns': weeks } as CSSProperties} aria-labelledby="weekly-heatmap-title">
       <header>
-        <h3 id="weekly-heatmap-title" className="text-heading-5 text-primary">Weekly heatmap</h3>
-        <p className="heatmap-summary">{activeDays} active days · {formatMinutes(totalMinutes)} focused in the last {weeks} weeks</p>
+        <h3 id="weekly-heatmap-title" className="app-section-title">Weekly heatmap</h3>
+        <p className="app-section-subtitle">{activeDays} active days · {formatMinutes(totalMinutes)} focused in the last {weeks} weeks</p>
       </header>
       <div className="heatmap-scroll" role="region" aria-label="Scrollable weekly focus calendar" tabIndex={0}>
-        <table className="heatmap-table w-full min-w-[340px] table-fixed" onMouseLeave={() => setActive(null)}>
-          <caption className="sr-only">Focus minutes by weekday over the last {weeks} weeks. Outlined circles indicate future days.</caption>
+        <table className="heatmap-tiles heatmap-table" onMouseLeave={() => setActive(null)}>
+          <caption className="sr-only">Focus minutes by weekday over the last {weeks} weeks. Outlined tiles indicate future days.</caption>
           <colgroup><col className="w-8" />{columns.map((_, i) => <col key={i} />)}</colgroup>
           <thead><tr><th scope="col"><span className="sr-only">Week starting</span></th>{columns.map((date, i) => (
-            <th key={localDayKey(date)} scope="col"><span className="sr-only">{shortDate(date)}</span><span aria-hidden="true">{i % 4 === 0 ? date.toLocaleDateString(undefined, { month: 'short' }) : ''}</span></th>
+            <th key={localDayKey(date)} scope="col"><span className="sr-only">{shortDate(date)}</span><span className="heatmap-week-label" aria-hidden="true">{i % 4 === 0 ? date.toLocaleDateString(undefined, { month: 'short' }) : ''}</span></th>
           ))}</tr></thead>
           <tbody>{rows.map((row, day) => <tr key={DAYS[day]}>
             <th scope="row">{DAYS[day]}</th>
             {row.map(slot => <td key={slot.key}>
               {slot.future ? <span className="heatmap-dot heatmap-dot--future" title={`${shortDate(slot.date)}: future day`} /> : (
                 <button type="button" className="heatmap-dot" aria-label={`${DAYS[day]}, ${shortDate(slot.date)}: ${formatMinutes(slot.minutes)} focused`}
+                  data-active={active?.key === slot.key || undefined}
                   title={`${shortDate(slot.date)} · ${formatMinutes(slot.minutes)}`} style={{ background: heatmapBackground(slot.minutes, max) }}
                   onMouseEnter={() => setActive(slot)} onFocus={() => setActive(slot)} onBlur={() => setActive(null)} />
               )}

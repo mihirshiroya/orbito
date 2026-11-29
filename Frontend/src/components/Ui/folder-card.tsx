@@ -98,30 +98,23 @@ export function FolderCard({
           )}
         </div>
       </div>
-          <div className="flex flex-col gap-2">
+          <div className="min-w-0">
             <button
         type="button"
         onClick={goToNotes}
         className="mt-4 text-left"
       >
-        <h3 className="truncate text-heading-5 font-semibold capitalize text-ink">
+        <h3 className="app-section-title truncate">
           {folder.title}
         </h3>
       </button>
 
-      <div className="mt-1 flex items-center gap-1.5 text-sm leading-none text-steel">
-  <FileText className="size-3.5 shrink-0" />
-
-  <span className="leading-none">
-    {folder.items} {folder.items === 1 ? "section" : "sections"}
-  </span>
-
-  <span className="text-stone leading-none">·</span>
-
-  <span className="text-[12px] leading-none">
-    {relativeTime(folder.updatedAt)}
-  </span>
-</div>
+      <p className="app-section-subtitle flex flex-wrap items-center gap-x-1.5">
+        <FileText className="size-3.5 shrink-0" aria-hidden="true" />
+        <span>{folder.items} {folder.items === 1 ? "section" : "sections"}</span>
+        <span aria-hidden="true">·</span>
+        <span>{relativeTime(folder.updatedAt)}</span>
+      </p>
           </div>
       
 

@@ -121,13 +121,13 @@ export function DailyHeatmap({
         <div>
           <h3
             id="daily-heatmap-title"
-            className="text-heading-5 text-primary"
+            className="app-section-title"
           >
             Daily heatmap
           </h3>
 
           <p
-            className="heatmap-summary"
+            className="app-section-subtitle"
             aria-live="polite"
           >
             {cells === undefined
@@ -142,7 +142,7 @@ export function DailyHeatmap({
       </div>
 
       {cells === undefined ? (
-        <p className="mt-6 text-body-sm text-steel">
+        <p className="my-auto text-center text-body-sm text-steel">
           Refresh after the analytics service is updated to see focus time by
           hour.
         </p>
@@ -154,12 +154,12 @@ export function DailyHeatmap({
           tabIndex={0}
         >
           <table
-            className="heatmap-table w-full min-w-[440px] table-fixed"
+            className="heatmap-tiles heatmap-table"
             onMouseLeave={() => setActive(null)}
           >
             <caption className="sr-only">
               Focus minutes by hour for each day of the current week.
-              Dashed boxes indicate future hours.
+              Outlined tiles indicate future hours.
             </caption>
 
             <colgroup>
@@ -180,11 +180,7 @@ export function DailyHeatmap({
                   <th
                     key={hour}
                     scope="col"
-                    className={`pb-1 text-center text-micro font-normal !font-inter tabular-nums ${
-                      activeSlot?.hour === hour
-                        ? "text-primary"
-                        : "text-stone"
-                    }`}
+                    data-highlighted={activeSlot?.hour === hour || undefined}
                   >
                     {hour % 3 === 0 ? String(hour).padStart(2, "0") : ''}
                   </th>
@@ -197,17 +193,13 @@ export function DailyHeatmap({
                 <tr key={localDayKey(row.date)}>
                   <th
                     scope="row"
-                    className={`pr-1 text-left text-micro !font-inter ${
-                      row.today || activeRow === row
-                        ? "font-semibold text-primary"
-                        : "font-normal text-stone"
-                    }`}
+                    data-highlighted={row.today || activeRow === row || undefined}
                   >
                     {row.label}
                   </th>
 
                   {row.hours.map((slot) => (
-                    <td key={slot.key} className="p-0">
+                    <td key={slot.key}>
                       {slot.future ? (
                         <span
                           className="heatmap-dot heatmap-dot--future"
@@ -219,11 +211,8 @@ export function DailyHeatmap({
                           type="button"
                           aria-label={`${row.label}, ${shortDate(row.date)}, ${hourLabel(slot.hour)}–${hourLabel(slot.hour + 1)}: ${formatMinutes(slot.minutes)}`}
                           title={`${hourLabel(slot.hour)}–${hourLabel(slot.hour + 1)} · ${formatMinutes(slot.minutes)}`}
-                          className={`heatmap-dot ${
-                            active === slot.key
-                              ? "scale-110 ring-2 ring-[var(--color-primary)]"
-                              : ""
-                          }`}
+                          className="heatmap-dot"
+                          data-active={active === slot.key || undefined}
                           style={{
                             background: heatmapBackground(
                               slot.minutes,

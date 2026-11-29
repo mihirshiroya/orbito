@@ -101,9 +101,9 @@ importers:
       mermaid:
         specifier: ^12.3.0
         version: 12.3.0
-      pullcord:
-        specifier: ^0.1.0
-        version: 0.1.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      motion:
+        specifier: ^12.43.0
+        version: 12.43.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       react:
         specifier: ^19.1.1
         version: 19.3.1
@@ -2842,12 +2842,6 @@ packages:
   proxy-from-env@2.1.0:
     resolution: {integrity: sha512-cJ+oHTW1VAEa8cJslgmUZrc+sjRKgAKl3Zyse6+PV38hZe/V6Z14TbCuXcan9F9ghlz4QrFr2c92TNF82UkYHA==}
     engines: {node: '>=10'}
-
-  pullcord@0.1.0:
-    resolution: {integrity: sha512-v+3L1gP0+4jZWZV5y0lrTown+1xRGVIupd0wjNTbD8bQtatY6RQesA7/wT9Ge8eF/mLLVpK3Bw5Xjl1hRQWRxA==}
-    peerDependencies:
-      react: '>=18'
-      react-dom: '>=18'
 
   punycode@2.3.1:
     resolution: {integrity: sha512-vYt7UD1U9Wg6138shLtLOvdAu+8DsC/ilFtEVHcH+wydcSpNE20AfSOduf6MkRFahL5FY7X1oU7nKVZFtfq8Fg==}
@@ -6246,14 +6240,6 @@ snapshots:
       prosemirror-transform: 1.12.5
 
   proxy-from-env@2.1.0: {}
-
-  pullcord@0.1.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1):
-    dependencies:
-      motion: 12.43.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      react: 19.3.1
-      react-dom: 19.3.1(react@19.3.1)
-    transitivePeerDependencies:
-      - '@emotion/is-prop-valid'
 
   punycode@2.3.1: {}
 

@@ -36,15 +36,12 @@ export function TrendChart({
   const prevLabel = mode === "today" ? "Yesterday" : "Last week"
 
   return (
-    <div className="workspace-panel min-h-[360px] grid h-full grid-rows-[auto_1fr]">
+    <div className="workspace-panel grid h-full min-h-[360px] grid-rows-[auto_minmax(0,1fr)]">
       {/* Header */}
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <div className="flex items-center gap-2">
-            <span className="text-sm text-primary font-semibold">
-              Focus time trends
-            </span>
-          </div>
+          <h3 className="app-section-title">Focus time trends</h3>
+          <p className="app-section-subtitle">{mode === "today" ? "Focus time by hour" : "Focus time by day"}</p>
         </div>
 
         {hasFocusTime && (
@@ -64,7 +61,7 @@ export function TrendChart({
       </div>
 
       {/* Chart */}
-      <div className="relative min-h-0 pt-8">
+      <div className={hasFocusTime ? "relative min-h-0 pt-8" : "flex min-h-0 flex-col"}>
         {hasFocusTime ? (
           <div className="flex h-full items-stretch gap-2 sm:gap-3">
             {data.map((d, i) => {
@@ -144,7 +141,7 @@ export function TrendChart({
             })}
           </div>
         ) : (
-          <Empty size="lg" className="relative z-10 h-full border-0 p-0">
+          <Empty size="lg" className="min-h-0 border-0 p-0">
             <EmptyHeader>
               <EmptyMedia variant="illustration">
                 <ThemedSvg raw={growthChartRaw} ariaLabel="Growth chart illustration" />

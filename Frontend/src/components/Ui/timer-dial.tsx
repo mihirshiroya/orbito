@@ -1,105 +1,58 @@
+import type { ReactNode } from "react"
+import "./timer-dial.css"
 
-import { useId, type ReactNode } from "react"
-
-const VIEWBOX = 224
-const STROKE = 7
-const RADIUS = 99
-const CIRCUMFERENCE = 2 * Math.PI * RADIUS
+const TICK_COUNT = 80
+const TICK_ANGLES = Array.from({ length: TICK_COUNT }, (_, index) => index * 360 / TICK_COUNT)
 
 interface TimerDialProps {
   progress?: number
   finished?: boolean
+  label?: string
   children: ReactNode
 }
 
 export function TimerDial({
   progress = 0,
   finished = false,
+  label,
   children,
 }: TimerDialProps) {
-  const gradientId = useId()
-  const clamped = Math.min(100, Math.max(0, progress))
-  const offset = CIRCUMFERENCE - (clamped / 100) * CIRCUMFERENCE
-  const angle = (clamped / 100) * 2 * Math.PI
+  const clamped = Number.isNaN(progress) ? 0 : Math.min(100, Math.max(0, progress))
+  const filledTicks = Math.round(clamped * TICK_COUNT / 100)
 
   return (
-    <div
-      className="relative aspect-square w-full max-w-56 shrink-0"
-      data-finished={finished}
-    >
+    <div className="focus-progress-dial" data-finished={finished}>
+      {label && (
+        <span
+          className="sr-only"
+          role="progressbar"
+          aria-label={label}
+          aria-valuemin={0}
+          aria-valuemax={100}
+          aria-valuenow={Math.round(clamped)}
+        />
+      )}
       <svg
-        viewBox={`0 0 ${VIEWBOX} ${VIEWBOX}`}
-        className="size-full -rotate-90"
+        viewBox="0 0 224 224"
+        className="focus-progress-arc"
+        fill="none"
+        strokeWidth={1.8}
+        strokeLinecap="round"
         aria-hidden="true"
+        focusable="false"
       >
-        <defs>
-          <linearGradient
-            id={gradientId}
-            x1="0"
-            y1="0"
-            x2="1"
-            y2="1"
-          >
-            <stop
-              offset="0%"
-              stopColor="#a74638"
-            />
-            <stop
-              offset="38%"
-              stopColor="#ff351b"
-            />
-            <stop
-              offset="100%"
-              stopColor="#ff351b"
-            />
-          </linearGradient>
-        </defs>
-
-        <circle
-          cx="112"
-          cy="112"
-          r="111"
-          fill="none"
-          className="stroke-border stroke-3 stroke-slate-600/20"
-        />
-
-        <circle
-          cx="112"
-          cy="112"
-          r={RADIUS}
-          fill="none"
-          stroke="transparent"
-          strokeWidth={STROKE}
-        />
-
-        {clamped > 0 && (
-          <>
-            <circle
-              cx="112"
-              cy="112"
-              r={RADIUS}
-              fill="none"
-              stroke={`url(#${gradientId})`}
-              strokeWidth={STROKE}
-              strokeLinecap="round"
-              strokeDasharray={CIRCUMFERENCE}
-              strokeDashoffset={offset}
-            />
-
-            <circle
-              cx={112 + RADIUS * Math.cos(angle)}
-              cy={112 + RADIUS * Math.sin(angle)}
-              r="3.5"
-              fill="#ffcf8a"
-              className="drop-shadow-[0_0_3px_#ffcf8a]"
-            />
-          </>
-        )}
+        {TICK_ANGLES.map((angle, index) => (
+          <path
+            key={angle}
+            className="focus-progress-tick"
+            data-filled={index < filledTicks}
+            d="M 112 10 V 24 M 112 28 V 34"
+            transform={`rotate(${angle} 112 112)`}
+          />
+        ))}
       </svg>
 
-      <div className="absolute inset-0 flex flex-col items-center justify-center gap-2.5">
-        {children}
-      </div>
+      <div className="focus-progress-reading">{children}</div>
     </div>
   )
 }

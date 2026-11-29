@@ -11,6 +11,7 @@ import {
   formatClock,
 } from "../../lib/time"
 import { SessionGantt } from "./session-gantt"
+import { Progress } from "./progress"
 import { PixelDivider } from "./pixel-divider"
 import { ThemedSvg } from "../../lib/svg-theme"
 import noResultsRaw from "../../assets/31-no-results.svg?raw"
@@ -152,9 +153,10 @@ export function SessionHistory() {
     <div className="dashboard-joined dashboard-sessions mx-auto w-full">
       {/* Header */}
       <header className="workspace-page-heading flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-3xl font-semibold tracking-tight font-inter! text-foreground text-balance">
-          Session Log
-        </h1>
+        <div>
+          <h1 className="app-section-title app-page-title">Session log</h1>
+          <p className="app-section-subtitle">{dateLabel}</p>
+        </div>
 
         {/* Date picker */}
         <DateTimePicker
@@ -225,53 +227,23 @@ export function SessionHistory() {
       </div>
       <PixelDivider />
 
-      {/* Progress */}
-      {/* Progress */}
-<section className="workspace-panel">
-  <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-    <h2 className="text-md font-semibold capitalize tracking-wider text-foreground">
-      Progress
-    </h2>
-
-    <span className="font-inter! font-semibold text-xs text-steel">
-      {formatGoalTime(totalSeconds)} / {formatGoalTime(goalSeconds)}
-    </span>
-  </div>
-
-  <div
-    className="flex gap-1"
-    role="progressbar"
-    aria-label="Daily goal progress"
-    aria-valuenow={Math.round(goalPercent)}
-    aria-valuemin={0}
-    aria-valuemax={100}
-  >
-    {Array.from({ length: 40 }, (_, index) => (
-      <span
-        key={index}
-        className={cn(
-          "h-6 flex-1 border border-soft",
-          index < Math.round(goalPercent / 2.5)
-            ? "bg-primary skew-x-12"
-            : "bg-slate-700/10"
-        )}
-      />
-    ))}
-  </div>
-</section>
+      <section className="workspace-panel">
+        <header className="mb-4 flex items-baseline justify-between gap-3">
+          <h2 className="app-section-title">Daily goal</h2>
+          <p className="app-section-subtitle mt-0! shrink-0 whitespace-nowrap">
+            {formatGoalTime(totalSeconds)} / {formatGoalTime(goalSeconds)}
+          </p>
+        </header>
+        <Progress size="lg" value={goalPercent} label="Daily goal progress" />
+      </section>
       <PixelDivider />
 
       {/* Timeline chart panel */}
       <section className="workspace-panel">
-        <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-          <h2 className="text-md font-semibold capitalize tracking-wider text-foreground">
-            Timeline
-          </h2>
-
-          <span className="font-inter! font-semibold text-xs text-steel">
-            Grouped by task
-          </span>
-        </div>
+        <header className="mb-4">
+          <h2 className="app-section-title">Timeline</h2>
+          <p className="app-section-subtitle">Grouped by task</p>
+        </header>
 
         <SessionGantt
           sessions={sessions}
@@ -285,10 +257,13 @@ export function SessionHistory() {
         {/* Sessions */}
         <div className="dashboard-divided-block min-h-0">
           <PixelDivider orientation="vertical" />
-          <section className="workspace-panel min-h-0 overflow-y-auto no-scrollbar">
-          <h2 className="text-md font-semibold capitalize tracking-wider text-foreground mb-4">
-            Sessions
-          </h2>
+          <section className="workspace-panel flex min-h-0 flex-col overflow-y-auto no-scrollbar">
+          <header className="mb-4 shrink-0">
+            <h2 className="app-section-title">Sessions</h2>
+            <p className="app-section-subtitle">
+              {loading ? "Loading sessions…" : `${sessions.length} ${sessions.length === 1 ? "session" : "sessions"} recorded`}
+            </p>
+          </header>
 
           {sessions.length === 0 && (
             <Empty size="md">
@@ -328,10 +303,13 @@ export function SessionHistory() {
         </div>
 
         {/* By task */}
-        <section className="workspace-panel min-h-0 overflow-y-auto no-scrollbar">
-          <h2 className="mb-4 text-md font-semibold capitalize tracking-wider text-foreground">
-            By Task
-          </h2>
+        <section className="workspace-panel flex min-h-0 flex-col overflow-y-auto no-scrollbar">
+          <header className="mb-4 shrink-0">
+            <h2 className="app-section-title">By task</h2>
+            <p className="app-section-subtitle">
+              {loading ? "Loading task activity…" : `${byTask.length} ${byTask.length === 1 ? "task" : "tasks"} tracked`}
+            </p>
+          </header>
 
           {byTask.length === 0 ? (
             <Empty size="md">
@@ -384,15 +362,7 @@ export function SessionHistory() {
                           {formatCompact(task.seconds)}
                         </span>
                       </div>
-                      <div className="h-1.5 w-full overflow-hidden bg-secondary">
-                        <div
-                          className="h-full"
-                          style={{
-                            width: `${(task.seconds / totalSeconds) * 100}%`,
-                            backgroundColor: task.color,
-                          }}
-                        />
-                      </div>
+                      <Progress value={(task.seconds / totalSeconds) * 100} size="sm" accent={task.color} />
                       <span className="text-sm text-steel font-semibold font-inter!">
                         {task.count} {task.count === 1 ? "session" : "sessions"} · {percent}% of total
                       </span>

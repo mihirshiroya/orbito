@@ -10,6 +10,7 @@ interface AnchoredPopoverProps {
   matchWidth?: boolean
   className?: string
   id?: string
+  fitViewport?: boolean
 }
 
 type Position = { top: number; left: number; width: number; placement: "bottom" | "top" }
@@ -18,7 +19,7 @@ const GAP = 6
 const VIEWPORT_PADDING = 8
 
 // Rendered in a portal so it isn't clipped by the scrollable sidebar body.
-export function AnchoredPopover({ open, anchorRef, onClose, children, matchWidth, className, id }: AnchoredPopoverProps) {
+export function AnchoredPopover({ open, anchorRef, onClose, children, matchWidth, className, id, fitViewport }: AnchoredPopoverProps) {
   const panelRef = useRef<HTMLDivElement>(null)
   const [pos, setPos] = useState<Position | null>(null)
 
@@ -35,21 +36,25 @@ export function AnchoredPopover({ open, anchorRef, onClose, children, matchWidth
       const spaceBelow = window.innerHeight - rect.bottom
       const placement = spaceBelow < panelHeight + GAP + VIEWPORT_PADDING && rect.top > spaceBelow ? "top" : "bottom"
       const top = placement === "bottom" ? rect.bottom + GAP : rect.top - GAP - panelHeight
+      const maxTop = fitViewport ? window.innerHeight - panelHeight - VIEWPORT_PADDING : top
       const maxLeft = window.innerWidth - panelWidth - VIEWPORT_PADDING
       const left = Math.max(VIEWPORT_PADDING, Math.min(rect.left, maxLeft))
-      setPos({ top: Math.max(VIEWPORT_PADDING, top), left, width: rect.width, placement })
+      setPos({ top: Math.max(VIEWPORT_PADDING, Math.min(top, maxTop)), left, width: rect.width, placement })
     }
 
     update()
     const raf = requestAnimationFrame(update)
+    const observer = fitViewport && typeof ResizeObserver !== "undefined" ? new ResizeObserver(update) : null
+    if (panelRef.current) observer?.observe(panelRef.current)
     window.addEventListener("resize", update)
     window.addEventListener("scroll", update, true)
     return () => {
       cancelAnimationFrame(raf)
+      observer?.disconnect()
       window.removeEventListener("resize", update)
       window.removeEventListener("scroll", update, true)
     }
-  }, [open, anchorRef, matchWidth])
+  }, [open, anchorRef, matchWidth, fitViewport])
 
   useEffect(() => {
     if (!open) return

@@ -11,15 +11,14 @@ const VIEW_OPTIONS: SelectOption<CalendarViewMode>[] = [
 ]
 
 export function CalendarHeader({
-  title,
+  rangeLabel,
   view,
   onViewChange,
   onPrev,
   onNext,
   onToday,
 }: {
-  anchor: Date
-  title: string
+  rangeLabel: string
   view: CalendarViewMode
   onViewChange: (view: CalendarViewMode) => void
   onPrev: () => void
@@ -27,13 +26,14 @@ export function CalendarHeader({
   onToday: () => void
 }) {
   return (
-    <div className="workspace-page-heading flex flex-wrap items-center justify-between gap-3">
-      <h1 className="shrink-0 text-heading-3 text-primary text-balance !font-inter">{title}</h1>
+    <header className="workspace-page-heading flex flex-wrap items-center justify-between gap-3">
+      <div className="w-full min-w-0 md:w-auto">
+        <h1 className="app-section-title app-page-title">Calendar</h1>
+        <p className="app-section-subtitle" aria-live="polite">{rangeLabel}</p>
+      </div>
 
       <div className="flex flex-wrap items-center gap-2">
-        <span id="calendar-view-label" className="sr-only">
-          Calendar view
-        </span>
+        <span id="calendar-view-label" className="sr-only">Calendar view</span>
         <div className="w-[120px]">
           <CustomSelect
             value={view}
@@ -43,7 +43,6 @@ export function CalendarHeader({
             className="bg-canvas font-medium text-primary"
           />
         </div>
-
         <div className="flex items-center overflow-hidden rounded-md border border-soft bg-canvas">
           <button
             type="button"
@@ -51,7 +50,7 @@ export function CalendarHeader({
             aria-label="Previous"
             className="flex h-[34px] w-9 items-center justify-center text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
           >
-            <ChevronLeft className="size-4" />
+            <ChevronLeft className="size-4" aria-hidden />
           </button>
           <button
             type="button"
@@ -66,10 +65,10 @@ export function CalendarHeader({
             aria-label="Next"
             className="flex h-[34px] w-9 items-center justify-center text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
           >
-            <ChevronRight className="size-4" />
+            <ChevronRight className="size-4" aria-hidden />
           </button>
         </div>
       </div>
-    </div>
+    </header>
   )
 }

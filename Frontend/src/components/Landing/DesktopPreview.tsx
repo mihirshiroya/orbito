@@ -21,6 +21,7 @@ import {
   Sparkles,
   Target,
 } from "lucide-react";
+import { Progress } from "../Ui/progress";
 
 const initialTasks = [
   {
@@ -168,9 +169,7 @@ export default function DesktopPreview() {
                     {complete}
                     <em>/3</em>
                   </strong>
-                  <div className="c-completion-track">
-                    <i style={{ width: `${(complete / 3) * 100}%` }} />
-                  </div>
+                  <Progress value={complete / 3 * 100} label="Small wins completed" size="sm" className="c-completion-track" />
                 </div>
                 <div className="c-streak-stat">
                   <span>

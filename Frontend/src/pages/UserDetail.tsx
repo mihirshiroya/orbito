@@ -150,8 +150,8 @@ const UserDetail: React.FC = () => {
             <ArrowLeft className="h-6 w-6" />
           </button>
           <div>
-            <h1 className="text-3xl font-bold text-gray-900">User Details</h1>
-            <p className="text-gray-600 mt-1">View and manage user information</p>
+            <h1 className="app-section-title app-page-title">User details</h1>
+            <p className="app-section-subtitle">View and manage user information</p>
           </div>
         </div>
         <div className="flex gap-3">
@@ -168,7 +168,7 @@ const UserDetail: React.FC = () => {
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <div className="lg:col-span-2 bg-white rounded-lg shadow-md p-6">
-          <h2 className="text-xl font-bold text-gray-900 mb-6">User Information</h2>
+          <h2 className="app-section-title mb-6">User information</h2>
           
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div>
@@ -301,7 +301,7 @@ const UserDetail: React.FC = () => {
         </div>
 
         <div className="bg-white rounded-lg shadow-md p-6">
-          <h2 className="text-xl font-bold text-gray-900 mb-6">Quick Actions</h2>
+          <h2 className="app-section-title mb-6">Quick actions</h2>
           
           <div className="space-y-3">
             {!isOwnAccount && currentUser.role !== 'ADMIN' && (

@@ -40,6 +40,7 @@ import {
 } from "../../store/slices/taskSlice.tsx"
 
 import { TaskCard } from "./task-card"
+import { TaskDetailSheet } from "./task-detail-sheet"
 import { PixelDivider } from "./pixel-divider"
 import { TaskModal } from "./task-modal"
 
@@ -61,6 +62,7 @@ interface KanbanBoardProps {
    * Optional board title.
    */
   title?: string
+  description?: string
 
   /**
    * Restrict the board to a single workspace.
@@ -71,6 +73,7 @@ interface KanbanBoardProps {
 
 export function KanbanBoard({
   title,
+  description,
   workspaceId = null,
 }: KanbanBoardProps) {
   const {
@@ -88,6 +91,10 @@ export function KanbanBoard({
 
   const [editingTask, setEditingTask] =
     useState<Task | null>(null)
+
+  const [detailTaskId, setDetailTaskId] = useState<string | null>(null)
+  const [detailsOpen, setDetailsOpen] = useState(false)
+  const detailTask = detailTaskId ? tasks.find((task) => task.id === detailTaskId) ?? null : null
 
   const [deletingTask, setDeletingTask] =
     useState<Task | null>(null)
@@ -391,11 +398,17 @@ export function KanbanBoard({
         return
       }
 
+      setDetailsOpen(false)
       setEditingTask(task)
       setModalOpen(true)
     },
     [],
   )
+
+  const openDetails = useCallback((task: Task) => {
+    setDetailTaskId(task.id)
+    setDetailsOpen(true)
+  }, [])
 
   /* -------------------------------------------------------------------------- */
   /* Delete task                                                                */
@@ -625,9 +638,10 @@ export function KanbanBoard({
 
       <div className="workspace-toolbar workspace-page-heading flex w-full items-center gap-3">
         {title && (
-          <h2 className="shrink-0 text-xl font-inter! capitalize font-bold tracking-tight text-foreground sm:text-2xl">
-            {title}
-          </h2>
+          <div className="min-w-0">
+            <h1 className="app-section-title app-page-title">{title}</h1>
+            {description && <p className="app-section-subtitle">{description}</p>}
+          </div>
         )}
 
         <div className="ml-auto flex min-w-0 flex-1 items-center justify-end gap-2">
@@ -756,6 +770,7 @@ export function KanbanBoard({
                   onCreate={
                     openCreate
                   }
+                  onViewDetails={openDetails}
                   onEdit={openEdit}
                   onDelete={
                     openDelete
@@ -766,6 +781,13 @@ export function KanbanBoard({
           )}
         </div>
       </DragDropContext>
+
+      <TaskDetailSheet
+        task={detailTask}
+        open={detailsOpen && detailTask !== null}
+        onOpenChange={setDetailsOpen}
+        onEdit={detailTask && !isLocked(detailTask.status) ? openEdit : undefined}
+      />
 
       {/* ---------------------------------------------------------------------- */}
       {/* Task Modal                                                             */}
@@ -830,6 +852,7 @@ interface KanbanColumnProps {
   activeTaskId: string | null
   workspaceId: string | null
   onCreate: (status: TaskStatus) => void
+  onViewDetails: (task: Task) => void
   onEdit: (task: Task) => void
   onDelete: (task: Task) => void
 }
@@ -843,6 +866,7 @@ const KanbanColumn = memo(
     draggingId,
     activeTaskId,
     workspaceId,
+    onViewDetails,
     onEdit,
     onDelete,
   }: KanbanColumnProps) {
@@ -859,15 +883,7 @@ const KanbanColumn = memo(
     className="size-2 shrink-0 rounded-full"
     style={{ backgroundColor: meta.accent }}
   />
-  {/* Title first */}
-  <span className="kumo-board-column-title min-w-0 truncate">
-    {meta.title}
-  </span>
-
-  {/* Count after title */}
-  <span className="kumo-board-count shrink-0">
-    {tasks.length}
-  </span>
+  <h2 className="app-section-title min-w-0">{meta.title}</h2>
 
   {/* Icon at the end */}
   <span
@@ -959,6 +975,7 @@ const KanbanColumn = memo(
                     workspaceId={
                       workspaceId
                     }
+                    onViewDetails={onViewDetails}
                     onEdit={
                       onEdit
                     }
@@ -973,7 +990,7 @@ const KanbanColumn = memo(
 
               {tasks.length === 0 &&
                 !snapshot.isDraggingOver && (
-                  <div className="mt-8 flex flex-col items-center gap-2 py-6 text-center text-secondary">
+                  <div className="flex flex-1 flex-col items-center justify-center-safe gap-2 py-6 text-center text-secondary">
                     <ThemedSvg
                       raw={noResultsRaw}
                       ariaLabel={`${meta.title} has no tasks`}
@@ -1005,6 +1022,7 @@ interface KanbanDraggableProps {
   index: number
   activeTaskId: string | null
   workspaceId: string | null
+  onViewDetails: (task: Task) => void
   onEdit: (task: Task) => void
   onDelete: (task: Task) => void
 }
@@ -1015,6 +1033,7 @@ const KanbanDraggable = memo(
     index,
     activeTaskId,
     workspaceId,
+    onViewDetails,
     onEdit,
     onDelete,
   }: KanbanDraggableProps) {
@@ -1088,6 +1107,7 @@ const KanbanDraggable = memo(
               <TaskCard
                 task={task}
                 isActive={isActive}
+                onViewDetails={onViewDetails}
                 onEdit={onEdit}
                 onDelete={onDelete}
                 dragHandleProps={

@@ -61,8 +61,8 @@ const AdminDashboard: React.FC = () => {
   return (
     <div className="container mx-auto px-4 py-8">
       <div className="mb-8">
-        <h1 className="text-3xl font-bold text-gray-900">Admin Dashboard</h1>
-        <p className="text-gray-600 mt-2">Overview of user statistics and system metrics</p>
+        <h1 className="app-section-title app-page-title">Admin dashboard</h1>
+        <p className="app-section-subtitle">Overview of user statistics and system metrics</p>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
@@ -82,7 +82,7 @@ const AdminDashboard: React.FC = () => {
       </div>
 
       <div className="bg-white rounded-lg shadow-md p-6">
-        <h2 className="text-xl font-bold text-gray-900 mb-4">User Breakdown</h2>
+        <h2 className="app-section-title mb-4">User breakdown</h2>
         <div className="overflow-x-auto">
           <table className="min-w-full divide-y divide-gray-200">
             <thead className="bg-gray-50">

@@ -6,7 +6,8 @@ import { useRef } from "react"
 import {
   Play,
   CheckCircle2,
-  PauseCircle,Folder,Pause
+  Folder,
+  Pause,
 } from "lucide-react"
 
 import { TimerRobot } from "./timer-robot"
@@ -160,38 +161,21 @@ export function TimerPanel({
 </div>
 
         {/* Timer face */}
-        <div className="flex w-full shrink-0 flex-col items-center gap-4 px-4 pt-5 pb-4 text-primary">
-          <TimerDial
-            progress={pct}
-            finished={!!active && isFinished}
-          >
-            <TimerRobot size={30} />
-
-            <span
-              className={`font-semibold leading-none text-primary ${
-                timerText.length > 5
-                  ? "text-[30px]"
-                  : "text-[42px]"
-              }`}
-              aria-label={`${timerText} remaining`}
-            >
-              {timerText}
-            </span>
-
-            <div className="flex gap-1.5" aria-hidden="true">
-              {[0, 1, 2, 3].map((step) => (
-                <span
-                  key={step}
-                  className={`h-[7px] w-[3px] rounded-[2px] ${
-                    active && pct >= step * 25
-                      ? "bg-[#ff351b]"
-                      : "border border-soft"
-                  }`}
-                />
-              ))}
-            </div>
-
-            <span className="text-[9px] leading-3 font-semibold uppercase tracking-[2px] text-[#a3a3a3]">
+        <div className="flex w-full shrink-0 flex-col items-center gap-3 px-4 pt-3 pb-2">
+          <div className="w-full max-w-40" role="timer" aria-live="off">
+            <TimerDial progress={pct} finished={!!active && isFinished} label="Planned focus time used">
+              <span
+                className="focus-progress-countdown text-foreground"
+                data-long={timerText.length > 5 || undefined}
+                aria-label={`${timerText} remaining`}
+              >
+                {timerText}
+              </span>
+            </TimerDial>
+          </div>
+          <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
+            <TimerRobot size={20} />
+            <span>
               {!active
                 ? "Standby"
                 : timer.phase === "paused"
@@ -200,54 +184,34 @@ export function TimerPanel({
                     ? "Time's up"
                     : "Focus"}
             </span>
-          </TimerDial>
+          </div>
 
           {/* Timer controls */}
-         <div className="flex w-full items-center justify-center gap-3">
- <button
-  type="button"
-  className={ROUND_BUTTON_CLASS}
-  disabled={!active && !resumableTask}
-  onClick={() =>
-    active
-      ? holdTask(active.id)
-      : resumableTask && startTask(resumableTask.id)
-  }
->
-  {active ? (
-    <>
-      <Pause className="h-3 w-3" />
-    
-    </>
-  ) : resumableTask ? (
-    <>
-      <Play className="h-3 w-3 fill-current" />
-     
-    </>
-  ) : (
-    <Play className="h-3 w-3 fill-current" />
-  )}
-</button>
-
-  <button
-    type="button"
-    className={ROUND_BUTTON_CLASS}
-    aria-label="Complete task"
-    title="Complete task"
-    disabled={!active}
-    onClick={() => active && completeTask(active.id)}
-  >
-    <CheckCircle2 size={16} />
-  </button>
-</div>
+          <div className="flex w-full items-center justify-center gap-3">
+            <button
+              type="button"
+              className={ROUND_BUTTON_CLASS}
+              aria-label={active ? "Pause task" : "Resume task"}
+              disabled={!active && !resumableTask}
+              onClick={() => active ? holdTask(active.id) : resumableTask && startTask(resumableTask.id)}
+            >
+              {active ? <Pause className="size-3" /> : <Play className="size-3 fill-current" />}
+            </button>
+            <button
+              type="button"
+              className={ROUND_BUTTON_CLASS}
+              aria-label="Complete task"
+              title="Complete task"
+              disabled={!active}
+              onClick={() => active && completeTask(active.id)}
+            >
+              <CheckCircle2 size={16} />
+            </button>
+          </div>
         </div>
 
         {/* Timer statistics */}
        <div className="flex h-4 shrink-0 items-center justify-center gap-4 text-[10px] text-muted-foreground">
-  <span
-    aria-hidden="true"
-    className="h-3 w-3.5 shrink-0 bg-primary"
-  />
 
   <span>
     <strong className="font-mono font-medium text-foreground">
@@ -256,10 +220,6 @@ export function TimerPanel({
     spent
   </span>
 
-  <span
-    aria-hidden="true"
-    className="h-3 w-3.5 shrink-0 bg-primary"
-  />
 
   <span>
     <strong className="font-mono font-medium text-foreground">

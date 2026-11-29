@@ -6,33 +6,17 @@ import { PixelShape } from '../../components/Ui/pixel-shape'
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '../../components/Ui/empty'
 import { ThemedSvg } from '../../lib/svg-theme'
 import checklistRaw from '../../assets/02-checklist.svg?raw'
-import celebrationRaw from '../../assets/34-celebration.svg?raw'
-import plantingSeedsRaw from '../../assets/35-planting-seeds.svg?raw'
 import { ACTIVITY_GLYPHS, ARROW_DOWN, ARROW_UP, CHECK_GLYPH, MOON_GLYPH, OVERVIEW, PALETTE } from '../../lib/consistency'
 
 import {
-
-  Check,
-
-  CheckCheck,
 
   ChevronDown,
 
   ChevronRight,
 
-  Clock3,
-
-  Diamond,
-
   FolderKanban,
 
-  LockKeyhole,
-
   Pencil,
-
-  Sparkles,
-
-  Trophy,
 
 } from 'lucide-react'
 
@@ -43,7 +27,8 @@ import type { Achievement, ProfileAnalytics, ProjectSummary } from '../../compon
 import { FOLDER_ICONS, type IconKey } from '../../components/Ui/folder-data'
 import { FOLDER_TINTS, normalizeTint } from '../../components/Ui/project-data'
 import { FunnelChartCard } from '../../components/Ui/funnel-chart'
-import { AchievementGem } from '../../components/Ui/achivement-gem'
+import { AchievementMedallion } from '../../components/Ui/achievement-medallion'
+import { Progress } from '../../components/Ui/progress'
 import { useTaskStore } from '../../store/slices/taskSlice'
 
 
@@ -55,64 +40,6 @@ import { useTaskStore } from '../../store/slices/taskSlice'
 const eyebrow = 'flex items-center gap-1.5 text-[9px] font-medium tracking-[1.7px]'
 
 const sectionTitle = 'mt-2.5 text-[26px] font-medium leading-[1.35] tracking-[-0.7px]'
-
-
-
-function Bar({
-
-  value,
-
-  className = '',
-
-  trackClass,
-
-  fillClass,
-
-  label,
-
-  fillColor,
-
-}: {
-
-  fillColor?: string
-
-  value: number
-
-  className?: string
-
-  trackClass: string
-
-  fillClass: string
-
-  label: string
-
-}) {
-
-  return (
-
-    <div
-
-      role="progressbar"
-
-      aria-label={label}
-
-      aria-valuenow={Math.round(value)}
-
-      aria-valuemin={0}
-
-      aria-valuemax={100}
-
-      className={`h-1 overflow-hidden ${trackClass} ${className} border border-soft`}
-
-    >
-
-      <div className={`h-full transition-[width] duration-500 motion-reduce:transition-none ${fillClass}`} style={{ width: `${Math.min(100, Math.max(0, value))}%`, background: fillColor }} />
-
-    </div>
-
-  )
-
-}
 
 
 
@@ -149,50 +76,6 @@ export function getAchievements(data: ProfileAnalytics | null) {
     null
 
   return { hours, achievements, current }
-
-}
-
-
-
-function Gem({ tier, locked = false }: { tier: Achievement; locked?: boolean }) {
-
-  return (
-
-    <span className="relative isolate mx-auto mt-0.5 mb-1 grid h-[135px] w-full place-items-center" aria-hidden="true">
-
-      <AchievementGem
-
-        color={tier.color}
-
-        icon={tier.icon}
-
-        requiredHours={tier.requiredHours}
-
-        locked={locked}
-
-        size={118}
-
-        className={`transition-transform duration-300 group-hover:-translate-y-[3px] ${
-
-          locked ? '' : 'group-hover:scale-105'
-
-        }`}
-
-      />
-
-      {locked && (
-
-        <span className="absolute z-[2] grid size-8 place-items-center rounded-full border border-soft bg-background/80 backdrop-blur-sm">
-
-          <LockKeyhole size={15} strokeWidth={1.6} className="text-primary" />
-
-        </span>
-
-      )}
-
-    </span>
-
-  )
 
 }
 
@@ -291,15 +174,15 @@ export function ProfileHeader({
 
               title={`Current earned badge: ${current.title}`}
 
+              role="img"
+
               aria-label={`Current earned badge: ${current.title}`}
 
-              className="absolute -right-[9px] -bottom-[3px] grid size-[31px] place-items-center rounded-full border-[3px] border-[var(--color-background)] bg-[#131316]"
-
-              style={{ boxShadow: `0 2px 8px ${current.color}55` }}
+              className="profile-avatar-achievement absolute -right-[8px] -bottom-[3px] inline-flex"
 
             >
 
-              <AchievementGem color={current.color} icon={current.icon} requiredHours={current.requiredHours} size={24} />
+              <AchievementMedallion tier={current} />
 
             </span>
 
@@ -315,7 +198,7 @@ export function ProfileHeader({
 
             <div className="flex flex-wrap items-center gap-[11px]">
 
-              <h1 className="text-[25px] font-semibold tracking-[-1px] font-inter!">
+              <h1 className="app-section-title app-page-title">
 
                 {user ? `${user.firstName} ${user.lastName}` : 'Your profile'}
 
@@ -323,9 +206,9 @@ export function ProfileHeader({
 
               {current && (
 
-                <span className="inline-flex items-center gap-[5px] rounded-[5px] border border-[#f0dfb9] bg-[#fff6e2] px-[7px] py-1 text-[9px] font-semibold text-[#926817]">
-
-                  <Diamond size={12} /> {current.title}
+                <span className="profile-current-achievement">
+                  <AchievementMedallion tier={current} />
+                  {current.title}
 
                 </span>
 
@@ -333,11 +216,11 @@ export function ProfileHeader({
 
             </div>
 
-            <p className="mt-[7px] text-[12px] text-steel font-semibold">
+            <p className="app-section-subtitle [overflow-wrap:anywhere]">
 
               {user?.email ?? 'Your own little corner of progress.'}
 
-              <span className="text-[#9a93a6]"> · Joined {joined}</span>
+              <span> · Joined {joined}</span>
 
             </p>
 
@@ -375,262 +258,98 @@ export function ProfileHeader({
 
 
 
-const TIER_NAMES = ['Initiate', 'Bronze', 'Silver', 'Gold', 'Diamond', 'Platinum', 'Legendary']
+const ACHIEVEMENT_FILTERS = ['All', 'Unlocked', 'In progress', 'Locked'] as const
+type AchievementFilter = (typeof ACHIEVEMENT_FILTERS)[number]
 
-const formatHours = (value: number) => value.toLocaleString('en-US', { maximumFractionDigits: 1 })
+const EMPTY_ACHIEVEMENTS: Record<AchievementFilter, string> = {
+  All: 'No achievements yet.',
+  Unlocked: 'No badges unlocked yet.',
+  'In progress': 'No milestone in progress.',
+  Locked: 'No locked badges.',
+}
 
-export function AchievementsSection({ data }: { data: ProfileAnalytics | null }) {
-  const [filter, setFilter] = useState<'All badges' | 'Unlocked' | 'Locked'>('All badges')
-  const { hours, achievements, current } = getAchievements(data)
-  const unlocked = achievements.filter((tier) => tier.unlocked).length
+export function AchievementsSection({ data, loading }: { data: ProfileAnalytics | null; loading: boolean }) {
+  const [filter, setFilter] = useState<AchievementFilter>('All')
+  const { hours, achievements } = getAchievements(data)
+  const unlockedCount = achievements.filter((tier) => tier.unlocked).length
   const next = achievements.find((tier) => !tier.unlocked)
-  const visible = achievements.filter(
-    (tier) => filter === 'All badges' || (filter === 'Unlocked' ? tier.unlocked : !tier.unlocked),
-  )
-  const collectionPct = achievements.length ? Math.round((unlocked / achievements.length) * 100) : 0
-  const nextColor = next?.color ?? current?.color ?? 'var(--color-primary)'
+  const nextProgress = next
+    ? Math.min(99, Math.max(next.progress, (hours / next.requiredHours) * 100))
+    : 0
+  const inProgressId = nextProgress > 0 ? next?.id : undefined
+  const badges = achievements.map((tier) => ({
+    tier,
+    status: tier.unlocked ? 'Unlocked' : tier.id === inProgressId ? 'In progress' : 'Locked',
+  }))
+  const visible = filter === 'All' ? badges : badges.filter((badge) => badge.status === filter)
+  const busy = loading && !data
 
   return (
     <section
       aria-labelledby="profile-achievements-title"
-      aria-busy={!data}
-      className="overflow-hidden border border-soft bg-background px-5 pt-6 pb-5 text-charcoal sm:px-[25px] sm:pt-[27px]"
+      aria-busy={busy}
+      className="profile-achievement-section border border-soft px-4 py-5 font-inter! sm:px-6 sm:py-6"
     >
-      <div className="flex flex-wrap items-start justify-between gap-4">
+      <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
         <div>
-          <h3 id="profile-achievements-title" className="text-heading-5 text-charcoal">
-            Your focus, crystallized.
+          <h3 id="profile-achievements-title" className="app-section-title">
+            Achievements
           </h3>
-          <p className="mt-1 text-body-sm text-steel !font-semibold !font-inter">
-            Every hour is a step forward. Every gem tells your story.
-          </p>
-        </div>
-
-        <div className="flex items-center gap-3 border border-soft px-3 py-2">
-          <div
-            role="progressbar"
-            aria-label="Collection progress"
-            aria-valuenow={collectionPct}
-            aria-valuemin={0}
-            aria-valuemax={100}
-            className="relative grid size-9 place-items-center rounded-full"
-            style={{
-              background: `conic-gradient(var(--color-primary) ${collectionPct * 3.6}deg, var(--color-border-soft) 0deg)`,
-            }}
-          >
-            <span className="grid size-7 place-items-center rounded-full bg-canvas">
-              <Trophy size={13} className="text-primary" aria-hidden="true" />
-            </span>
-          </div>
-          <div className="leading-tight">
-            <p className="text-sm font-semibold tabular-nums text-charcoal font-inter!">
-              {data ? unlocked : '—'}
-              <span className="text-steel font-normal"> / {achievements.length}</span>
+          {achievements.length > 0 && (
+            <p className="app-section-subtitle">
+              {unlockedCount} of {achievements.length} unlocked
             </p>
-            <p className="text-[12px] tracking-wide text-steel">badges unlocked</p>
-          </div>
+          )}
         </div>
-      </div>
-
-      <div
-        className="relative mt-6 flex flex-col gap-4 overflow-hidden border border-soft bg-canvas p-4 sm:flex-row sm:items-center sm:p-[18px]"
-        style={{ backgroundImage: `radial-gradient(120% 140% at 0% 50%, ${mix(nextColor, 12)}, transparent 55%)` }}
-      >
-        <div className="flex min-w-0 flex-1 items-center gap-3.5">
-          <span className="grid size-14 shrink-0 place-items-center" aria-hidden="true">
-            {next || current ? (
-              <AchievementGem
-                color={(next ?? current)!.color}
-                requiredHours={(next ?? current)!.requiredHours}
-                size={56}
-              />
-            ) : (
-              <Sparkles size={22} className="text-primary" />
-            )}
-          </span>
-          <div className="min-w-0">
-            <span className="text-[10px] font-semibold tracking-[1.4px] text-steel">
-              {next ? 'YOUR NEXT MILESTONE' : 'COLLECTION COMPLETE'}
-            </span>
-            <h4 className="truncate text-lg font-bold text-charcoal font-inter!">
-              {next ? next.title : 'Legendary focus. Well earned.'}
-            </h4>
-            <p className="mt-0.5 text-xs text-steel">
-              {!data ? (
-                'Loading your focus journey…'
-              ) : next ? (
-                <>
-                  <strong className="font-semibold text-charcoal">
-                    {formatHours(Math.max(0, next.requiredHours - hours))} more hours
-                  </strong>{' '}
-                  to unlock your next badge.
-                </>
-              ) : (
-                'You have unlocked every focus milestone.'
-              )}
-            </p>
-          </div>
-        </div>
-
-        <div className="w-full shrink-0 sm:w-[210px]">
-          <div className="mb-2 flex items-baseline justify-between text-xs tabular-nums text-charcoal">
-            <span className="font-semibold">
-              {formatHours(Math.floor(hours))}
-              <small className="ml-1 text-[10px] font-normal text-steel">
-                / {next?.requiredHours ?? Math.floor(hours)} hrs
-              </small>
-            </span>
-            <span className="font-semibold">{Math.min(100, Math.floor(next?.progress ?? 100))}%</span>
-          </div>
-          <Bar
-            value={next?.progress ?? 100}
-            label="Next achievement progress"
-            className="h-1.5"
-            trackClass="bg-background"
-            fillClass=""
-            fillColor={nextColor}
-          />
-          <p className="mt-2 flex items-center justify-end gap-1 text-[10px] text-steel">
-            <Clock3 size={11} aria-hidden="true" /> Total focus time
-          </p>
-        </div>
-      </div>
-
-      <div className="mt-6 mb-4 flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-1 border border-soft bg-canvas p-1" role="group" aria-label="Filter achievements">
-          {(['All badges', 'Unlocked', 'Locked'] as const).map((tab) => {
-            const count = tab === 'Unlocked' ? unlocked : tab === 'Locked' ? achievements.length - unlocked : achievements.length
-            const active = filter === tab
-            return (
+        {achievements.length > 0 && (
+          <div className="flex flex-wrap gap-1.5" role="group" aria-label="Filter achievements">
+            {ACHIEVEMENT_FILTERS.map((tab) => (
               <button
-                type="button"
                 key={tab}
-                aria-pressed={active}
+                type="button"
+                aria-pressed={filter === tab}
                 onClick={() => setFilter(tab)}
-                className={`flex items-center gap-1.5 px-3 py-1.5 text-[11px] font-medium transition-colors font-inter! ${
-                  active ? 'bg-primary text-charcoal shadow-sm' : 'text-steel hover:text-charcoal'
-                }`}
+                className="profile-achievement-filter min-h-8 cursor-pointer rounded-full px-3 text-xs font-medium transition-colors motion-reduce:transition-none sm:px-3.5"
               >
                 {tab}
-                <span className={`tabular-nums text-[10px] ${active ? 'text-primary' : 'text-stone'}`}>{count}</span>
               </button>
-            )
-          })}
-        </div>
-
-        <span className="flex items-center gap-2 text-[10px] tracking-[1.6px] text-steel">
-          THE COLLECTION <span aria-hidden="true" className="h-px w-6 bg-[var(--color-border-soft)]" />
-        </span>
+            ))}
+          </div>
+        )}
       </div>
 
-      <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
-        {visible.map((tier) => {
-          const index = achievements.indexOf(tier)
-          const isCurrent = current?.id === tier.id
-          const accent = tier.color
-
-          return (
+      {visible.length > 0 ? (
+        <ul className="profile-achievement-shelf">
+          {visible.map(({ tier, status }) => (
             <li
               key={tier.id}
-              className="group relative flex min-w-0 flex-col overflow-hidden border border-soft px-4 pt-3.5 pb-4 text-center transition-[border-color,transform] duration-300 hover:-translate-y-0.5 motion-reduce:transition-none motion-reduce:hover:translate-y-0"
-              style={{
-                borderColor: isCurrent ? accent : undefined,
-                backgroundImage: tier.unlocked
-                  ? `radial-gradient(90% 60% at 50% 38%, ${mix(accent, isCurrent ? 20 : 11)}, transparent 70%)`
-                  : '',
-              }}
+              data-status={status}
+              className="profile-achievement-tile"
             >
-              {tier.unlocked && (
-                <span aria-hidden="true" className="absolute inset-x-0 top-0 h-0.5" style={{ background: accent }} />
-              )}
-
-              <div className="flex items-center justify-between text-[10px] font-semibold tracking-wide">
-                {isCurrent ? (
-                  <span
-                    className="px-1.5 py-0.5 text-[9px] tracking-[.7px]"
-                    style={{ background: mix(accent, 18), color: accent }}
-                  >
-                    CURRENT
-                  </span>
-                ) : (
-                  <span className="text-stone tabular-nums">TIER {String(index + 1).padStart(2, '0')}</span>
-                )}
-                {tier.unlocked ? (
-                  <span
-                    className="grid size-5 place-items-center rounded-full"
-                    style={{ background: mix(accent, 18), color: accent }}
-                  >
-                    <Check size={11} strokeWidth={3} aria-hidden="true" />
-                    <span className="sr-only">Unlocked</span>
-                  </span>
-                ) : (
-                  <span className="grid size-5 place-items-center rounded-full border border-soft text-steel">
-                    <LockKeyhole size={10} aria-hidden="true" />
-                    <span className="sr-only">Locked</span>
-                  </span>
-                )}
-              </div>
-
-              <Gem tier={tier} locked={!tier.unlocked} />
-
-              <p
-                className="text-[10px] font-semibold tracking-[1.2px] uppercase"
-                style={{ color: tier.unlocked ? accent : 'var(--color-stone)' }}
-              >
-                {TIER_NAMES[index] ?? 'Tier'}
+              <AchievementMedallion tier={tier} progress={status === 'In progress' ? nextProgress : 0} />
+              <h4 className="app-section-title mt-2.5">{tier.title}</h4>
+              <p className="app-section-subtitle">
+                {tier.requiredHours.toLocaleString()}h of focus
               </p>
-              <h4 className="mt-0.5 truncate text-sm font-semibold text-charcoal font-inter!">{tier.title}</h4>
-              <p className="mt-1 text-[11px] text-steel">{tier.requiredHours.toLocaleString()} hrs of focus</p>
-
-              <div className="mt-auto flex h-5 items-center justify-center gap-2 pt-3.5">
-                {tier.unlocked ? (
-                  <span className="flex items-center gap-1 text-[11px] font-semibold" style={{ color: accent }}>
-                    <CheckCheck size={13} aria-hidden="true" /> Earned
-                  </span>
-                ) : (
+              <div className="profile-achievement-status">
+                {status === 'In progress' ? (
                   <>
-                    <Bar
-                      value={tier.progress}
-                      label={`${tier.title} progress`}
-                      className="h-1 w-[65%]"
-                      trackClass="bg-background"
-                      fillClass=""
-                      fillColor={desaturatedFill(accent)}
-                    />
-                    <span className="text-[10px] tabular-nums text-steel">{Math.floor(tier.progress)}%</span>
+                    <progress className="sr-only" aria-label={`${tier.title} progress`} value={nextProgress} max={100} />
+                    <span aria-hidden="true">{nextProgress < 1 ? '<1% complete' : `${Math.floor(nextProgress)}% complete`}</span>
                   </>
-                )}
+                ) : status}
               </div>
             </li>
-          )
-        })}
-      </ul>
-
-      {data && visible.length === 0 && (
-        <Empty size="sm" className="mt-4 border border-soft">
-          <EmptyHeader>
-            <EmptyMedia variant="illustration">
-              <ThemedSvg
-                raw={filter === 'Unlocked' ? plantingSeedsRaw : celebrationRaw}
-                ariaLabel={filter === 'Unlocked' ? 'No badges unlocked yet' : 'All badges unlocked'}
-              />
-            </EmptyMedia>
-            <EmptyTitle>{filter === 'Unlocked' ? 'No badges unlocked yet' : 'Every badge earned'}</EmptyTitle>
-            <EmptyDescription className="text-steel">
-              {filter === 'Unlocked'
-                ? 'Your first spark is waiting. Complete a focus session to get started.'
-                : 'Nothing left to unlock. What a journey.'}
-            </EmptyDescription>
-          </EmptyHeader>
-        </Empty>
+          ))}
+        </ul>
+      ) : (
+        <p role="status" className="mt-4 rounded-[18px] border border-soft bg-surface-soft px-4 py-8 text-center text-sm text-steel">
+          {busy ? 'Loading achievements…' : !data ? 'Achievements are unavailable.' : EMPTY_ACHIEVEMENTS[filter]}
+        </p>
       )}
     </section>
   )
 }
-
-const desaturatedFill = (color: string) => `color-mix(in srgb, ${color} 70%, var(--color-steel))`
-
-
 
 /* -------------------------------- projects -------------------------------- */
 
@@ -677,68 +396,6 @@ const projectFocusRing =
 
 
 
-function ProjectBar({
-
-  value,
-
-  label,
-
-  color,
-
-  className = 'h-1.5',
-
-}: {
-
-  value: number
-
-  label: string
-
-  color?: string
-
-  className?: string
-
-}) {
-
-  const v = Math.min(100, Math.max(0, value))
-
-  return (
-
-    <div
-
-      role="progressbar"
-
-      aria-label={label}
-
-      aria-valuenow={Math.round(v)}
-
-      aria-valuemin={0}
-
-      aria-valuemax={100}
-
-      className={`overflow-hidden rounded-full bg-primary/10 ${className}`}
-
-    >
-
-      <div
-
-        className={`h-full rounded-full transition-[width] duration-500 motion-reduce:transition-none ${
-
-          color ? '' : 'bg-primary'
-
-        }`}
-
-        style={{ width: `${v}%`, background: color }}
-
-      />
-
-    </div>
-
-  )
-
-}
-
-
-
 function ProjectRow({ project }: { project: ProjectSummary }) {
 
     const tint = FOLDER_TINTS[normalizeTint(project.tint)].fg
@@ -749,7 +406,7 @@ function ProjectRow({ project }: { project: ProjectSummary }) {
 
   const pct = percent(project.done, project.total)
 
-  const barColor = project.status === 'Done' ? STATUS_META.Done.dot : tint
+  const progressLabel = `${project.name} progress`
 
 
 
@@ -783,9 +440,9 @@ function ProjectRow({ project }: { project: ProjectSummary }) {
 
         <div className="min-w-0 flex-1">
 
-          <h3 className="truncate text-sm font-medium">{project.name}</h3>
+          <h3 className="app-section-title truncate">{project.name}</h3>
 
-          <p className="mt-0.5 flex items-center gap-1.5 text-xs text-primary/60">
+          <p className="app-section-subtitle flex items-center gap-1.5">
 
             <span aria-hidden="true" className="size-1.5 rounded-full" style={{ background: meta.dot }} />
 
@@ -795,16 +452,11 @@ function ProjectRow({ project }: { project: ProjectSummary }) {
 
           {project.total > 0 && (
 
-            <ProjectBar
-
+            <Progress
               value={pct}
-
-              label={`${project.name}: ${pct}% complete`}
-
-              color={barColor}
-
-              className="mt-2.5 h-1 sm:hidden"
-
+              label={progressLabel}
+              size="sm"
+              className="mt-2.5 sm:hidden"
             />
 
           )}
@@ -837,7 +489,7 @@ function ProjectRow({ project }: { project: ProjectSummary }) {
 
               </div>
 
-              <ProjectBar value={pct} label={`${project.name}: ${pct}% complete`} color={barColor} />
+              <Progress value={pct} label={progressLabel} size="sm" />
 
             </>
 
@@ -923,8 +575,8 @@ export function ProfileProjects({ projects }: { projects: ProjectSummary[] | nul
 
   const stages = useMemo(
     () => [
-      { name: 'Total Tasks', value: taskCounts.total },
-      { name: 'Not Started', value: taskCounts.notStarted },
+      { name: 'Total tasks', value: taskCounts.total },
+      { name: 'Not started', value: taskCounts.notStarted },
       { name: 'Started', value: taskCounts.started },
       { name: 'Completed', value: taskCounts.completed },
     ],
@@ -957,8 +609,8 @@ export function ProfileProjects({ projects }: { projects: ProjectSummary[] | nul
   return (
 
    <section
-  className="mt-9"
-  aria-labelledby="profile-projects-title"
+  className="profile-projects mt-9"
+  aria-label="Projects"
   aria-busy={!projects}
 >
 
@@ -981,9 +633,9 @@ export function ProfileProjects({ projects }: { projects: ProjectSummary[] | nul
 
       <div className="mt-5">
         <FunnelChartCard
-          title=""
+          title="Projects"
           stages={stages}
-          subtitle=""
+          subtitle={`${taskCounts.total} ${taskCounts.total === 1 ? 'task' : 'tasks'}`}
         />
       </div>
     </div>

@@ -137,6 +137,7 @@ export function TaskModal({ task, createInStatus, createInWorkspaceId, onClose }
                 labelId="task-deadline-label"
                 placeholder="No deadline"
                 minValue={startDate}
+                rangeStart={startDate}
                 defaultHour={17}
               />
             </div>

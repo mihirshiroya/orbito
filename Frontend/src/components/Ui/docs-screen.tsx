@@ -25,8 +25,8 @@ function DocsIdentity({ title, editable, hideMarkOnMobile = false }: Pick<DocsCh
       <BookOpen size={19} strokeWidth={1.7} className="text-secondary" />
     </span>
     <div className="min-w-0">
-      <p className="truncate text-sm font-semibold text-docs-ink" title={title}>{title}</p>
-      <p className={`mt-0.5 text-[10px] font-normal tracking-[0.01em] ${MUTED}`}>{editable ? 'Docs workspace' : 'Handbook'}</p>
+      <p className="app-section-title truncate" title={title}>{title}</p>
+      <p className="app-section-subtitle">{editable ? 'Docs workspace' : 'Handbook'}</p>
     </div>
   </div>
 }

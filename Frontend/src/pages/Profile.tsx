@@ -1,6 +1,8 @@
 "use client"
 
 import { useMemo, useRef, useState } from "react"
+import { ActivityHeatmap } from "../components/Ui/activity-heatmap"
+import { localDayKey, type HeatCell } from "../components/Ui/analytics-data"
 import { AppDialog, AppDialogButton, appDialogInputClass } from '../components/Ui/app-dialog'
 import {
   Check,
@@ -32,9 +34,6 @@ const seeded = (seed: number) => {
     return s / 233280
   }
 }
-
-const fmt = (n: number) =>
-  new Intl.NumberFormat("en-US").format(n)
 
 const fmtDay = (d: Date) =>
   d.toLocaleDateString("en-US", {
@@ -135,95 +134,6 @@ const months = [
   "December",
 ]
 
-/* --------------------------- heatmap types ------------------------------- */
-
-type HeatCell = {
-  date: string
-  value: number
-  minutes: number
-}
-
-const LEVEL_BG = [
-  "var(--color-surface)",
-  "color-mix(in oklab, var(--color-primary) 28%, var(--color-canvas))",
-  "color-mix(in oklab, var(--color-primary) 52%, var(--color-canvas))",
-  "color-mix(in oklab, var(--color-primary) 76%, var(--color-canvas))",
-  "var(--color-primary-deep)",
-]
-
-const DAY_LABELS = ["", "Mon", "", "Wed", "", "Fri", ""]
-
-const MONTH_LABELS = [
-  "Jan",
-  "Feb",
-  "Mar",
-  "Apr",
-  "May",
-  "Jun",
-  "Jul",
-  "Aug",
-  "Sep",
-  "Oct",
-  "Nov",
-  "Dec",
-]
-
-function formatDate(date: Date) {
-  const year = date.getFullYear()
-  const month = String(date.getMonth() + 1).padStart(2, "0")
-  const day = String(date.getDate()).padStart(2, "0")
-
-  return `${year}-${month}-${day}`
-}
-
-/**
- * Build the complete calendar year.
- *
- * The grid starts on Sunday:
- *
- * Sunday
- * Monday
- * Tuesday
- * Wednesday
- * Thursday
- * Friday
- * Saturday
- */
-function buildYearGrid(year: number) {
-  const start = new Date(year, 0, 1)
-  const end = new Date(year, 11, 31)
-
-  const gridStart = addDays(start, -start.getDay())
-
-  const weeks: Array<Array<Date | null>> = []
-
-  for (
-    let weekStart = new Date(gridStart);
-    weekStart <= end;
-    weekStart = addDays(weekStart, 7)
-  ) {
-    const week: Array<Date | null> = []
-
-    for (let day = 0; day < 7; day++) {
-      const date = addDays(weekStart, day)
-
-      if (date >= start && date <= end) {
-        week.push(date)
-      } else {
-        week.push(null)
-      }
-    }
-
-    weeks.push(week)
-  }
-
-  return {
-    weeks,
-    start,
-    end,
-  }
-}
-
 /* ----------------------------- banner card ------------------------------- */
 
 function Banner({
@@ -258,7 +168,7 @@ function Banner({
 
             <div className="pb-1">
               <div className="flex flex-wrap items-center gap-2.5">
-                <h2 className="text-2xl font-semibold tracking-tight text-white">
+                <h2 className="app-section-title app-page-title">
                   Alex Morgan
                 </h2>
 
@@ -267,7 +177,7 @@ function Banner({
                 </span>
               </div>
 
-              <p className="mt-1 text-sm text-[#8b8b96]">
+              <p className="app-section-subtitle">
                 @alexmorgan · alex.morgan@example.com
               </p>
             </div>
@@ -290,487 +200,29 @@ function Banner({
 
 /* --------------------------- consistency heatmap -------------------------- */
 
-
 function ContributionsCard() {
-  const currentYear = new Date().getFullYear()
-
-  const [hover, setHover] = useState<HeatCell | null>(null)
-
-  /*
-   * Generate a full year's worth of productivity data.
-   */
+  const year = new Date().getFullYear()
   const cells = useMemo<HeatCell[]>(() => {
-    const rnd = seeded(42)
-
-    const start = new Date(currentYear, 0, 1)
-    const end = new Date(currentYear, 11, 31)
-
+    const random = seeded(42)
+    const start = new Date(year, 0, 1)
+    const end = new Date(year, 11, 31)
     const result: HeatCell[] = []
 
-    for (
-      let date = new Date(start);
-      date <= end;
-      date = addDays(date, 1)
-    ) {
-      const dayIndex = Math.floor(
-        (date.getTime() - start.getTime()) /
-          (1000 * 60 * 60 * 24),
-      )
-
-      const weekend =
-        date.getDay() === 0 ||
-        date.getDay() === 6
-
-      const wave =
-        Math.sin(dayIndex / 9) * 6
-
-      const value = weekend
-        ? Math.max(
-            0,
-            Math.round(
-              wave + rnd() * 12 - 5,
-            ),
-          )
-        : Math.max(
-            0,
-            Math.round(
-              wave + rnd() * 22 - 4,
-            ),
-          )
-
-      const minutes =
-        value === 0
-          ? 0
-          : value * 18 +
-            Math.round(rnd() * 45)
-
-      result.push({
-        date: formatDate(date),
-        value,
-        minutes,
-      })
+    for (let date = start; date <= end; date = addDays(date, 1)) {
+      const dayIndex = Math.floor((date.getTime() - start.getTime()) / (24 * 60 * 60 * 1000))
+      const weekend = date.getDay() === 0 || date.getDay() === 6
+      const wave = Math.sin(dayIndex / 9) * 6
+      const completed = Math.max(0, Math.round(wave + random() * (weekend ? 12 : 22) - (weekend ? 5 : 4)))
+      const minutes = completed === 0 ? 0 : completed * 18 + Math.round(random() * 45)
+      const value = completed === 0 ? 0 : 1 + [5, 10, 18].filter((threshold) => completed >= threshold).length
+      result.push({ date: localDayKey(date), completed, minutes, value })
     }
 
     return result
-  }, [currentYear])
+  }, [year])
 
-  const cellsByDate = useMemo(() => {
-    const map = new Map<string, HeatCell>()
-
-    for (const cell of cells) {
-      map.set(cell.date, cell)
-    }
-
-    return map
-  }, [cells])
-
-  const yearCells = useMemo(() => {
-    return cells.filter((cell) =>
-      cell.date.startsWith(`${currentYear}-`),
-    )
-  }, [cells, currentYear])
-
-  const activeDays = yearCells.filter(
-    (cell) => cell.value > 0,
-  ).length
-
-  const totalMinutes = yearCells.reduce(
-    (sum, cell) => sum + cell.minutes,
-    0,
-  )
-
-  const { weeks } = useMemo(() => {
-    return buildYearGrid(currentYear)
-  }, [currentYear])
-
-  /*
-   * Month labels are positioned according to the
-   * calendar week containing the first day.
-   */
-  const monthLabels = useMemo(() => {
-    const labels = new Map<number, string>()
-
-    weeks.forEach((week, weekIndex) => {
-      for (const date of week) {
-        if (date && date.getDate() === 1) {
-          labels.set(
-            weekIndex,
-            MONTH_LABELS[date.getMonth()],
-          )
-          break
-        }
-      }
-    })
-
-    return labels
-  }, [weeks])
-
-  return (
-    <section
-      className="
-        w-full
-        min-w-0
-        h-full
-        min-h-0
-        flex
-        flex-col
-        border
-        border-soft
-        animate-fadeIn
-        p-3
-        sm:p-4
-        lg:p-6
-        overflow-hidden
-      "
-      aria-labelledby="heatmap-title"
-    >
-      {/* Header */}
-      <div
-        className="
-          flex
-          w-full
-          min-w-0
-          flex-wrap
-          items-start
-          justify-between
-          gap-3
-          shrink-0
-        "
-      >
-        <div className="min-w-0">
-          <h3
-            id="heatmap-title"
-            className="
-              text-heading-5
-              text-primary
-              truncate
-            "
-          >
-            Consistency heatmap
-          </h3>
-
-          <p
-            className="
-              mt-1
-              text-body-sm
-              text-steel
-              !font-semibold
-              truncate
-            "
-          >
-            {activeDays} active days ·{" "}
-            {formatMinutes(totalMinutes)} focused in{" "}
-            {currentYear}
-          </p>
-        </div>
-
-        {/* Header legend */}
-        <div
-          className="
-            flex
-            shrink-0
-            items-center
-            gap-1.5
-            text-caption
-            text-stone
-          "
-        >
-          {LEVEL_BG.map((bg, index) => (
-            <span
-              key={index}
-              className="size-3 shrink-0"
-              style={{
-                backgroundColor: bg,
-              }}
-              aria-hidden="true"
-            />
-          ))}
-        </div>
-      </div>
-
-      {/* Calendar */}
-      <div
-        className="
-          mt-5
-          sm:mt-6
-          flex-1
-          min-h-0
-          min-w-0
-          flex
-          items-center
-        "
-      >
-        <div
-          className="
-            flex
-            w-full
-            min-w-0
-            min-h-0
-          "
-        >
-          {/* Weekday labels */}
-          <div
-            className="
-              mr-2
-              sm:mr-3
-              w-7
-              sm:w-8
-              lg:w-9
-              shrink-0
-              flex
-              flex-col
-              justify-between
-              py-1
-            "
-          >
-            {DAY_LABELS.map((day, index) => (
-              <div
-                key={index}
-                className="
-                  flex
-                  h-[clamp(14px,1.5vw,22px)]
-                  items-center
-                  text-micro
-                  leading-none
-                  text-stone
-                "
-              >
-                {day}
-              </div>
-            ))}
-          </div>
-
-          {/* Calendar viewport */}
-          <div
-            className="
-              no-scrollbar
-              min-w-0
-              flex-1
-              overflow-x-auto
-              overflow-y-hidden
-            "
-          >
-            <div
-              className="
-                min-w-[620px]
-                sm:min-w-[720px]
-                lg:min-w-0
-                w-full
-                flex
-                flex-col
-                gap-1
-              "
-            >
-              {/* Month labels */}
-              <div
-                className="
-                  grid
-                  grid-flow-col
-                  auto-cols-fr
-                  gap-[clamp(3px,0.5vw,6px)]
-                  w-full
-                "
-              >
-                {weeks.map((_, weekIndex) => (
-                  <div
-                    key={weekIndex}
-                    className="
-                      min-w-0
-                      text-center
-                      text-micro
-                      text-stone
-                      overflow-hidden
-                    "
-                  >
-                    {monthLabels.get(weekIndex) ?? ""}
-                  </div>
-                ))}
-              </div>
-
-              {/* Heatmap */}
-              <div
-                className="
-                  grid
-                  grid-flow-col
-                  auto-cols-fr
-                  gap-[clamp(3px,0.5vw,6px)]
-                  w-full
-                "
-              >
-                {weeks.map((week, weekIndex) => (
-                  <div
-                    key={weekIndex}
-                    className="
-                      min-w-0
-                      flex
-                      flex-col
-                      gap-[clamp(3px,0.5vw,6px)]
-                    "
-                  >
-                    {week.map((date, dayIndex) => {
-                      if (!date) {
-                        return (
-                          <span
-                            key={`empty-${weekIndex}-${dayIndex}`}
-                            className="
-                              block
-                              aspect-square
-                              w-full
-                              shrink-0
-                            "
-                            aria-hidden="true"
-                          />
-                        )
-                      }
-
-                      const dateKey =
-                        formatDate(date)
-
-                      const cell =
-                        cellsByDate.get(dateKey)
-
-                      const minutes =
-                        cell?.minutes ?? 0
-
-                      const value =
-                        cell?.value ?? 0
-
-                      /*
-                       * Convert task activity into
-                       * five visual intensity levels.
-                       */
-                      const level =
-                        value === 0
-                          ? 0
-                          : value < 5
-                            ? 1
-                            : value < 10
-                              ? 2
-                              : value < 18
-                                ? 3
-                                : 4
-
-                      const hoverCell =
-                        cell ?? {
-                          date: dateKey,
-                          value: 0,
-                          minutes: 0,
-                        }
-
-                      return (
-                        <button
-                          key={dateKey}
-                          type="button"
-                          onMouseEnter={() => {
-                            setHover(hoverCell)
-                          }}
-                          onMouseLeave={() =>
-                            setHover(null)
-                          }
-                          onFocus={() => {
-                            setHover(hoverCell)
-                          }}
-                          onBlur={() =>
-                            setHover(null)
-                          }
-                          aria-label={`${dateKey}: ${fmt(
-                            value,
-                          )} tasks completed, ${formatMinutes(
-                            minutes,
-                          )} focused`}
-                          title={`${dateKey} · ${fmt(
-                            value,
-                          )} tasks · ${formatMinutes(
-                            minutes,
-                          )} focused`}
-                          className="
-                            block
-                            w-full
-                            aspect-square
-                            shrink-0
-                            transition-transform
-                            hover:scale-110
-                            focus:outline-none
-                          "
-                          style={{
-                            backgroundColor:
-                              LEVEL_BG[level],
-                          }}
-                        />
-                      )
-                    })}
-                  </div>
-                ))}
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* Bottom legend */}
-      <div
-        className="
-          mt-4
-          flex
-          shrink-0
-          items-center
-          justify-end
-          gap-1
-          text-xs
-          text-stone
-        "
-      >
-        <span>Less</span>
-
-        {LEVEL_BG.map((bg, index) => (
-          <span
-            key={index}
-            className="size-2.5 shrink-0"
-            style={{
-              backgroundColor: bg,
-            }}
-            aria-hidden="true"
-          />
-        ))}
-
-        <span>More</span>
-      </div>
-
-      {/* Tooltip */}
-      {hover && (
-        <div
-          className="
-            pointer-events-none
-            fixed
-            z-50
-            max-w-[calc(100vw-2rem)]
-            -translate-x-1/2
-            -translate-y-full
-            rounded-lg
-            border
-            border-soft
-            bg-surface
-            px-3
-            py-2
-            text-xs
-            shadow-lg
-          "
-        >
-          <p className="font-semibold text-primary">
-            {fmt(hover.value)} tasks completed
-          </p>
-
-          <p className="text-steel">
-            {hover.date} ·{" "}
-            {formatMinutes(hover.minutes)} focused
-          </p>
-        </div>
-      )}
-    </section>
-  )
+  return <ActivityHeatmap cells={cells} year={year} />
 }
-
-
 
 /* --------------------------- productivity chart --------------------------- */
 
@@ -815,11 +267,9 @@ function ProductivityCard() {
     <section className="bg-[#131316] p-5 sm:p-6">
       <div className="flex items-center justify-between">
         <div>
-          <p className="text-sm text-[#8b8b96]">
-            Daily productivity
-          </p>
+          <h3 className="app-section-title">Daily productivity</h3>
 
-          <p className="mt-1 text-2xl font-semibold tracking-tight text-white">
+          <p className="app-section-subtitle">
             7.4 tasks/day
           </p>
         </div>
@@ -965,13 +415,11 @@ function FocusTimeCard() {
     <section className="bg-[#131316] p-5 sm:p-6">
       <div className="flex flex-wrap items-center gap-3">
         <div>
-          <p className="text-sm text-[#8b8b96]">
-            Focus time · Last 30 days
-          </p>
+          <h3 className="app-section-title">Focus time</h3>
 
-          <div className="mt-1 flex items-center gap-2.5">
-            <p className="text-2xl font-semibold tracking-tight text-white">
-              {formatMinutes(total)}
+          <div className="flex flex-wrap items-baseline gap-x-2.5">
+            <p className="app-section-subtitle">
+              {formatMinutes(total)} in the last 30 days
             </p>
 
             <span className="rounded-md bg-[#7c3aed]/20 px-2 py-0.5 text-xs font-semibold text-[#c084fc]">
@@ -1202,7 +650,7 @@ export default function ProductivityProfile() {
   }
 
   return (
-    <main className="min-h-screen text-white">
+    <main className="account-profile min-h-screen text-white">
       <div className="flex min-h-screen">
         {/* ------------------------------- sidebar ------------------------------ */}
 
@@ -1261,11 +709,11 @@ export default function ProductivityProfile() {
             <section className="mt-5 rounded-2xl border border-white/[0.08] bg-[#131316]">
               <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/[0.06] px-5 py-5 sm:px-6">
                 <div>
-                  <h2 className="font-semibold text-white">
+                  <h2 className="app-section-title">
                     Projects
                   </h2>
 
-                  <p className="mt-1 text-sm text-[#8b8b96]">
+                  <p className="app-section-subtitle">
                     Where your tasks live.
                   </p>
                 </div>

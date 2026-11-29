@@ -236,6 +236,18 @@ func columnTaskIDs(ctx context.Context, q database.Querier, userID, workspaceID,
 
 /* --------------------------------- sessions ------------------------------- */
 
+func listTaskSessions(ctx context.Context, q database.Querier, taskID, userID string) ([]*sessionJSON, error) {
+	rows, err := q.Query(ctx, `SELECT `+sessionColumns+` FROM task_sessions
+		WHERE "taskId" = $1 AND "userId" = $2 ORDER BY "startedAt" DESC, id DESC`, taskID, userID)
+	if err != nil {
+		return nil, err
+	}
+	return pgx.CollectRows(rows, func(row pgx.CollectableRow) (*sessionJSON, error) {
+		session, err := scanSession(row)
+		return serializeSession(session), err
+	})
+}
+
 func findOpenSession(ctx context.Context, q database.Querier, taskID string) (*sessionRow, error) {
 	return scanSession(q.QueryRow(ctx,
 		`SELECT `+sessionColumns+` FROM task_sessions WHERE "taskId" = $1 AND "endedAt" IS NULL LIMIT 1`, taskID))

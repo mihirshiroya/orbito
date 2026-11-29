@@ -209,7 +209,8 @@ const AuthLayout: React.FC<AuthLayoutProps> = ({
           <div className="auth-form-frame">
             <CornerHandles />
             <header className="auth-form-heading">
-     
+              <h2 id="auth-form-title" className="app-section-title">{title}</h2>
+              {description && <p className="app-section-subtitle">{description}</p>}
             </header>
             {children}
             {footer && <div className="auth-footer">{footer}</div>}

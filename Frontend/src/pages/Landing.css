@@ -1550,19 +1550,10 @@
   border-radius: 2px 2px 0 0;
   background: #c3db9c;
 }
-.c-completion-track {
-  height: 3px;
+.c-stats-row .c-completion-track.app-progress {
+  --progress-height: 4px;
   width: 90%;
-  background: #e4ead9;
   margin-top: 8px;
-  border-radius: 3px;
-}
-.c-completion-track i {
-  height: 100%;
-  display: block;
-  background: #accf6b;
-  border-radius: 3px;
-  transition: width 0.2s;
 }
 .c-stats-row .c-streak-stat {
   background: #eef5df;
@@ -2772,7 +2763,7 @@
     width: 2px;
     max-height: 15px;
   }
-  .c-completion-track {
+  .c-stats-row .c-completion-track.app-progress {
     margin-top: 6px;
   }
   .c-task-heading {

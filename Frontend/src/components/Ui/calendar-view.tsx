@@ -1,31 +1,32 @@
 "use client"
 
-import { addDays, addMonths, addWeeks, format, subDays, subMonths, subWeeks } from "date-fns"
+import { addDays, addMonths, addWeeks, format } from "date-fns"
 import { useState } from "react"
 import { CalendarHeader } from "./calendar-header"
-import { PixelDivider } from "./pixel-divider"
 import { MonthGrid } from "./month-grid"
+import { PixelDivider } from "./pixel-divider"
 import { MobileAgenda } from "./mobile-agenda"
 import { WeekView } from "./week-view"
 import { DayView } from "./day-view"
 import { TaskDetailSheet } from "./task-detail-sheet"
 import { DayTasksSheet } from "./day-tasks-sheet"
-import { formatWeekRange, type CalendarViewMode, type Task } from "../../lib/tasks"
-
-
-
-
+import { TaskModal } from "./task-modal"
+import { formatWeekRange, useCalendarTasks, type CalendarViewMode, type Task } from "../../lib/tasks"
+import { isLocked } from "../../store/slices/taskSlice"
 
 export function CalendarView() {
   const [view, setView] = useState<CalendarViewMode>("month")
   const [anchor, setAnchor] = useState(() => new Date())
-  const [selectedTask, setSelectedTask] = useState<Task | null>(null)
+  const [selectedTaskId, setSelectedTaskId] = useState<string | null>(null)
   const [taskSheetOpen, setTaskSheetOpen] = useState(false)
+  const [editingTask, setEditingTask] = useState<Task | null>(null)
   const [dayView, setDayView] = useState<{ date: Date; tasks: Task[] } | null>(null)
   const [daySheetOpen, setDaySheetOpen] = useState(false)
+  const tasks = useCalendarTasks()
+  const selectedTask = tasks.find((task) => task.id === selectedTaskId) ?? null
 
   function handleSelectTask(task: Task) {
-    setSelectedTask(task)
+    setSelectedTaskId(task.id)
     setTaskSheetOpen(true)
   }
 
@@ -34,38 +35,29 @@ export function CalendarView() {
     setDaySheetOpen(true)
   }
 
-  function handlePrev() {
-    setAnchor((d) =>
-      view === "month" ? subMonths(d, 1) : view === "week" ? subWeeks(d, 1) : subDays(d, 1)
-    )
+  function step(direction: -1 | 1) {
+    setAnchor((date) => {
+      if (view === "month") return addMonths(date, direction)
+      if (view === "week") return addWeeks(date, direction)
+      return addDays(date, direction)
+    })
   }
 
-  function handleNext() {
-    setAnchor((d) =>
-      view === "month" ? addMonths(d, 1) : view === "week" ? addWeeks(d, 1) : addDays(d, 1)
-    )
-  }
-
-  function handleViewChange(next: CalendarViewMode) {
-    setView(next)
-  }
-
-  const title =
-  view === "month"
-    ? format(anchor, "MMM yyyy")
-    : view === "week"
-      ? formatWeekRange(anchor)
-      : format(anchor, "EEE, MMM d")
+  const rangeLabel =
+    view === "month"
+      ? format(anchor, "MMM yyyy")
+      : view === "week"
+        ? formatWeekRange(anchor)
+        : format(anchor, "EEE, MMM d")
 
   return (
     <div className="dashboard-joined dashboard-calendar flex min-h-0 flex-1 flex-col">
       <CalendarHeader
-        anchor={anchor}
-        title={title}
+        rangeLabel={rangeLabel}
         view={view}
-        onViewChange={handleViewChange}
-        onPrev={handlePrev}
-        onNext={handleNext}
+        onViewChange={setView}
+        onPrev={() => step(-1)}
+        onNext={() => step(1)}
         onToday={() => setAnchor(new Date())}
       />
       <PixelDivider />
@@ -80,16 +72,23 @@ export function CalendarView() {
           </div>
         </>
       )}
-
       {view === "week" && <WeekView anchor={anchor} onSelectTask={handleSelectTask} />}
-
       {view === "day" && <DayView anchor={anchor} onSelectTask={handleSelectTask} />}
 
       <TaskDetailSheet
         task={selectedTask}
-        open={taskSheetOpen}
+        open={taskSheetOpen && selectedTask !== null}
         onOpenChange={setTaskSheetOpen}
+        onEdit={selectedTask && !isLocked(selectedTask.status) ? setEditingTask : undefined}
       />
+      {editingTask && (
+        <TaskModal
+          task={editingTask}
+          createInStatus={editingTask.status}
+          createInWorkspaceId={editingTask.workspaceId}
+          onClose={() => setEditingTask(null)}
+        />
+      )}
       <DayTasksSheet
         date={dayView?.date ?? null}
         tasks={dayView?.tasks ?? []}

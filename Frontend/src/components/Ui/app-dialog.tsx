@@ -115,9 +115,10 @@ export function AppDialog({
   const content = (
     <>
       <header className="kumo-dialog-header">
-        <h2 id={titleId} className="kumo-dialog-title">
-          {title}
-        </h2>
+        <div className="min-w-0">
+          <h2 id={titleId} className="kumo-dialog-title">{title}</h2>
+          {description && <p id={descId} className="app-section-subtitle">{description}</p>}
+        </div>
 
         <button
           type="button"
@@ -131,14 +132,7 @@ export function AppDialog({
       </header>
 
       <div className="kumo-dialog-card">
-        <div className="kumo-dialog-body">
-          {description && (
-            <p id={descId} className="kumo-dialog-description">
-              {description}
-            </p>
-          )}
-          {children}
-        </div>
+        {children != null && <div className="kumo-dialog-body">{children}</div>}
 
         {footer && <footer className="kumo-dialog-footer">{footer}</footer>}
       </div>
@@ -226,13 +220,13 @@ export function AppDialogSection({
             {title && (
               <TitleTag
                 htmlFor={htmlFor}
-                className="block text-[13px] font-medium text-ink"
+                className="app-section-title block"
               >
                 {title}
               </TitleTag>
             )}
             {description && (
-              <p className="mt-0.5 text-sm text-steel">{description}</p>
+              <p className="app-section-subtitle">{description}</p>
             )}
           </div>
         </div>

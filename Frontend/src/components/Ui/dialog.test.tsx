@@ -6,6 +6,7 @@ import { AppDialog, AppDialogButton, AppDialogSection } from './app-dialog'
 import { WorkDialog } from './work-dialog'
 import { useConfirmDialog } from './confirm-dialog'
 import { CheckinCard } from './checkin-card'
+import { TimerDial } from './timer-dial'
 
 vi.mock('../../store/slices/taskSlice', () => ({
   RESPONSE_WINDOW_MS: 60000,
@@ -150,6 +151,7 @@ describe('activity check-in presentation', () => {
     expect(dialog.querySelector('.kumo-dialog-header')?.hasAttribute('data-tauri-drag-region')).toBe(true)
     expect(dialog.querySelector('.kumo-dialog-card .kumo-dialog-footer')).toBeTruthy()
     expect(screen.getByRole('timer').textContent).toContain('00:30')
+    expect(screen.getByRole('progressbar', { name: 'Time left to respond' }).getAttribute('aria-valuenow')).toBe('50')
     fireEvent.click(screen.getByRole('button', { name: 'Pause it' }))
     fireEvent.click(screen.getByRole('button', { name: 'Yes, continue' }))
     expect(pause).toHaveBeenCalledTimes(1)
@@ -163,5 +165,26 @@ describe('activity check-in presentation', () => {
     expect(screen.getAllByRole('dialog')).toHaveLength(1)
     expect(screen.getAllByRole('button', { name: 'Yes, continue' })).toHaveLength(1)
     expect(screen.getByText('Review layouts')).toBeTruthy()
+  })
+})
+
+describe('focus timer progress dial', () => {
+  it('fills the round dial clockwise from the top and clamps the shared progress value', () => {
+    const { container, rerender } = render(<TimerDial progress={82} label="Planned focus time used">4:30</TimerDial>)
+    const ticks = [...container.querySelectorAll('.focus-progress-tick')]
+    expect(container.querySelector('.focus-progress-arc')?.getAttribute('viewBox')).toBe('0 0 224 224')
+    expect(ticks).toHaveLength(80)
+    expect(ticks[0].getAttribute('transform')).toBe('rotate(0 112 112)')
+    expect(ticks[1].getAttribute('transform')).toBe('rotate(4.5 112 112)')
+    expect(ticks.slice(0, 66).every(tick => tick.getAttribute('data-filled') === 'true')).toBe(true)
+    expect(ticks.slice(66).every(tick => tick.getAttribute('data-filled') === 'false')).toBe(true)
+    expect(screen.getByRole('progressbar').getAttribute('aria-valuenow')).toBe('82')
+    expect(screen.getByText('4:30')).toBeTruthy()
+
+    rerender(<TimerDial progress={120} label="Planned focus time used">0:00</TimerDial>)
+    expect(container.querySelectorAll('.focus-progress-tick[data-filled="true"]')).toHaveLength(80)
+    expect(screen.getByRole('progressbar').getAttribute('aria-valuenow')).toBe('100')
+    rerender(<TimerDial progress={-2} label="Planned focus time used">25:00</TimerDial>)
+    expect(container.querySelectorAll('.focus-progress-tick[data-filled="true"]')).toHaveLength(0)
   })
 })

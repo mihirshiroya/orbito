@@ -253,3 +253,7 @@ Follow the [Conventional Commits](https://www.conventionalcommits.org/) specific
 - [ ] **Rate Limiting per User** - Advanced rate limiting strategies
 - [ ] **Audit Logging** - Track user actions and changes
 
+## Credits
+
+The documentation table of contents uses Rail TOC by [Rare UI](https://rareui.com). See the [Rare UI license](Frontend/RARE-UI-LICENSE.txt).
+

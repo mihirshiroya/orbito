@@ -12,7 +12,11 @@ import { ActivityHeatmap } from './activity-heatmap'
 import { DailyHeatmap } from './daily-heatmap'
 import { WeeklyHeatmap } from './weekly-heatmap'
 import { MonthGrid } from './month-grid'
+import { DateTimePicker } from './date-time-picker'
 import { PixelDivider } from './pixel-divider'
+import { Progress } from './progress'
+import { AchievementsSection, ProfileHeader } from '../../pages/profile/profile-section'
+import type { Achievement, ProfileAnalytics } from './analytics-data'
 
 const { dispatch, overview } = vi.hoisted(() => ({
   dispatch: vi.fn(),
@@ -38,6 +42,75 @@ beforeAll(() => {
   HTMLDialogElement.prototype.showModal = function () { this.setAttribute('open', '') }
   HTMLDialogElement.prototype.close = function () { this.removeAttribute('open') }
   window.matchMedia = vi.fn().mockImplementation(() => ({ matches: false, addEventListener: vi.fn(), removeEventListener: vi.fn() }))
+})
+
+describe('profile achievements', () => {
+  it('shares the earned badge with the profile header and keeps status filters and thresholds', () => {
+    const starter: Achievement = {
+      id: 'starter', title: 'Starter Spark', requiredHours: 1,
+      color: '#94a3b8', icon: 'spark', unlocked: true, progress: 100,
+    }
+    const bronze = { ...starter, id: 'bronze', title: 'Bronze Spark', requiredHours: 10, unlocked: false, progress: 40 }
+    const silver = { ...starter, id: 'silver', title: 'Silver Spark', requiredHours: 25, unlocked: false, progress: 0 }
+    const data: ProfileAnalytics = {
+      generatedAt: 0,
+      stats: {
+        totalCompleted: 0, bestDay: null, longestSessionSeconds: 0, currentStreak: 0, longestStreak: 0,
+      },
+      heatmap: [],
+      monthly: { month: '2026-11', days: [], totalCompleted: 0, avgTasksPerDay: 0 },
+      focus30: { days: [], totalMinutes: 0, prevTotalMinutes: 0, delta: 0 },
+      projects: [], achievements: [starter, bronze, silver], currentAchievement: starter,
+      totalFocusHours: 4, pfpFrame: '',
+    }
+
+    const { container } = render(
+      <>
+        <ProfileHeader user={null} current={starter} onEdit={vi.fn()} />
+        <AchievementsSection data={data} loading={false} />
+      </>,
+    )
+    const avatar = screen.getByRole('img', { name: 'Current earned badge: Starter Spark' })
+    expect(avatar.querySelector('[data-tier="starter"]')).toBeTruthy()
+    expect(container.querySelector('.profile-current-achievement [data-tier="starter"]')).toBeTruthy()
+    expect(screen.getByText('1 of 3 unlocked')).toBeTruthy()
+    expect(screen.getByText('25h of focus')).toBeTruthy()
+
+    fireEvent.click(screen.getByRole('button', { name: 'In progress' }))
+    expect(screen.getByRole('progressbar', { name: 'Bronze Spark progress' })).toBeTruthy()
+    expect(screen.queryByRole('heading', { name: 'Silver Spark' })).toBeNull()
+    fireEvent.click(screen.getByRole('button', { name: 'Locked' }))
+    expect(screen.getByRole('heading', { name: 'Silver Spark' })).toBeTruthy()
+    expect(screen.queryByRole('heading', { name: 'Bronze Spark' })).toBeNull()
+  })
+})
+
+describe('dotted progress bars', () => {
+  it('uses the precise fill width and marks exact completion', () => {
+    const { rerender } = render(<Progress value={38.5} label="Daily goal progress" size="lg" />)
+    const bar = screen.getByRole('progressbar', { name: 'Daily goal progress' })
+    const fill = bar.querySelector<HTMLElement>('.app-progress-value')!
+    expect(fill.style.inlineSize).toBe('38.5%')
+    expect(bar.getAttribute('aria-valuenow')).toBe('39')
+    expect(bar.hasAttribute('data-complete')).toBe(false)
+
+    rerender(<Progress value={115} label="Daily goal progress" size="lg" />)
+    expect(fill.style.inlineSize).toBe('100%')
+    expect(bar.getAttribute('aria-valuenow')).toBe('100')
+    expect(bar.hasAttribute('data-complete')).toBe(true)
+
+    rerender(<Progress value={-4} label="Daily goal progress" size="lg" />)
+    expect(fill.style.inlineSize).toBe('0%')
+    expect(bar.hasAttribute('data-complete')).toBe(false)
+  })
+
+  it('keeps decorative bars out of the accessibility tree and supports a semantic color', () => {
+    const { container } = render(<Progress value={25} accent="#4ade80" size="sm" />)
+    const visual = container.querySelector<HTMLElement>('.app-progress')!
+    expect(visual.getAttribute('aria-hidden')).toBe('true')
+    expect(visual.style.getPropertyValue('--progress-accent')).toBe('#4ade80')
+    expect(screen.queryByRole('progressbar')).toBeNull()
+  })
 })
 
 const doc: Doc = {
@@ -199,6 +272,47 @@ describe('connected month calendar', () => {
     expect(grid.children).toHaveLength(weeks * 7)
     expect(grid.style.gridTemplateRows).toBe(`repeat(${weeks}, minmax(0px, 1fr))`)
     expect(container.querySelector('.calendar-surface')).toBeTruthy()
+  })
+
+  it('navigates months and years while keeping the date-only picker bounded', () => {
+    const onChange = vi.fn()
+    render(<DateTimePicker mode="date" value="2025-07-17" maxValue="2025-08-10" onChange={onChange} />)
+    fireEvent.click(screen.getByRole('button', { name: /Jul 17, 2025/ }))
+
+    const month = screen.getByRole<HTMLSelectElement>('combobox', { name: 'Month' })
+    const year = screen.getByRole<HTMLSelectElement>('combobox', { name: 'Year' })
+    fireEvent.click(screen.getByRole('button', { name: 'Next year' }))
+    expect(year.value).toBe('2026')
+    fireEvent.change(year, { target: { value: '2025' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Next month' }))
+    expect(month.value).toBe('7')
+    expect(screen.getByRole<HTMLButtonElement>('button', { name: /August 11, 2025/ }).disabled).toBe(true)
+    fireEvent.click(screen.getByRole('button', { name: /August 10, 2025/ }))
+    expect(onChange).toHaveBeenCalledWith('2025-08-10')
+    expect(screen.queryByRole('dialog')).toBeNull()
+  })
+
+  it('previews task deadlines and discards an unconfirmed date or time change', () => {
+    const onChange = vi.fn()
+    const start = '2025-07-17T11:00'
+    render(<DateTimePicker value="2025-07-24T09:00" minValue={start} rangeStart={start} onChange={onChange} />)
+    const trigger = screen.getByRole('button', { name: /Jul 24, 2025/ })
+    fireEvent.click(trigger)
+    expect(screen.getByRole('button', { name: /July 17, 2025, start date/ }).dataset.range).toBe('start')
+    expect(screen.getByRole('button', { name: /July 20, 2025/ }).dataset.range).toBe('interior')
+    expect(screen.getByRole<HTMLButtonElement>('button', { name: /July 16, 2025/ }).disabled).toBe(true)
+
+    fireEvent.click(screen.getByRole('button', { name: /July 17, 2025/ }))
+    expect(screen.getByRole<HTMLButtonElement>('button', { name: 'Done' }).disabled).toBe(true)
+    fireEvent.click(screen.getByRole('button', { name: 'Cancel' }))
+    expect(onChange).not.toHaveBeenCalled()
+
+    fireEvent.click(trigger)
+    expect(screen.getByRole('button', { name: /July 24, 2025/ }).getAttribute('aria-pressed')).toBe('true')
+    fireEvent.click(screen.getByRole('button', { name: /July 17, 2025/ }))
+    fireEvent.click(screen.getByRole('radio', { name: '11' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Done' }))
+    expect(onChange).toHaveBeenCalledWith(start)
   })
 })
 

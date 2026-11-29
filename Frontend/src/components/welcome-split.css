@@ -39,8 +39,9 @@
   --color-background: #fff; --color-card: #fff; --color-foreground: #111113; --color-muted-foreground: #63636c;
   --color-text-primary: #111113; --color-text-secondary: #63636c; --color-border: #dcdce0; --color-muted: #f2f2f4;
   --color-primary: #171719; --color-primary-foreground: #fff;
+  --app-section-ink: var(--welcome-ink);
+  --app-section-muted: var(--welcome-muted);
 }
-.welcome-setup-form header h1 { font-size: 21px; letter-spacing: -.04em; }
 .welcome-setup-form .text-muted-foreground { color: var(--welcome-muted); }
 .welcome-setup-form .text-foreground { color: var(--welcome-ink); }
 .welcome-setup-form :is(input, select) { min-width: 0; border-radius: 2px; border-color: var(--welcome-line); background: #fff; color: var(--welcome-ink); }

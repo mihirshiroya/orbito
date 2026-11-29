@@ -1,7 +1,8 @@
 "use client"
 
-import { eachDayOfInterval, endOfMonth, format, isSameMonth, startOfMonth } from "date-fns"
+import { eachDayOfInterval, endOfMonth, format, startOfMonth } from "date-fns"
 import { useMemo } from "react"
+import { CalendarDays } from "lucide-react"
 import {
   getTasksForDate,
   getTaskTimeRange,
@@ -13,7 +14,6 @@ import {
 } from "../../lib/tasks"
 import { cn } from "../../lib/utills"
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "./empty"
-import { CalendarDays } from "lucide-react"
 
 export function MobileAgenda({
   monthAnchor,
@@ -26,27 +26,18 @@ export function MobileAgenda({
   // Tasks only carry workspaceId, so resolve names/colours via one shared lookup.
   const workspaceMap = useWorkspaceMap()
 
-  const days = useMemo(() => {
-    const start = startOfMonth(monthAnchor)
-    const end = endOfMonth(monthAnchor)
-    return eachDayOfInterval({ start, end }).filter((day) => isSameMonth(day, monthAnchor))
-  }, [monthAnchor])
-
   const daysWithTasks = useMemo(
     () =>
-      days
+      eachDayOfInterval({ start: startOfMonth(monthAnchor), end: endOfMonth(monthAnchor) })
         .map((day) => ({ day, tasks: getTasksForDate(allTasks, day) }))
-        .filter((d) => d.tasks.length > 0),
-    [days, allTasks]
+        .filter(({ tasks }) => tasks.length > 0),
+    [monthAnchor, allTasks]
   )
-
   if (daysWithTasks.length === 0) {
     return (
       <Empty size="md">
         <EmptyHeader>
-          <EmptyMedia variant="icon">
-            <CalendarDays />
-          </EmptyMedia>
+          <EmptyMedia variant="icon"><CalendarDays /></EmptyMedia>
           <EmptyTitle>No tasks this month</EmptyTitle>
           <EmptyDescription>Tasks you add will show up here.</EmptyDescription>
         </EmptyHeader>
@@ -62,13 +53,13 @@ export function MobileAgenda({
             <span
               className={cn(
                 "flex size-7 shrink-0 items-center justify-center rounded-full text-xs font-bold tabular-nums",
-                isToday(day) ? "bg-primary text-primary-foreground" : "text-foreground"
+                isToday(day) ? "bg-primary text-primary-foreground" : "text-foreground",
               )}
+              aria-current={isToday(day) ? "date" : undefined}
             >
               {format(day, "d")}.
             </span>
             <span className="text-sm font-semibold text-foreground">{format(day, "EEEE")}</span>
-           
           </div>
           <div className="flex flex-col bg-background">
             {tasks.map((task) => {

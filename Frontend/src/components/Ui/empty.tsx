@@ -13,7 +13,7 @@ const useEmptySize = () => useContext(EmptySizeContext)
  * width it is actually given (sidebar vs. full card) instead of the viewport.
  */
 const emptyVariants = cva(
-  "@container/empty flex w-full min-w-0 flex-1 flex-col items-center justify-center rounded-xl border-dashed text-center text-balance",
+  "@container/empty flex w-full min-w-0 flex-1 flex-col items-center justify-center-safe rounded-xl border-dashed text-center text-balance",
   {
     variants: {
       size: {
@@ -48,9 +48,9 @@ function Empty({
 const emptyHeaderVariants = cva("flex w-full flex-col items-center", {
   variants: {
     size: {
-      sm: "max-w-xs gap-1",
-      md: "max-w-sm gap-1.5",
-      lg: "max-w-md gap-2",
+      sm: "max-w-xs",
+      md: "max-w-sm",
+      lg: "max-w-md",
     },
   },
 })
@@ -137,48 +137,21 @@ function EmptyMedia({
   )
 }
 
-const emptyTitleVariants = cva("tracking-tight text-foreground", {
-  variants: {
-    size: {
-      sm: "text-xs font-semibold",
-      md: "text-sm font-semibold @sm/empty:text-base",
-      lg: "text-base font-semibold @md/empty:text-lg",
-    },
-  },
-})
-
 function EmptyTitle({ className, ...props }: React.ComponentProps<"div">) {
-  const size = useEmptySize()
-
   return (
     <div
       data-slot="empty-title"
-      className={cn(emptyTitleVariants({ size }), className)}
+      className={cn("app-section-title", className)}
       {...props}
     />
   )
 }
 
-const emptyDescriptionVariants = cva(
-  "text-pretty text-muted-foreground [&>a]:underline [&>a]:underline-offset-4 [&>a:hover]:text-primary",
-  {
-    variants: {
-      size: {
-        sm: "text-[11px]/relaxed",
-        md: "text-xs/relaxed @sm/empty:text-sm/relaxed",
-        lg: "text-sm/relaxed @md/empty:text-base/relaxed",
-      },
-    },
-  }
-)
-
 function EmptyDescription({ className, ...props }: React.ComponentProps<"div">) {
-  const size = useEmptySize()
-
   return (
     <div
       data-slot="empty-description"
-      className={cn(emptyDescriptionVariants({ size }), className)}
+      className={cn("app-section-subtitle text-pretty [&>a]:underline [&>a]:underline-offset-4 [&>a:hover]:text-primary", className)}
       {...props}
     />
   )

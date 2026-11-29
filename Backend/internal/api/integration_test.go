@@ -152,6 +152,65 @@ func (h *harness) register(label string) string {
 	return token
 }
 
+func TestIntegrationTaskFocusSessions(t *testing.T) {
+	h := newHarness(t)
+	owner := h.register("focus-history")
+	other := h.register("focus-history-other")
+	workspace := h.expect(h.do("POST", "/api/workspaces", owner, map[string]any{"name": "Focus"}), http.StatusCreated, "create workspace")
+	workspaceID := str(workspace.body, "data", "workspace", "id")
+	createTask := func(title string) string {
+		task := h.expect(h.do("POST", "/api/tasks", owner, map[string]any{
+			"title": title, "workspaceId": workspaceID,
+		}), http.StatusCreated, "create task")
+		return str(task.body, "id")
+	}
+	taskID, unrelatedID, emptyID := createTask("History"), createTask("Unrelated"), createTask("Empty")
+	path := "/api/tasks/" + taskID + "/sessions"
+	h.expect(h.do("GET", path, "", nil), http.StatusUnauthorized, "history without token")
+	h.expect(h.do("GET", path, other, nil), http.StatusNotFound, "foreign task history")
+	empty := h.expect(h.do("GET", "/api/tasks/"+emptyID+"/sessions", owner, nil), http.StatusOK, "empty history")
+	if empty.list == nil || len(empty.list) != 0 {
+		t.Fatalf("expected an empty array: %s", empty.raw)
+	}
+
+	oldStart := time.Date(2020, time.January, 31, 23, 59, 40, 0, time.UTC)
+	oldEnd := oldStart.Add(75 * time.Second)
+	recentStart := oldStart.AddDate(0, 3, 0)
+	now := time.Now().UTC().Truncate(time.Millisecond)
+	oldID, recentID, openID := newID(), newID(), newID()
+	insert := func(taskID, sessionID string, start time.Time, end *time.Time, seconds any) {
+		t.Helper()
+		_, err := h.api.db.Exec(context.Background(), `INSERT INTO task_sessions
+			(id, "userId", "taskId", "startedAt", "endedAt", "durationSeconds", "updatedAt")
+			SELECT $2, "userId", id, $3, $4, $5, $3 FROM tasks WHERE id = $1`,
+			taskID, sessionID, start, end, seconds)
+		if err != nil {
+			t.Fatal(err)
+		}
+	}
+	insert(taskID, oldID, oldStart, &oldEnd, 75)
+	insert(taskID, recentID, recentStart, &recentStart, 0)
+	insert(taskID, openID, now, nil, nil)
+	insert(unrelatedID, newID(), recentStart, &recentStart, 0)
+
+	history := h.expect(h.do("GET", path, owner, nil), http.StatusOK, "full history")
+	if len(history.list) != 3 {
+		t.Fatalf("expected all linked sessions across dates: %s", history.raw)
+	}
+	for index, id := range []string{openID, recentID, oldID} {
+		if row := history.list[index]; str(row, "id") != id || str(row, "taskId") != taskID {
+			t.Fatalf("wrong session at index %d: %s", index, history.raw)
+		}
+	}
+	if dig(history.list[0], "endedAt") != nil || num(history.list[0], "startedAt") != float64(now.UnixMilli()) {
+		t.Fatalf("open session was not preserved: %s", history.raw)
+	}
+	if row := history.list[2]; num(row, "committedSeconds") != 75 ||
+		num(row, "startedAt") != float64(oldStart.UnixMilli()) || num(row, "endedAt") != float64(oldEnd.UnixMilli()) {
+		t.Fatalf("historical session was clipped or altered: %s", history.raw)
+	}
+}
+
 func TestIntegrationWorkspacesAndTasks(t *testing.T) {
 	h := newHarness(t)
 	alice := h.register("alice")
