@@ -144,7 +144,7 @@ func buildAPI(ctx context.Context, cfg *config.Config, log *slog.Logger) (*apiAp
 	mailer := mail.New(mail.Config{
 		Host: cfg.EmailHost, Port: cfg.EmailPort, User: cfg.EmailUser, Pass: cfg.EmailPass,
 		From: cfg.EmailFrom, AppName: cfg.AppName, ClientURL: cfg.ClientURL,
-		LogLinks: cfg.IsDevelopment(),
+		LogLinks: cfg.IsDevelopment() && net.ParseIP(cfg.Host).IsLoopback(),
 	}, log)
 
 	srv := api.New(api.Deps{Config: cfg, DB: db, Cache: store, Mailer: mailer, Logger: log})

@@ -26,7 +26,7 @@ type Sender interface {
 type Config struct {
 	Host, User, Pass, From, AppName, ClientURL string
 	Port                                       int
-	LogLinks                                   bool // development only: log links when SMTP is unconfigured
+	LogLinks                                   bool // loopback development only, when SMTP is unconfigured
 }
 
 type Service struct {
@@ -77,10 +77,12 @@ func (s *Service) send(ctx context.Context, to, subject, htmlBody string) error 
 	return nil
 }
 
-func (s *Service) devLink(kind, link string) {
-	if s.cfg.Host == "" && s.cfg.LogLinks {
-		s.log.Warn("SMTP not configured; development link", "kind", kind, "url", link)
+func (s *Service) devLink(kind, link string) bool {
+	if s.cfg.Host != "" || !s.cfg.LogLinks {
+		return false
 	}
+	s.log.Warn("SMTP not configured; development link", "kind", kind, "url", link)
+	return true
 }
 
 func (s *Service) SendVerification(ctx context.Context, to, firstName, token string) error {
@@ -91,7 +93,9 @@ func (s *Service) SendVerification(ctx context.Context, to, firstName, token str
 
 func (s *Service) SendPasswordReset(ctx context.Context, to, firstName, token string) error {
 	link := s.cfg.ClientURL + "/reset-password?token=" + url.QueryEscape(token)
-	s.devLink("reset-password", link)
+	if s.devLink("reset-password", link) {
+		return nil
+	}
 	return s.send(ctx, to, "Reset Your Password", resetHTML(firstName, link))
 }
 
