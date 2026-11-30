@@ -179,15 +179,15 @@ export function Notes() {
             </p>
           </div>
 
-          <div className="workspace-search ml-auto flex h-9 min-w-0 flex-1 items-center gap-2 border border-soft px-3 sm:max-w-xs !font-inter">
-            <Search className="size-4 shrink-0 text-stone" />
+          <div className="workspace-search workspace-toolbar-control ml-auto min-w-0 flex-1 font-inter! sm:max-w-xs">
+            <Search className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
 
             <input
               value={query}
               onChange={(event) => setQuery(event.target.value)}
               placeholder="Search folders…"
               aria-label="Search folders"
-              className="min-w-0 flex-1 bg-transparent text-sm text-ink outline-none placeholder:text-stone"
+              className="text-foreground placeholder:text-muted-foreground"
             />
           </div>
 
@@ -196,7 +196,7 @@ export function Notes() {
             type="button"
             onClick={openCreateDialog}
             aria-label="Create folder"
-            className="flex h-9 shrink-0 items-center gap-2 bg-primary px-3.5 text-xs font-semibold text-on-primary hover:bg-primary-pressed"
+            className="workspace-toolbar-control flex shrink-0 items-center gap-2 bg-primary px-3.5 text-xs font-semibold text-on-primary hover:bg-primary-pressed"
           >
             <Plus className="size-4" />
             <span className="hidden sm:inline">Create folder</span>

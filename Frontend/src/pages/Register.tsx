@@ -156,7 +156,6 @@ const Register: React.FC = () => {
         'Verify your email to unlock every feature',
       ]}
       title="Create your account"
-      description="Fill in your details to get started."
       footer={
         <>
           Already have an account?{' '}

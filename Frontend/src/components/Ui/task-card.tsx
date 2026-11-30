@@ -114,6 +114,7 @@ export const TaskCard = memo(function TaskCard({
    * cards re-evaluate without needing a per-card timer for inactive cards.
    */
   const [now, setNow] = useState(() => Date.now())
+  const [progressReplayKey, setProgressReplayKey] = useState(0)
 
   useEffect(() => {
     const intervalId = window.setInterval(() => {
@@ -226,6 +227,8 @@ export const TaskCard = memo(function TaskCard({
   }
 
   const timeSpent = taskSpentSeconds(task, timer)
+  const showProgress = task.status !== "COMPLETED" && task.plannedDurationSeconds > 0
+  const replayProgress = () => setProgressReplayKey((key) => key + 1)
 
   const timeSpentLabel = formatRemaining(timeSpent)
 
@@ -255,6 +258,7 @@ export const TaskCard = memo(function TaskCard({
   return (
     <article
       className="kumo-task-card group p-3.5"
+      onMouseEnter={showProgress ? replayProgress : undefined}
     >
       {/* Header */}
       {/* Task content */}
@@ -403,13 +407,15 @@ export const TaskCard = memo(function TaskCard({
         <p className="mt-2 text-[11px] text-warning font-semibold">Available {startLabel}</p>
       )}
 
-      {task.status !== "COMPLETED" && task.plannedDurationSeconds > 0 && (
-        <Progress
-          value={(timeSpent / task.plannedDurationSeconds) * 100}
-          label={`Planned time used for ${task.title}`}
-          size="sm"
-          className="mt-4"
-        />
+      {showProgress && (
+        <div className="mt-4" onMouseEnter={replayProgress}>
+          <Progress
+            value={(timeSpent / task.plannedDurationSeconds) * 100}
+            label={`Planned time used for ${task.title}`}
+            variant="segmented"
+            replayKey={progressReplayKey}
+          />
+        </div>
       )}
 
       {/* Footer */}

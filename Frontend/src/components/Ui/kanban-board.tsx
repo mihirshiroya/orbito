@@ -9,7 +9,6 @@ import {
   useState,
 } from "react"
 import confetti from "canvas-confetti"
-import { Input } from './input'
 import {
   DragDropContext,
   Draggable,
@@ -646,23 +645,19 @@ export function KanbanBoard({
 
         <div className="ml-auto flex min-w-0 flex-1 items-center justify-end gap-2">
           {/* Search */}
-          <div className="relative min-w-0 flex-1 sm:max-w-md">
+          <div className="workspace-search workspace-toolbar-control min-w-0 flex-1 font-inter! sm:max-w-md">
             <Search
-              className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
+              className="size-4 shrink-0 text-muted-foreground"
               aria-hidden="true"
             />
 
-            <Input
+            <input
               type="search"
               value={searchQuery}
-              onChange={(event) =>
-                setSearchQuery(
-                  event.target.value,
-                )
-              }
+              onChange={(event) => setSearchQuery(event.target.value)}
               placeholder="Search tasks..."
               aria-label="Search tasks"
-              className="h-10 w-full border font-inter! border-soft bg-card pl-9 pr-10 text-sm text-foreground outline-none placeholder:text-muted-foreground focus:border-primary focus:ring-2 focus:ring-primary/20"
+              className="text-foreground placeholder:text-muted-foreground"
             />
 
             {searchQuery && (
@@ -672,7 +667,7 @@ export function KanbanBoard({
                   setSearchQuery("")
                 }
                 aria-label="Clear task search"
-                className="absolute right-2 top-1/2 grid size-7 -translate-y-1/2 place-items-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground"
+                className="grid size-6 shrink-0 place-items-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:outline-2 focus-visible:outline-primary"
               >
                 <X
                   className="size-4"
@@ -682,17 +677,17 @@ export function KanbanBoard({
             )}
           </div>
 
-         {/* Period Selector */}
-<div className="w-[110px] shrink-0">
-  <span id="kanban-period-label" className="sr-only">Task period</span>
-  <CustomSelect
-    value={period}
-    options={PERIOD_OPTIONS}
-    onChange={setPeriod}
-    labelId="kanban-period-label"
-    className="bg-canvas font-medium text-primary"
-  />
-</div>
+          {/* Period Selector */}
+          <div className="w-[110px] shrink-0">
+            <span id="kanban-period-label" className="sr-only">Task period</span>
+            <CustomSelect
+              value={period}
+              options={PERIOD_OPTIONS}
+              onChange={setPeriod}
+              labelId="kanban-period-label"
+              className="workspace-toolbar-control bg-canvas font-medium text-primary"
+            />
+          </div>
 
           {/* Create Task */}
           {workspaceId != null && (
@@ -701,7 +696,7 @@ export function KanbanBoard({
               onClick={() =>
                 openCreate("TODO")
               }
-              className="inline-flex h-10 shrink-0 items-center gap-2 bg-primary px-3 text-sm font-medium text-primary-foreground shadow-sm transition hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:px-4"
+              className="workspace-toolbar-control inline-flex shrink-0 items-center gap-2 bg-primary px-3 text-sm font-medium text-primary-foreground shadow-sm transition hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:px-4"
               aria-label="Create task"
             >
               <Plus

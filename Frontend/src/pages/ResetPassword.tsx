@@ -64,7 +64,6 @@ const ResetPassword: React.FC = () => {
         'You can sign in right after resetting',
       ]}
       title="Reset your password"
-      description="Enter your new password below."
       footer={
         <Link to="/login" className={authLinkClass}>
           Back to Sign In

@@ -73,12 +73,49 @@
 
 .app-progress[data-complete] .app-progress-value::after { mask-image: none; }
 
+.app-segmented-progress {
+  --progress-accent: var(--color-primary);
+
+  display: flex;
+  gap: 4px;
+  block-size: 8px;
+  padding-inline: 3px;
+}
+
+.app-segmented-progress-segment {
+  display: flex;
+  flex: 1;
+  min-inline-size: 0;
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--progress-accent) 44%, transparent);
+  background: color-mix(in srgb, var(--progress-accent) 9%, transparent);
+  transform: skewX(30deg);
+}
+
+.app-segmented-progress-fill {
+  display: block;
+  background: var(--progress-accent);
+  transform-origin: left;
+  transition: inline-size 240ms ease-out;
+  animation: app-segmented-progress-reveal 600ms ease-out;
+}
+
+.app-segmented-progress-fill:dir(rtl) { transform-origin: right; }
+
+@keyframes app-segmented-progress-reveal {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .app-progress-value { transition: none; }
+  .app-segmented-progress-fill { transition: none; animation: none; }
 }
 
 @media (forced-colors: active) {
   .app-progress { border: 1px solid CanvasText; background: Canvas; }
   .app-progress-value { forced-color-adjust: none; background: Highlight; }
   .app-progress-value::after { display: none; }
+  .app-segmented-progress-segment { border-color: CanvasText; background: Canvas; }
+  .app-segmented-progress-fill { forced-color-adjust: none; background: Highlight; }
 }

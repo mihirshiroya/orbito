@@ -200,7 +200,6 @@ export function DateTimePicker({
           tabIndex={-1}
         >
           <CalendarPeriodControls date={viewMonth} onChange={setViewMonth} />
-          <span className="sr-only" aria-live="polite">{format(viewMonth, "MMMM yyyy")}</span>
           <CalendarDateGrid
             month={viewMonth}
             selected={dateOnly ? selected : draft}
@@ -211,7 +210,7 @@ export function DateTimePicker({
 
           {!dateOnly && (
             <div className="calendar-time-options">
-              <div className="flex items-stretch gap-2">
+              <div className="flex items-stretch gap-1.5">
                 <Clock size={14} aria-hidden className="mt-1.5 shrink-0 text-muted-foreground" />
                 <TimeColumn label="Hour" options={HOURS} value={hour12} onSelect={setHour12} render={(h) => String(h)} />
                 <TimeColumn label="Minute" options={minuteOptions} value={minute} onSelect={setMinute} render={(m) => String(m).padStart(2, "0")} />
@@ -288,7 +287,7 @@ function TimeColumn({ label, options, value, onSelect, render }: TimeColumnProps
       ref={listRef}
       role="radiogroup"
       aria-label={label}
-      className="relative flex h-[4.75rem] flex-1 snap-y flex-col overflow-y-auto no-scrollbar"
+      className="relative flex h-16 flex-1 snap-y flex-col overflow-y-auto no-scrollbar"
     >
       {options.map((opt) => (
         <button

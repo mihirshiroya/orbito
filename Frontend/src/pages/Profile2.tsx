@@ -46,14 +46,6 @@ import { updateUser } from '../store/slices/authSlice'
 import { authApi } from '../api/auth'
 import type { User } from '../types'
 
-/* -------------------------------------------------------------------------- */
-/*  Design tokens (light, soft-card style)                                    */
-/* -------------------------------------------------------------------------- */
-
-/*  page bg     #f4f4fb      card        #ffffff     border   #e8e8f3          */
-/*  ink         #14142b      muted       #6b6b84     faint    #9a9ab0          */
-/*  accent      #6d4aff      accent-soft #efeaff     chip bg  #f0f0f7          */
-
 /* --------------------------------- utils ---------------------------------- */
 
 const fmt = (n: number) => new Intl.NumberFormat('en-US').format(n)
@@ -334,6 +326,7 @@ function FocusTimeCard({
             ref={ref}
             viewBox={`0 0 ${W} ${H}`}
             className="h-auto w-full"
+            style={{ color: 'var(--color-primary)' }}
             role="img"
             aria-label={`Focus time in ${monthLabel(month)}: ${formatMinutes(focus.totalMinutes)} total`}
             onMouseMove={(e) => {
@@ -347,8 +340,8 @@ function FocusTimeCard({
           >
             <defs>
               <linearGradient id="focusFill" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="#6d4aff" stopOpacity="0.22" />
-                <stop offset="100%" stopColor="#6d4aff" stopOpacity="0" />
+                <stop offset="0%" stopColor="currentColor" stopOpacity="0.22" />
+                <stop offset="100%" stopColor="currentColor" stopOpacity="0" />
               </linearGradient>
             </defs>
             {[0.25, 0.5, 0.75].map((f) => (
@@ -358,7 +351,7 @@ function FocusTimeCard({
                 x2={W - PX}
                 y1={PT + f * (H - PT - PB)}
                 y2={PT + f * (H - PT - PB)}
-                stroke="rgba(20,20,43,0.08)"
+                stroke="var(--color-border-soft)"
                 strokeDasharray="3 5"
               />
             ))}
@@ -366,13 +359,13 @@ function FocusTimeCard({
             <path
               d={line}
               fill="none"
-              stroke="#6d4aff"
+              stroke="currentColor"
               strokeWidth="2.5"
               strokeLinejoin="round"
               strokeLinecap="round"
             />
             {pts.length === 1 && hover === null && (
-              <circle cx={pts[0].x} cy={pts[0].y} r="4" fill="#6d4aff" />
+              <circle cx={pts[0].x} cy={pts[0].y} r="4" fill="currentColor" />
             )}
             {hover !== null && pts[hover] && (
               <g>
@@ -381,14 +374,14 @@ function FocusTimeCard({
                   x2={pts[hover].x}
                   y1={PT}
                   y2={H - PB}
-                  stroke="rgba(20,20,43,0.15)"
+                  stroke="var(--color-border-strong)"
                 />
                 <circle
                   cx={pts[hover].x}
                   cy={pts[hover].y}
                   r="5"
-                  fill="#6d4aff"
-                  stroke="#ffffff"
+                  fill="currentColor"
+                  stroke="var(--color-canvas)"
                   strokeWidth="2.5"
                 />
               </g>

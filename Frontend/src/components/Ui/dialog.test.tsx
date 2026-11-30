@@ -7,12 +7,29 @@ import { WorkDialog } from './work-dialog'
 import { useConfirmDialog } from './confirm-dialog'
 import { CheckinCard } from './checkin-card'
 import { TimerDial } from './timer-dial'
+import { TimerPanel } from './timer-panel'
+
+const focusTimer = vi.hoisted(() => ({
+  task: { id: 'focus-1', workspaceId: 'design', title: 'Review layouts', status: 'IN_PROGRESS', plannedDurationSeconds: 900 },
+  pause: vi.fn(),
+  complete: vi.fn(),
+}))
 
 vi.mock('../../store/slices/taskSlice', () => ({
   RESPONSE_WINDOW_MS: 60000,
   formatDuration: (seconds: number) => `${seconds}s`,
+  formatClock: () => '13:00',
+  useTaskStore: () => ({
+    tasks: [focusTimer.task],
+    timer: { taskId: focusTimer.task.id, phase: 'running' },
+    workspaces: [{ id: 'design', name: 'Design' }],
+    holdTask: focusTimer.pause,
+    completeTask: focusTimer.complete,
+  }),
+  useActiveTask: () => ({ activeTask: focusTimer.task, remainingSeconds: 780, spentSeconds: 120 }),
 }))
 vi.mock('./robot-head', () => ({ RobotHead: () => <span aria-hidden="true" /> }))
+vi.mock('./timer-robot', () => ({ TimerRobot: () => <span aria-hidden="true" /> }))
 
 beforeAll(() => {
   HTMLDialogElement.prototype.showModal = function () { this.setAttribute('open', '') }
@@ -169,6 +186,25 @@ describe('activity check-in presentation', () => {
 })
 
 describe('focus timer progress dial', () => {
+  it('keeps the countdown in the dial and places actions and totals below it', () => {
+    render(<TimerPanel />)
+    const countdown = screen.getByRole('timer')
+    const dial = countdown.closest('.focus-progress-dial')!
+    const pause = screen.getByRole('button', { name: 'Pause task' })
+    const complete = screen.getByRole('button', { name: 'Complete task' })
+
+    expect(countdown.textContent).toBe('13:00')
+    for (const element of [pause, complete, screen.getByText('120s'), screen.getByText('900s')]) {
+      expect(dial.contains(element)).toBe(false)
+      expect(dial.compareDocumentPosition(element) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    }
+
+    fireEvent.click(pause)
+    fireEvent.click(complete)
+    expect(focusTimer.pause).toHaveBeenCalledWith(focusTimer.task.id)
+    expect(focusTimer.complete).toHaveBeenCalledWith(focusTimer.task.id)
+  })
+
   it('fills the round dial clockwise from the top and clamps the shared progress value', () => {
     const { container, rerender } = render(<TimerDial progress={82} label="Planned focus time used">4:30</TimerDial>)
     const ticks = [...container.querySelectorAll('.focus-progress-tick')]

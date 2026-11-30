@@ -62,6 +62,37 @@
   font-size: clamp(9px, 12cqi, 22px);
 }
 
+.focus-timer-face {
+  width: min(100%, 18rem);
+  align-self: center;
+}
+
+.focus-timer-face .focus-progress-dial {
+  width: 100%;
+}
+
+.focus-timer-face .focus-progress-reading {
+  gap: clamp(4px, 2.5cqi, 8px);
+}
+
+.focus-timer-face .focus-progress-countdown {
+  font-size: clamp(20px, 14cqi, 38px);
+}
+
+.focus-timer-face .focus-progress-countdown[data-long='true'] {
+  font-size: clamp(18px, 11cqi, 32px);
+}
+
+@container (max-width: 15rem) {
+  .focus-timer-face .focus-progress-reading {
+    gap: 4px;
+  }
+
+  .focus-timer-face .focus-progress-countdown {
+    font-size: clamp(18px, 13cqi, 30px);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .focus-progress-tick { transition: none; }
 }

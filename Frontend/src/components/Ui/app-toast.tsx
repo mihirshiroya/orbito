@@ -20,17 +20,16 @@ export interface AppToastProps {
   onDismiss: () => void
 }
 
-const TONE: Record<AppToastType, { icon: typeof Info; color: string; label: string }> = {
-  success: { icon: CircleCheck, color: '#4ade80', label: 'Success' },
-  error: { icon: CircleAlert, color: '#f87171', label: 'Error' },
-  warning: { icon: AlertTriangle, color: '#facc15', label: 'Warning' },
-  info: { icon: Info, color: '#60a5fa', label: 'Info' },
-  loading: { icon: Loader2, color: '#a1a1aa', label: 'Loading' },
+const STATUS: Record<AppToastType, { icon: typeof Info; label: string }> = {
+  success: { icon: CircleCheck, label: 'Success' },
+  error: { icon: CircleAlert, label: 'Error' },
+  warning: { icon: AlertTriangle, label: 'Warning' },
+  info: { icon: Info, label: 'Info' },
+  loading: { icon: Loader2, label: 'Loading' },
 }
 
 export function AppToast({ type, title, description, action, duration, showCountdown, onDismiss }: AppToastProps) {
-  const tone = TONE[type]
-  const Icon = tone.icon
+  const { icon: Icon, label } = STATUS[type]
   const timed = Number.isFinite(duration) && duration > 0
 
   const [remainingMs, setRemainingMs] = useState(duration)
@@ -70,24 +69,24 @@ export function AppToast({ type, title, description, action, duration, showCount
     <div
       role={type === 'error' ? 'alert' : 'status'}
       aria-live={type === 'error' ? 'assertive' : 'polite'}
+      data-toast-type={type}
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
-      className="app-toast relative w-full overflow-hidden border border-white/[0.08] bg-[#18181a] text-left font-sans shadow-[0_12px_32px_-12px_rgba(0,0,0,0.6)]"
-      style={{ '--toast-tone': tone.color } as React.CSSProperties}
+      className="app-toast relative w-full overflow-hidden border text-left font-sans"
     >
       <span aria-hidden="true" className="app-toast-glow pointer-events-none absolute inset-x-0 top-0 h-16" />
       <span aria-hidden="true" className="app-toast-edge pointer-events-none absolute inset-x-6 top-0 h-px" />
 
       <div className="relative flex items-start gap-3 px-4 pb-4 pt-3.5">
-        <span className="mt-px shrink-0" style={{ color: tone.color }}>
+        <span className="mt-px shrink-0 text-[var(--toast-tone)]">
           <Icon size={20} strokeWidth={1.75} className={type === 'loading' ? 'animate-spin' : undefined} aria-hidden="true" />
-          <span className="sr-only">{tone.label}:</span>
+          <span className="sr-only">{label}:</span>
         </span>
 
         <div className="min-w-0 flex-1">
-          <p className="text-sm font-medium leading-5 text-zinc-100 text-pretty">{title}</p>
+          <p className="text-sm font-medium leading-5 text-pretty">{title}</p>
           {description ? (
-            <p className="mt-1 text-[13px] leading-5 text-zinc-400 text-pretty">{description}</p>
+            <p className="mt-1 text-[13px] leading-5 text-[var(--color-text-secondary)] text-pretty">{description}</p>
           ) : null}
           {action ? (
             <button
@@ -96,7 +95,7 @@ export function AppToast({ type, title, description, action, duration, showCount
                 action.onClick()
                 dismiss()
               }}
-              className="mt-3 inline-flex h-8 items-center rounded-md border border-white/10 bg-white/[0.06] px-3 text-[13px] font-medium text-zinc-100 transition-colors hover:bg-white/[0.1] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/30"
+              className="app-toast-control mt-3 inline-flex h-8 items-center rounded-md border border-[var(--color-border)] bg-[var(--color-surface-soft)] px-3 text-[13px] font-medium transition-colors hover:bg-[var(--color-surface)]"
             >
               {action.label}
             </button>
@@ -107,14 +106,14 @@ export function AppToast({ type, title, description, action, duration, showCount
           type="button"
           onClick={dismiss}
           aria-label="Close notification"
-          className="-mr-1 -mt-0.5 flex size-7 shrink-0 items-center justify-center rounded-md text-zinc-500 transition-colors hover:bg-white/[0.06] hover:text-zinc-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/30"
+          className="app-toast-control -mr-1 -mt-0.5 flex size-7 shrink-0 items-center justify-center rounded-md text-[var(--color-text-secondary)] transition-colors hover:bg-[var(--color-surface)] hover:text-[var(--color-text-primary)]"
         >
           <X size={16} strokeWidth={1.75} aria-hidden="true" />
         </button>
       </div>
 
       {footerVisible ? (
-        <div className="relative border-t border-white/[0.04] bg-white/[0.025] px-4 py-2 text-xs text-zinc-500">
+        <div className="relative border-t border-[var(--color-border-soft)] bg-[var(--color-surface-soft)] px-4 py-2 text-xs text-[var(--color-text-secondary)]">
           {stopped ? (
             <span>Auto-close stopped.</span>
           ) : (
@@ -125,7 +124,7 @@ export function AppToast({ type, title, description, action, duration, showCount
               <button
                 type="button"
                 onClick={() => setStopped(true)}
-                className="font-medium text-zinc-200 underline-offset-2 hover:underline focus-visible:outline-none focus-visible:underline"
+                className="app-toast-control font-medium text-[var(--color-text-primary)] underline-offset-2 hover:underline"
               >
                 Click to stop
               </button>
@@ -139,7 +138,7 @@ export function AppToast({ type, title, description, action, duration, showCount
         <Progress
           value={progress * 100}
           size="sm"
-          accent={tone.color}
+          accent="var(--toast-tone)"
           className={`app-toast-countdown ${footerVisible ? 'opacity-90' : 'opacity-50'}`}
         />
       ) : null}

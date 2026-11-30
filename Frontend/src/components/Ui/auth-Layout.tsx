@@ -26,7 +26,6 @@ interface AuthLayoutProps {
 
   /* Card */
   title: string;
-  description?: string;
   footer?: React.ReactNode;
 
   children: React.ReactNode;
@@ -105,7 +104,6 @@ const AuthLayout: React.FC<AuthLayoutProps> = ({
   points = [],
   brands = [],
   title,
-  description,
   footer,
   children,
 }) => {
@@ -210,7 +208,6 @@ const AuthLayout: React.FC<AuthLayoutProps> = ({
             <CornerHandles />
             <header className="auth-form-heading">
               <h2 id="auth-form-title" className="app-section-title">{title}</h2>
-              {description && <p className="app-section-subtitle">{description}</p>}
             </header>
             {children}
             {footer && <div className="auth-footer">{footer}</div>}

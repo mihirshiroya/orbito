@@ -126,7 +126,6 @@ const Login: React.FC = () => {
         'Stay in sync across every workspace',
       ]}
       title="Sign in to your account"
-      description="Enter your credentials to continue."
       footer={
         <>
           Don&apos;t have an account?{' '}

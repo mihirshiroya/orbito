@@ -84,3 +84,25 @@ describe("Kanban task details entry", () => {
     expect(screen.queryByRole("button", { name: "Edit from details" })).toBeNull()
   })
 })
+
+it("shows fractional time progress on a task card and replays its segments on hover", () => {
+  store.tasks = [{ ...stubTask("TODO"), actualDurationSeconds: 630 }]
+  render(<KanbanBoard />)
+
+  const bar = screen.getByRole("progressbar", { name: "Planned time used for Unscheduled idea" })
+  const getFills = () => Array.from(bar.querySelectorAll<HTMLElement>(".app-segmented-progress-fill"))
+  const initial = getFills()
+
+  expect(bar.getAttribute("aria-valuenow")).toBe("35")
+  expect(initial.map((fill) => fill.style.inlineSize)).toEqual([
+    "100%", "100%", "100%", "50%", "0%", "0%", "0%", "0%", "0%", "0%",
+  ])
+
+  const card = screen.getByRole("button", { name: "Task actions for Unscheduled idea" }).closest("article")!
+  fireEvent.mouseEnter(card)
+  const afterCardHover = getFills()
+  expect(afterCardHover[0]).not.toBe(initial[0])
+
+  fireEvent.mouseEnter(bar)
+  expect(getFills()[0]).not.toBe(afterCardHover[0])
+})

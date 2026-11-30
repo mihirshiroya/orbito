@@ -36,7 +36,6 @@ const ForgotPassword: React.FC = () => {
         'Choose a new password and sign in',
       ]}
       title="Forgot your password?"
-      description="Enter your email address and we'll send you a link to reset your password."
       footer={
         <Link to="/login" className={authLinkClass}>
           Back to Sign In

@@ -103,7 +103,6 @@ const VerifyEmail: React.FC = () => {
         headline="Verifying your email address"
         points={points}
         title="Verifying your email..."
-        description="Please wait while we verify your email address."
       >
         <div className="flex justify-center py-2">
           <div className="h-10 w-10 animate-spin rounded-full border-b-2 border-[rgb(var(--color-text-primary))]" />
@@ -119,8 +118,10 @@ const VerifyEmail: React.FC = () => {
         headline="That link didn't work"
         points={points}
         title="Verification failed"
-        description="The verification link is invalid or has expired."
       >
+        <p className="mb-5 text-sm text-[var(--auth-muted)]">
+          The verification link is invalid or has expired.
+        </p>
         <Link to="/dashboard" className={`${authOutlineButton} block text-center`}>
           Go to Dashboard
         </Link>
@@ -135,7 +136,6 @@ const VerifyEmail: React.FC = () => {
         headline="You're verified and ready to go"
         points={points}
         title="Email verified"
-        description="Your email address has been successfully verified. You now have access to all features of your account."
       >
         <Link to="/dashboard">
           <Button className={authPrimaryButton}>Go to Dashboard</Button>
@@ -150,16 +150,15 @@ const VerifyEmail: React.FC = () => {
       headline="One quick step to verify your email"
       points={points}
       title="Check your email"
-      description={`We've sent a verification link to ${user?.email ?? 'your email'}`}
       footer={
         <Link to="/dashboard" className={authLinkClass}>
           Skip for now (limited access)
         </Link>
       }
     >
-      <p className="mb-5 text-center font-[var(--font-notion)] text-sm text-[rgb(var(--color-steel))]">
-        Click the link in your email to verify your account. If you don&apos;t see the
-        email, check your spam folder.
+      <p className="mb-5 break-words text-sm text-[var(--auth-muted)]">
+        Open the verification link sent to {user?.email ?? 'your email address'}.
+        If you don&apos;t see the email, check your spam folder.
       </p>
 
       <Button

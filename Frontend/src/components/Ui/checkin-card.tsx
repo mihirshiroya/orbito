@@ -91,26 +91,28 @@ export function CheckinCard({
         </span>
       </div>
 
-      <div className="flex flex-col items-center gap-3 pb-2 pt-4">
-        <div className="w-full max-w-36" role="timer" aria-live="off">
+      <div className="flex justify-center">
+        <div className="w-full max-w-46">
           <TimerDial progress={progress} finished={secondsLeft === 0} label="Time left to respond">
+            <span className="flex items-center gap-1 text-[11px] leading-tight text-muted-foreground">
+              <span className="inline-flex" aria-hidden="true">
+                <RobotHead state="listening" size={16} color="currentColor" />
+              </span>
+              Auto-pause
+            </span>
             <span
+              role="timer"
+              aria-live="off"
               className="focus-progress-countdown text-foreground"
               aria-label={`${secondsLeft} seconds until auto-pause`}
             >
               {countdownText}
             </span>
+            <span className="text-[11px] leading-tight text-muted-foreground">
+              <strong className="font-medium text-foreground tabular-nums">{formatDuration(spentSeconds)}</strong>{" "}spent so far
+            </span>
           </TimerDial>
         </div>
-
-        <p className="flex items-center justify-center gap-1.5 text-xs text-muted-foreground">
-          <RobotHead state="listening" size={18} color="currentColor" className="shrink-0" />
-          Auto-pause
-        </p>
-        <p className="text-xs text-muted-foreground">
-          <strong className="font-mono font-medium text-foreground">{formatDuration(spentSeconds)}</strong>{" "}
-          spent so far
-        </p>
       </div>
 
       </div>
