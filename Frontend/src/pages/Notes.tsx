@@ -210,7 +210,7 @@ export function Notes() {
 
         <div className="flex min-h-0 flex-1 flex-col overflow-y-auto">
           {!mounted ? (
-            <div className="dashboard-folder-grid grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4">
+            <div className="dashboard-folder-grid">
               {Array.from({ length: 5 }).map((_, index) => (
                 <div
                   key={index}
@@ -219,7 +219,7 @@ export function Notes() {
               ))}
             </div>
           ) : filtered.length ? (
-            <div className="dashboard-folder-grid grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4">
+            <div className="dashboard-folder-grid">
               {filtered.map((folder) => (
                 <FolderCard
                   key={folder.id}

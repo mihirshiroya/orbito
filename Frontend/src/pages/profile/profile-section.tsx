@@ -10,11 +10,15 @@ import { ACTIVITY_GLYPHS, ARROW_DOWN, ARROW_UP, CHECK_GLYPH, MOON_GLYPH, OVERVIE
 
 import {
 
+  Check,
+
   ChevronDown,
 
   ChevronRight,
 
   FolderKanban,
+
+  LockKeyhole,
 
   Pencil,
 
@@ -182,7 +186,7 @@ export function ProfileHeader({
 
             >
 
-              <AchievementMedallion tier={current} />
+              <AchievementMedallion tier={current} compact />
 
             </span>
 
@@ -207,7 +211,7 @@ export function ProfileHeader({
               {current && (
 
                 <span className="profile-current-achievement">
-                  <AchievementMedallion tier={current} />
+                  <AchievementMedallion tier={current} compact />
                   {current.title}
 
                 </span>
@@ -288,9 +292,9 @@ export function AchievementsSection({ data, loading }: { data: ProfileAnalytics 
     <section
       aria-labelledby="profile-achievements-title"
       aria-busy={busy}
-      className="profile-achievement-section border border-soft px-4 py-5 font-inter! sm:px-6 sm:py-6"
+      className="workspace-panel profile-achievement-section"
     >
-      <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
+      <div className="profile-achievement-header">
         <div>
           <h3 id="profile-achievements-title" className="app-section-title">
             Achievements
@@ -302,14 +306,14 @@ export function AchievementsSection({ data, loading }: { data: ProfileAnalytics 
           )}
         </div>
         {achievements.length > 0 && (
-          <div className="flex flex-wrap gap-1.5" role="group" aria-label="Filter achievements">
+          <div className="profile-achievement-filters" role="group" aria-label="Filter achievements">
             {ACHIEVEMENT_FILTERS.map((tab) => (
               <button
                 key={tab}
                 type="button"
                 aria-pressed={filter === tab}
                 onClick={() => setFilter(tab)}
-                className="profile-achievement-filter min-h-8 cursor-pointer rounded-full px-3 text-xs font-medium transition-colors motion-reduce:transition-none sm:px-3.5"
+                className="profile-achievement-filter"
               >
                 {tab}
               </button>
@@ -319,7 +323,7 @@ export function AchievementsSection({ data, loading }: { data: ProfileAnalytics 
       </div>
 
       {visible.length > 0 ? (
-        <ul className="profile-achievement-shelf">
+        <ul className="profile-achievement-shelf" data-filter={filter}>
           {visible.map(({ tier, status }) => (
             <li
               key={tier.id}
@@ -327,23 +331,28 @@ export function AchievementsSection({ data, loading }: { data: ProfileAnalytics 
               className="profile-achievement-tile"
             >
               <AchievementMedallion tier={tier} progress={status === 'In progress' ? nextProgress : 0} />
-              <h4 className="app-section-title mt-2.5">{tier.title}</h4>
-              <p className="app-section-subtitle">
+              <h4 className="app-section-title profile-achievement-name">{tier.title}</h4>
+              <p className="app-section-subtitle profile-achievement-threshold">
                 {tier.requiredHours.toLocaleString()}h of focus
               </p>
               <div className="profile-achievement-status">
                 {status === 'In progress' ? (
                   <>
-                    <progress className="sr-only" aria-label={`${tier.title} progress`} value={nextProgress} max={100} />
+                    <progress aria-label={`${tier.title} progress`} value={nextProgress} max={100} />
                     <span aria-hidden="true">{nextProgress < 1 ? '<1% complete' : `${Math.floor(nextProgress)}% complete`}</span>
                   </>
-                ) : status}
+                ) : (
+                  <span>
+                    {status === 'Unlocked' ? <Check aria-hidden="true" /> : <LockKeyhole aria-hidden="true" />}
+                    {status}
+                  </span>
+                )}
               </div>
             </li>
           ))}
         </ul>
       ) : (
-        <p role="status" className="mt-4 rounded-[18px] border border-soft bg-surface-soft px-4 py-8 text-center text-sm text-steel">
+        <p role="status" className="profile-achievement-empty">
           {busy ? 'Loading achievements…' : !data ? 'Achievements are unavailable.' : EMPTY_ACHIEVEMENTS[filter]}
         </p>
       )}

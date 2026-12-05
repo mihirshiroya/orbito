@@ -1,3 +1,9 @@
+@property --workspace-theme-metal-angle {
+  syntax: '<angle>';
+  inherits: false;
+  initial-value: 16deg;
+}
+
 .workspace-theme-switch {
   display: grid;
   place-items: center;
@@ -16,39 +22,81 @@
 }
 
 .workspace-theme-switch-track {
-  display: flex;
-  align-items: center;
-  box-sizing: border-box;
-  width: 44px;
-  height: 26px;
-  padding: 2px;
-  border-radius: 9px;
-  background: linear-gradient(#e6e8eb, #d0d5db);
-  box-shadow: inset 0 0 0 1px #68737e50;
+  --workspace-theme-metal-angle: 16deg;
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  place-items: center;
+  inline-size: 36px;
+  block-size: 36px;
+  overflow: hidden;
+  border-radius: 11px;
+  background: conic-gradient(
+    from var(--workspace-theme-metal-angle), #8c642a, #c79443 14%, #6d4619 26%, #d6a950 37%,
+    #fff0b7 40%, #a47733 44%, #5d3f1f 55%, #bf8d37 70%, #e8be62 83%,
+    #fff1b5 87%, #be893b 91%, #8c642a
+  );
+  box-shadow: 0 0 0 1px #211a13, 0 2px 5px #120e0b38;
   pointer-events: none;
+  transition: --workspace-theme-metal-angle 820ms cubic-bezier(.18, .67, .24, 1);
 }
 
 .workspace-theme-switch[aria-checked='true'] .workspace-theme-switch-track {
-  background: linear-gradient(#216c34, #328747);
-  box-shadow: inset 0 0 0 1px #1344218a;
+  --workspace-theme-metal-angle: 376deg;
+}
+
+.workspace-theme-switch-track::before {
+  position: absolute;
+  inset: -30%;
+  border-radius: 50%;
+  background: conic-gradient(
+    from -22deg, transparent 0 12%, #f2ae5140 15%, #ffe385 19%,
+    #fff9db 21% 22%, #eeb3539c 25%, transparent 32% 62%,
+    #d8984a45 66%, #fff0b6 70%, #f5c56e88 72%, transparent 78%
+  );
+  opacity: 0;
+  transition: transform 720ms cubic-bezier(.16, 1, .3, 1), opacity 300ms ease;
+  content: '';
+}
+
+.workspace-theme-switch:is(:hover, :focus-visible) .workspace-theme-switch-track::before {
+  transform: rotate(145deg);
+  opacity: .9;
 }
 
 .workspace-theme-switch-thumb {
+  position: absolute;
+  inset: 2px;
   display: grid;
   place-items: center;
-  width: 22px;
-  height: 22px;
-  border: 1px solid #aeb6bc;
-  border-radius: 7px;
-  background: linear-gradient(#fff, #f4f5f6);
-  box-shadow: 0 1px 3px #18232545;
-  color: #4c5661;
-  transition: transform 180ms cubic-bezier(.2, .75, .3, 1);
+  border-radius: 9px;
+  background: radial-gradient(ellipse at 30% 0%, #fffefa, #eee9dc 85%);
+  box-shadow: inset 0 1px 0 #fff, inset 0 -2px 4px #59432420;
+  color: #2e2518;
+}
+
+.workspace-theme-switch-thumb svg {
+  inline-size: 17px;
+  block-size: 17px;
 }
 
 .workspace-theme-switch[aria-checked='true'] .workspace-theme-switch-thumb {
-  transform: translateX(18px);
-  color: #1f612f;
+  background: radial-gradient(ellipse at 30% 0%, #2a2c30, #151618 72%);
+  box-shadow: inset 0 1px 0 #fff1c024, inset 0 -2px 4px #0008;
+  color: #f4f1e8;
+}
+
+html.workspace-theme-transition .workspace-theme-switch {
+  view-transition-name: workspace-theme-switch;
+}
+
+html.workspace-theme-transition::view-transition-group(workspace-theme-switch),
+html.workspace-theme-transition::view-transition-new(workspace-theme-switch) {
+  animation: none;
+}
+
+html.workspace-theme-transition::view-transition-old(workspace-theme-switch) {
+  display: none;
 }
 
 html.workspace-theme-transition::view-transition-old(root),
@@ -76,7 +124,34 @@ html.workspace-theme-transition::view-transition-new(root) {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .workspace-theme-switch-thumb {
+  .workspace-theme-switch-track {
     transition: none;
+  }
+
+  .workspace-theme-switch-track::before {
+    display: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .workspace-theme-switch:focus-visible {
+    outline-color: Highlight;
+  }
+
+  .workspace-theme-switch-track {
+    forced-color-adjust: none;
+    background: ButtonText;
+    box-shadow: none;
+  }
+
+  .workspace-theme-switch-track::before {
+    display: none;
+  }
+
+  .workspace-theme-switch .workspace-theme-switch-thumb,
+  .workspace-theme-switch[aria-checked='true'] .workspace-theme-switch-thumb {
+    background: ButtonFace;
+    box-shadow: none;
+    color: ButtonText;
   }
 }

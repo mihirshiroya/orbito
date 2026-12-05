@@ -66,9 +66,7 @@ export function DocsSidebarFooter({ folderId, editable }: Pick<DocsChromeProps, 
 
 export function DocsWorkspaceHeader({ title, folderId, editable, onSearch, onOpen, open }: DocsChromeProps & { onOpen: () => void; open: boolean }) {
   return <header className={`docs-workbench-header flex min-h-16 shrink-0 items-center justify-between gap-3 border-b px-4 ${LINE}`}>
-    <div className="flex min-w-0 items-center gap-3">
-      <Link to="/notes" aria-label="Back to all notes" className={ICON_BUTTON}><ArrowLeft size={17} /></Link>
-      <span aria-hidden="true" className="h-6 border-l border-docs-line" />
+    <div className="flex min-w-0 flex-1 items-center gap-3">
       <button type="button" className={`${ICON_BUTTON} md:hidden`} onClick={onOpen} aria-label="Open navigation" aria-expanded={open} aria-controls="handbook-navigation"><Menu size={18} /></button>
       <DocsIdentity title={title} editable={editable} hideMarkOnMobile />
     </div>

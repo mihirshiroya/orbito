@@ -2,7 +2,7 @@ import { useMemo, useState, type CSSProperties } from 'react'
 import { type HeatCell, formatMinutes, localDayKey } from './analytics-data'
 import { HeatmapLegend, heatmapBackground } from './heatmap-legend'
 
-const DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
+const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday']
 type Slot = { key: string; date: Date; minutes: number; future: boolean }
 function addDays(date: Date, days: number) {
   const next = new Date(date)
@@ -34,17 +34,39 @@ export function WeeklyHeatmap({ cells, weeks = 12 }: { cells: HeatCell[]; weeks?
 
   return (
     <section className="workspace-panel focus-heatmap focus-heatmap--weekly flex h-full min-h-0 w-full flex-col" style={{ '--heatmap-columns': weeks } as CSSProperties} aria-labelledby="weekly-heatmap-title">
-      <header>
-        <h3 id="weekly-heatmap-title" className="app-section-title">Weekly heatmap</h3>
-        <p className="app-section-subtitle">{activeDays} active days · {formatMinutes(totalMinutes)} focused in the last {weeks} weeks</p>
+      <header className="heatmap-header">
+        <div>
+          <h3 id="weekly-heatmap-title" className="app-section-title">Weekly heatmap</h3>
+          <p className="app-section-subtitle" aria-live="polite">
+            {active
+              ? `${shortDate(active.date)} · ${formatMinutes(active.minutes)} focused`
+              : `${activeDays} active ${activeDays === 1 ? 'day' : 'days'} · ${formatMinutes(totalMinutes)} focused in the last ${weeks} weeks`}
+          </p>
+        </div>
+        <HeatmapLegend />
       </header>
       <div className="heatmap-scroll" role="region" aria-label="Scrollable weekly focus calendar" tabIndex={0}>
         <table className="heatmap-tiles heatmap-table" onMouseLeave={() => setActive(null)}>
           <caption className="sr-only">Focus minutes by weekday over the last {weeks} weeks. Outlined tiles indicate future days.</caption>
-          <colgroup><col className="w-8" />{columns.map((_, i) => <col key={i} />)}</colgroup>
-          <thead><tr><th scope="col"><span className="sr-only">Week starting</span></th>{columns.map((date, i) => (
-            <th key={localDayKey(date)} scope="col"><span className="sr-only">{shortDate(date)}</span><span className="heatmap-week-label" aria-hidden="true">{i % 4 === 0 ? date.toLocaleDateString(undefined, { month: 'short' }) : ''}</span></th>
-          ))}</tr></thead>
+          <colgroup>
+            <col className="heatmap-day-column" />
+            {columns.map((date) => <col key={localDayKey(date)} />)}
+          </colgroup>
+          <thead>
+            <tr>
+              <th scope="col"><span className="sr-only">Week starting</span></th>
+              {columns.map((date, index) => (
+                <th key={localDayKey(date)} scope="col">
+                  <span className="sr-only">{shortDate(date)}</span>
+                  {(index === 0 || date.getMonth() !== columns[index - 1].getMonth()) && (
+                    <span className="heatmap-week-label" aria-hidden="true">
+                      {date.toLocaleDateString(undefined, { month: 'short' })}
+                    </span>
+                  )}
+                </th>
+              ))}
+            </tr>
+          </thead>
           <tbody>{rows.map((row, day) => <tr key={DAYS[day]}>
             <th scope="row">{DAYS[day]}</th>
             {row.map(slot => <td key={slot.key}>
@@ -58,10 +80,6 @@ export function WeeklyHeatmap({ cells, weeks = 12 }: { cells: HeatCell[]; weeks?
           </tr>)}</tbody>
         </table>
       </div>
-      <footer className="heatmap-footer">
-        <span className="heatmap-axis" aria-live="polite">{active ? `${shortDate(active.date)} · ${formatMinutes(active.minutes)} focused` : 'Mon – Sun, top to bottom'}</span>
-        <HeatmapLegend />
-      </footer>
     </section>
   )
 }

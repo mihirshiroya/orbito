@@ -259,14 +259,10 @@ function AppSidebar() {
 
   const hideWhenCollapsed = collapsed ? 'md:hidden' : ''
 
-  const linkClass = ({ isActive }: { isActive: boolean }) =>
-    cn(
-      'group flex items-center gap-2.5 px-2.5 py-2 text-sm font-medium my-1 transition-colors',
-      collapsed && 'md:justify-center md:px-0',
-      isActive
-        ? 'bg-[var(--color-nav-active-bg)] font-semibold text-[var(--color-nav-active-text)]'
-        : 'hover:bg-[var(--color-nav-hover-bg)] hover:text-[var(--color-nav-hover-text)] text-secondary',
-    )
+  const linkClass = cn(
+    'workspace-nav-link group flex w-full min-w-0 items-center gap-2.5 px-2.5',
+    collapsed && 'md:justify-center md:px-0',
+  )
 
   const iconClass = ({ isActive }: { isActive: boolean }) =>
     cn(
@@ -278,12 +274,7 @@ function AppSidebar() {
 
   const titleClass = cn('min-w-0 flex-1 truncate text-left !font-inter', hideWhenCollapsed)
 
-  const workspaceIconClass = cn('grid size-6 shrink-0 place-items-center rounded-md')
-
-  const workspaceTitleClass = cn(
-    'min-w-0 flex-1 truncate text-left !font-inter',
-    collapsed && 'md:hidden',
-  )
+  const iconSlotClass = 'workspace-nav-icon grid size-6 shrink-0 place-items-center'
 
   /* ------------------------------------------------------------------------ */
   /* Create / edit workspace (backend)                                        */
@@ -497,9 +488,8 @@ function AppSidebar() {
             className="flex-1 overflow-y-auto px-3 py-2 no-scrollbar"
             aria-label="Main navigation"
           >
-            <p className={cn('workspace-nav-label', collapsed && 'md:hidden')}>Workspace</p>
             {/* Main navigation */}
-            <ul className="mb-4 flex flex-col gap-0.5">
+            <ul className="flex flex-col gap-1">
               {collapsed && (
                 <li className="hidden md:block">
                   <button
@@ -507,9 +497,11 @@ function AppSidebar() {
                     onClick={toggleCollapsed}
                     aria-label="Expand sidebar"
                     title="Expand sidebar"
-                    className={cn(linkClass({ isActive: false }), 'w-full')}
+                    className={linkClass}
                   >
-                    <PanelLeft className={iconClass({ isActive: false })} />
+                    <span className={iconSlotClass}>
+                      <PanelLeft className={iconClass({ isActive: false })} />
+                    </span>
                   </button>
                 </li>
               )}
@@ -523,7 +515,9 @@ function AppSidebar() {
                   >
                     {({ isActive }) => (
                       <>
-                        <Icon className={iconClass({ isActive })} />
+                        <span className={iconSlotClass}>
+                          <Icon className={iconClass({ isActive })} />
+                        </span>
                         <span className={titleClass}>{label}</span>
                       </>
                     )}
@@ -532,27 +526,21 @@ function AppSidebar() {
               ))}
             </ul>
 
-            <div className="mx-2 border-t border-soft" />
-
             {/* Workspaces header */}
             <div
               className={cn(
-                'mt-4 mb-2 flex items-center justify-between px-2',
+                'mt-3 mb-1 flex items-center justify-between border-t border-soft px-2.5 pt-2',
                 collapsed && 'md:justify-center md:px-0',
               )}
             >
-              <span
-                className={cn('text-[10px] font-semibold uppercase tracking-[.09em] text-steel', collapsed && 'md:hidden')}
-              >
-                Workspaces
-              </span>
+              <h2 className={cn('app-section-title workspace-nav-heading', hideWhenCollapsed)}>Workspaces</h2>
 
               <button
                 type="button"
                 aria-label="Create project"
                 title="Create project"
                 onClick={() => setProjectDialog({ mode: 'create' })}
-                className="grid size-5 place-items-center rounded text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+                className="grid size-7 place-items-center rounded text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
               >
                 <Plus className="size-3.5 stroke-2" />
               </button>
@@ -566,7 +554,7 @@ function AppSidebar() {
                 </div>
               )
             ) : (
-              <ul className="flex flex-col gap-0.5">
+              <ul className="flex flex-col gap-1">
                 {filteredProjects.map((project) => {
                 const ProjectIcon =
                   FOLDER_ICONS[project.icon] ??
@@ -586,13 +574,13 @@ function AppSidebar() {
                     >
                       {({ isActive }) => (
                         <>
-                          <span className={workspaceIconClass}>
+                          <span className={iconSlotClass}>
                             <ProjectIcon className={iconClass({ isActive })} />
                           </span>
 
                           <span
                             className={cn(
-                              workspaceTitleClass,
+                              titleClass,
                               isActive ? 'text-primary' : 'text-muted-foreground',
                             )}
                           >

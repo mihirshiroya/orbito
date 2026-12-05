@@ -8,7 +8,7 @@ import {
 
 import { HeatmapLegend, heatmapBackground } from './heatmap-legend';
 
-const DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+const DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
 const HOURS = Array.from({ length: 24 }, (_, hour) => hour);
 
 const shortDate = (date: Date) =>
@@ -49,7 +49,7 @@ export function DailyHeatmap({
       ]),
     );
 
-    const rows = DAYS.map((label, index) => {
+    const rows = DAYS.map((weekday, index) => {
       const date = new Date(monday);
 
       date.setDate(date.getDate() + index);
@@ -57,7 +57,8 @@ export function DailyHeatmap({
       const dateKey = localDayKey(date);
 
       return {
-        label,
+        label: weekday.slice(0, 3),
+        weekday,
         date,
         today: dateKey === localDayKey(now),
 
@@ -117,7 +118,7 @@ export function DailyHeatmap({
       className="workspace-panel focus-heatmap focus-heatmap--daily flex h-full min-h-0 w-full flex-col"
       aria-labelledby="daily-heatmap-title"
     >
-      <div className="flex shrink-0 flex-wrap items-start justify-between gap-3">
+      <header className="heatmap-header">
         <div>
           <h3
             id="daily-heatmap-title"
@@ -137,9 +138,8 @@ export function DailyHeatmap({
                 : `${activeHours} active ${activeHours === 1 ? "hour" : "hours"} · ${formatMinutes(totalMinutes)} this week`}
           </p>
         </div>
-
-
-      </div>
+        {cells !== undefined && <HeatmapLegend />}
+      </header>
 
       {cells === undefined ? (
         <p className="my-auto text-center text-body-sm text-steel">
@@ -158,12 +158,12 @@ export function DailyHeatmap({
             onMouseLeave={() => setActive(null)}
           >
             <caption className="sr-only">
-              Focus minutes by hour for each day of the current week.
+              Focus minutes by local hour for each day of the current week.
               Outlined tiles indicate future hours.
             </caption>
 
             <colgroup>
-              <col className="w-8" />
+              <col className="heatmap-day-column" />
 
               {HOURS.map((hour) => (
                 <col key={hour} />
@@ -182,7 +182,11 @@ export function DailyHeatmap({
                     scope="col"
                     data-highlighted={activeSlot?.hour === hour || undefined}
                   >
-                    {hour % 3 === 0 ? String(hour).padStart(2, "0") : ''}
+                    <span className="sr-only">{hourLabel(hour)}</span>
+                    <span className="heatmap-hour-label" aria-hidden="true">
+                      <span>{hour % 12 || 12}</span>
+                      <span>{hour < 12 ? "AM" : "PM"}</span>
+                    </span>
                   </th>
                 ))}
               </tr>
@@ -195,7 +199,7 @@ export function DailyHeatmap({
                     scope="row"
                     data-highlighted={row.today || activeRow === row || undefined}
                   >
-                    {row.label}
+                    {row.weekday}
                   </th>
 
                   {row.hours.map((slot) => (
@@ -232,10 +236,6 @@ export function DailyHeatmap({
           </table>
         </div>
       )}
-      <footer className="heatmap-footer">
-        <span className="heatmap-axis">Local time · 00:00–24:00</span>
-        <HeatmapLegend />
-      </footer>
     </section>
   );
 }

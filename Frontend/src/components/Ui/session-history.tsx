@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react"
 import { useSelector } from "react-redux"
-import { ArrowRight, Clock3, Target, Layers, RefreshCw } from "lucide-react"
+import { ArrowRight, Clock3, ListChecks, RefreshCw, Target, Timer } from "lucide-react"
 import { cn } from "../../lib/utills"
 import { chartColor, sum, useCountUp } from "../../lib/chart-utils"
 import {
@@ -11,13 +11,14 @@ import {
   formatClock,
 } from "../../lib/time"
 import { SessionGantt } from "./session-gantt"
+import { MetricCard } from "./stat-card"
 import { Progress } from "./progress"
 import { PixelDivider } from "./pixel-divider"
 import { ThemedSvg } from "../../lib/svg-theme"
 import noResultsRaw from "../../assets/31-no-results.svg?raw"
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from './empty'
 import { DateTimePicker } from './date-time-picker'
-import { localDayKey } from "./analytics-data"
+import { formatMinutes, localDayKey } from "./analytics-data"
 import { useAppDispatch, useAppSelector } from "../../store"
 import { fetchSessions, selectSessions } from "../../store/slices/analyticsSlice"
 import { selectTimer } from "../../store/slices/taskSlice"
@@ -191,40 +192,38 @@ export function SessionHistory() {
       )}
 
       {/* Stat strip */}
-      <div
+      <section
         className={cn(
           "dashboard-metrics grid grid-cols-1 transition-opacity sm:grid-cols-2 lg:grid-cols-4",
           loading && "opacity-50"
         )}
+        aria-label="Session stats"
         aria-busy={loading}
       >
-        <StatCard
+        <MetricCard
           icon={Clock3}
-          label="Total Active Time"
-          value={formatDuration(totalSeconds)}
+          label="Focus time"
+          value={formatMinutes(totalSeconds / 60)}
         />
 
-        <StatCard
-          icon={Layers}
-          label="Sessions"
-          value={String(sessions.length)}
-        />
-
-        <StatCard
-          icon={Target}
-          label="Tasks"
+        <MetricCard
+          icon={ListChecks}
+          label="Tasks worked on"
           value={String(taskOrder.length)}
         />
 
-        <StatCard
+        <MetricCard
           icon={Target}
-          label="Goal Progress"
+          label="Goal progress"
           value={`${Math.round(goalPercent)}%`}
-          hint={`${formatDuration(
-            totalSeconds
-          )} / ${formatDuration(goalSeconds)}`}
         />
-      </div>
+
+        <MetricCard
+          icon={Timer}
+          label="Focus sessions"
+          value={String(sessions.length)}
+        />
+      </section>
       <PixelDivider />
 
       <section className="workspace-panel">
@@ -570,55 +569,6 @@ function TaskDonut({
         </text>
       </g>
     </svg>
-  )
-}
-
-// --------------------------------------------------
-// Stat Card
-// --------------------------------------------------
-
-function StatCard({
-  icon: Icon,
-  label,
-  value,
-  hint,
-}: {
-  icon: React.ComponentType<{
-    className?: string
-  }>
-  label: string
-  value: string
-  hint?: string
-}) {
-  return (
-    <div className="workspace-metric">
-      <div className="flex items-center justify-between gap-3">
-        <span className="text-xl 
-            transition-colors
-            group-hover:text-foreground font-semibold">
-          {label}
-        </span>
-
-        <span className="workspace-metric-icon">
-          <Icon className="size-4.5" />
-        </span>
-      </div>
-
-      <div className="mt-4 flex items-end gap-2">
-        <span className="animate-count text-heading-3 tabular-nums text-primary">
-          {value}
-        </span>
-      </div>
-
-      {/* Optional hint */}
-      {/* 
-      {hint && (
-        <span className="font-mono text-[11px] tabular-nums text-muted-foreground">
-          {hint}
-        </span>
-      )}
-      */}
-    </div>
   )
 }
 

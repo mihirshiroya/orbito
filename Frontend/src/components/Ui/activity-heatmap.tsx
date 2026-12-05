@@ -55,7 +55,7 @@ export function ActivityHeatmap({ cells, year }: { cells: HeatCell[]; year?: num
       <div className="heatmap-scroll" role="region" aria-label={`${currentYear} focus calendar, scroll to see all months`} tabIndex={0}>
         <div className="heatmap-tiles year-heatmap-grid" style={{ '--heatmap-columns': weeks.length } as CSSProperties}>
           <span aria-hidden="true" />
-          {weeks.map((_, index) => <span key={`month-${index}`} className="heatmap-axis heatmap-month">{monthLabels.get(index) ?? ''}</span>)}
+          {weeks.map((_, index) => <span key={`month-${index}`} className="heatmap-axis heatmap-month ml-9">{monthLabels.get(index) ?? ''}</span>)}
           {DAYS.map((day, dayIndex) => (
             <div key={day} className="contents">
               <span className="heatmap-axis self-center">{dayIndex % 2 === 0 ? day : ''}</span>

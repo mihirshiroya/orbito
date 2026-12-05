@@ -1,73 +1,132 @@
 .achievement-medallion {
-  --medallion-outline: polygon(
-    24.03% 5.5%, 25.65% 3.09%, 27.52% 1.38%, 29.66% 0.34%, 32.06% 0%,
-    67.94% 0%, 70.34% 0.34%, 72.48% 1.38%, 74.35% 3.09%, 75.97% 5.5%,
-    97.03% 44.5%, 98.14% 47.25%, 98.51% 50%, 98.14% 52.75%, 97.03% 55.5%,
-    75.97% 94.5%, 74.35% 96.91%, 72.48% 98.63%, 70.34% 99.66%, 67.94% 100%,
-    32.06% 100%, 29.66% 99.66%, 27.52% 98.63%, 25.65% 96.91%, 24.03% 94.5%,
-    2.97% 55.5%, 1.86% 52.75%, 1.49% 50%, 1.86% 47.25%, 2.97% 44.5%
-  );
-  --medallion-neutral: #85868d;
-  --medallion-enamel: var(--medallion-neutral);
-  --medallion-reveal: var(--medallion-progress, 0%);
-  --medallion-accent: color-mix(in srgb, var(--medallion-tier, var(--medallion-neutral)) 70%, var(--medallion-neutral));
+  --medallion-black: #3d2c20;
+  --medallion-paper: #f8ebcf;
+  --medallion-trim: #d8aa72;
+  --medallion-print: #526867;
   position: relative;
   display: inline-grid;
   flex: none;
-  inline-size: var(--achievement-medallion-size, 80px);
+  inline-size: var(--achievement-medallion-size, 96px);
   max-inline-size: 100%;
-  aspect-ratio: 8 / 7;
-  filter: drop-shadow(0 1px 1px #11182433) drop-shadow(0 3px 3px #11182426);
+  aspect-ratio: 1;
+  border-radius: 50%;
 }
 
-.dark .achievement-medallion {
-  --medallion-neutral: #737a89;
+.achievement-medallion-patch {
+  position: relative;
+  display: grid;
+  place-items: center;
+  border-radius: inherit;
+  background: linear-gradient(var(--medallion-paper) 49%, var(--medallion-print) 49%);
+  filter: drop-shadow(0 2px 2px #23160d30);
 }
 
-.achievement-medallion[data-unlocked='true'] {
-  --medallion-enamel: var(--medallion-tier, #69788f);
-}
-
-.achievement-medallion-rim,
-.achievement-medallion-rim::after,
-.achievement-medallion-face {
+.achievement-medallion-patch::before,
+.achievement-medallion-patch::after {
   position: absolute;
-  clip-path: var(--medallion-outline);
-}
-
-.achievement-medallion-rim {
   inset: 0;
-  background:
-    conic-gradient(var(--medallion-accent) 0% var(--medallion-reveal), transparent var(--medallion-reveal) 100%),
-    linear-gradient(148deg, color-mix(in srgb, var(--medallion-enamel) 68%, #fff), var(--medallion-enamel) 56%, color-mix(in srgb, var(--medallion-enamel) 84%, #172131));
+  border-radius: inherit;
+  content: '';
+  pointer-events: none;
 }
 
-.achievement-medallion-rim::after {
-  inset: 5%;
-  background: linear-gradient(150deg, var(--medallion-enamel), color-mix(in srgb, var(--medallion-enamel) 76%, #172131));
+.achievement-medallion-patch::before {
+  background:
+    radial-gradient(circle closest-side, transparent 83%, #3d2c2040 84% 85%, transparent 86%, transparent 88%, var(--medallion-trim) 89% 94%, var(--medallion-black) 95% 100%);
+}
+
+.achievement-medallion-patch::after {
+  background:
+    radial-gradient(circle at 13% 48%, var(--medallion-black) 1.1%, transparent 1.6%),
+    radial-gradient(circle at 87% 48%, var(--medallion-black) 1.1%, transparent 1.6%);
+}
+
+.achievement-medallion-portrait {
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  inline-size: 65%;
+  aspect-ratio: 1;
+  overflow: clip;
+  border-radius: 50%;
+  outline: 1px solid var(--medallion-black);
+  background: var(--medallion-print);
+  color: var(--medallion-paper);
+  box-shadow: 0 0 0 3px var(--medallion-trim);
+}
+
+.achievement-medallion-portrait img {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+}
+
+.achievement-medallion-portrait svg {
+  inline-size: 47%;
+  block-size: 47%;
+}
+
+.achievement-medallion-lettering {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  inline-size: 100%;
+  block-size: 100%;
+  font-family: var(--font-inter, system-ui, sans-serif);
+  font-weight: 850;
+  text-transform: uppercase;
+}
+
+.achievement-medallion-brand {
+  fill: var(--medallion-black);
+  font-size: 10px;
+  letter-spacing: 2.8px;
+}
+
+.achievement-medallion-role {
+  fill: #fff2d5;
+  font-size: 9px;
+  letter-spacing: 1.25px;
+}
+
+.achievement-medallion[data-unlocked='false'] .achievement-medallion-patch {
+  filter: grayscale(.8) saturate(.65) opacity(.8) drop-shadow(0 2px 2px #23160d22);
+}
+
+.achievement-medallion[data-in-progress] .achievement-medallion-patch {
+  filter: saturate(.8) drop-shadow(0 2px 2px #23160d22);
+}
+
+.achievement-medallion[data-in-progress]::before {
+  position: absolute;
+  inset: -5%;
+  border-radius: inherit;
+  background: conic-gradient(var(--achievement-progress-ink, var(--medallion-print)) var(--medallion-progress), var(--achievement-patch-track, #d8c9af) 0);
+  mask-image: radial-gradient(circle closest-side, transparent 96%, #000 97%);
   content: '';
 }
 
-.achievement-medallion-face {
-  inset: 11%;
-  display: grid;
-  place-items: center;
-  background: linear-gradient(
-    150deg,
-    color-mix(in srgb, var(--medallion-enamel) 61%, #151b27),
-    color-mix(in srgb, var(--medallion-enamel) 43%, #111723)
-  );
-  color: #f8faff;
+.achievement-medallion[data-compact] .achievement-medallion-patch::before {
+  background: radial-gradient(circle closest-side, transparent 76%, var(--medallion-trim) 77% 91%, var(--medallion-black) 92% 100%);
 }
 
-.achievement-medallion-emblem {
-  inline-size: 54%;
-  block-size: 60%;
+.achievement-medallion[data-compact] .achievement-medallion-patch::after {
+  display: none;
+}
+
+.achievement-medallion[data-compact] .achievement-medallion-portrait {
+  inline-size: 77%;
+  box-shadow: none;
 }
 
 @media (forced-colors: active) {
-  .achievement-medallion-rim, .achievement-medallion-face { forced-color-adjust: none; }
-  .achievement-medallion-rim { background: CanvasText; }
-  .achievement-medallion-rim::after { display: none; }
-  .achievement-medallion-face { background: Canvas; color: CanvasText; }
+  .achievement-medallion {
+    outline: 1px solid CanvasText;
+    outline-offset: 1px;
+  }
+
+  .achievement-medallion-patch {
+    forced-color-adjust: none;
+  }
 }

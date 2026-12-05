@@ -3,7 +3,7 @@ import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { DocsSearchDialog } from './docs-search-dialog'
-import { DocsWorkspaceHeader } from './docs-screen'
+import { DocsSidebarFooter, DocsWorkspaceHeader } from './docs-screen'
 import { NotificationsPanel } from './notificaion-panel'
 import { THEMES, transformSvg } from '../../lib/svg-theme'
 import type { Doc } from '../../lib/docs-data'
@@ -170,10 +170,19 @@ describe('connected documentation surfaces', () => {
 
   it('connects the notes list, reader and editor without losing the folder', () => {
     const onSearch = vi.fn()
-    render(<MemoryRouter><DocsWorkspaceHeader title="Handbook" folderId="folder-1" editable open={false} onOpen={vi.fn()} onSearch={onSearch} /></MemoryRouter>)
+    const onOpen = vi.fn()
+    render(
+      <MemoryRouter>
+        <DocsWorkspaceHeader title="Handbook" folderId="folder-1" editable open={false} onOpen={onOpen} onSearch={onSearch} />
+        <DocsSidebarFooter folderId="folder-1" editable />
+      </MemoryRouter>,
+    )
     expect(screen.getByRole('link', { name: 'Read documentation' }).getAttribute('href')).toBe('/notes/folder-1')
     expect(screen.getByRole('link', { name: 'Edit documentation' }).getAttribute('aria-current')).toBe('page')
-    expect(screen.getByRole('link', { name: 'Back to all notes' }).getAttribute('href')).toBe('/notes')
+    expect(screen.queryByRole('link', { name: 'Back to all notes' })).toBeNull()
+    expect(screen.getByRole('link', { name: 'All notes' }).getAttribute('href')).toBe('/notes')
+    fireEvent.click(screen.getByRole('button', { name: 'Open navigation' }))
+    expect(onOpen).toHaveBeenCalledTimes(1)
     fireEvent.click(screen.getByRole('button', { name: 'Search documentation' }))
     expect(onSearch).toHaveBeenCalledTimes(1)
   })
