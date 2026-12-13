@@ -60,6 +60,7 @@ export function FunnelChartCard({
 
   return (
     <ChartCard
+      className="profile-project-task-funnel"
       title={title}
       subtitle={active !== null ? stages[active]?.name : subtitle}
       value={active !== null ? stages[active]?.value : stages[0]?.value}
@@ -109,18 +110,19 @@ export function FunnelChartCard({
         </p>
       )}
 
-      <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+      <div className="profile-stat-grid profile-project-task-counts">
         {stages.map((stage, index) => (
-          <StatTile
-            key={stage.name}
-            label={stage.name}
-            value={formatNumber(stage.value)}
-            color={geometry[index].color}
-            active={active === index}
-            dimmed={active !== null && active !== index}
-            onMouseEnter={() => setActive(index)}
-            onMouseLeave={() => setActive(null)}
-          />
+          <div key={stage.name} className="grid">
+            <StatTile
+              label={stage.name}
+              value={formatNumber(stage.value)}
+              color={geometry[index].color}
+              active={active === index}
+              dimmed={active !== null && active !== index}
+              onMouseEnter={() => setActive(index)}
+              onMouseLeave={() => setActive(null)}
+            />
+          </div>
         ))}
       </div>
     </ChartCard>

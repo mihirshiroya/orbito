@@ -412,9 +412,14 @@ func TestIntegrationWorkspacesAndTasks(t *testing.T) {
 
 	profile := h.expect(h.do("GET", "/api/analytics/profile?month=2999-01", alice, nil), http.StatusOK, "profile")
 	data := dig(profile.body, "data")
-	if len(dig(data, "achievements").([]any)) != 7 || len(dig(data, "projects").([]any)) != 2 ||
+	tiers := dig(data, "achievements").([]any)
+	if len(tiers) != 14 || len(dig(data, "projects").([]any)) != 2 ||
 		num(data, "stats", "totalCompleted") != 1 || num(data, "stats", "currentStreak") != 1 {
 		t.Fatalf("profile: %s", profile.raw)
+	}
+	lastTier := tiers[len(tiers)-1]
+	if str(lastTier, "id") != "pirate-king" || num(lastTier, "requiredHours") != 2000 {
+		t.Fatalf("final achievement tier: %v", lastTier)
 	}
 	if month := str(data, "monthly", "month"); month > time.Now().UTC().AddDate(0, 0, 1).Format("2006-01") {
 		t.Fatalf("future month not clamped: %s", month)

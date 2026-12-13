@@ -1,259 +1,87 @@
-# 🔐 Auth Template
+# Orbito
 
-A production-ready, full-stack authentication boilerplate with modern security practices and developer-friendly features.
+Orbito is a productivity workspace for tasks, projects, notes, and focus sessions. Run it in a browser or as a desktop app with a floating timer, tray controls, and global shortcuts.
 
-![Node.js](https://img.shields.io/badge/Node.js-339933?style=flat&logo=node.js&logoColor=white)
-![React](https://img.shields.io/badge/React-61DAFB?style=flat&logo=react&logoColor=black)
-![PostgreSQL](https://img.shields.io/badge/PostgreSQL-4169E1?style=flat&logo=postgresql&logoColor=white)
-![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?style=flat&logo=typescript&logoColor=white)
+## Features
 
-## ✨ Features
+- **Tasks and projects** use workspace-specific Kanban boards with priorities, deadlines, and planned work in the calendar.
+- **Focus sessions** connect the timer to a task and record time in session history.
+- **Notes** organize Markdown and rich content into folders, topics, and subtopics.
+- **Analytics** show focus trends, daily and weekly heatmaps, task completion, and milestones that unlock achievement badges.
 
-- 🔒 **Secure JWT Authentication** - Access and refresh token management with automatic rotation
-- 🌐 **Google OAuth 2.0** - One-click social login integration
-- ✉️ **Email Services** - Automated verification and password reset flows
-- 🍪 **HTTP-Only Cookies** - Secure token storage preventing XSS attacks
-- 🛡️ **Security First** - Rate limiting, CORS, Helmet, and input validation
-- 💾 **PostgreSQL + Prisma** - Type-safe database operations with migrations
-- ⚡ **Modern Frontend** - React 19 with Redux Toolkit and React Query
-- 🎨 **Beautiful UI** - TailwindCSS with responsive design
-- 📱 **Mobile Ready** - Fully responsive across all devices
+## Run the web app locally
 
----
+You need Node.js 24.15 or newer in the 24.x series, npm, Go 1.26 or newer, and access to a PostgreSQL database.
 
-## 🛠️ Tech Stack
+Create a database named `orbito` and add `Backend/.env` using your local PostgreSQL credentials. Generate two different random secrets for the JWT settings.
 
-### Backend
-| Technology | Purpose |
-|------------|---------|
-| **Express.js** | RESTful API framework |
-| **Prisma** | Next-generation ORM |
-| **PostgreSQL** | Robust relational database |
-| **JWT** | Stateless authentication |
-| **Passport.js** | OAuth middleware |
-| **Nodemailer** | Email delivery service |
-| **Bcrypt** | Password hashing |
-| **Helmet** | Security headers |
-
-### Frontend
-| Technology | Purpose |
-|------------|---------|
-| **React 19** | UI library |
-| **Vite** | Lightning-fast build tool |
-| **Redux Toolkit** | State management |
-| **React Query** | Server state synchronization |
-| **React Router v7** | Client-side routing |
-| **Formik + Yup** | Form validation |
-| **TailwindCSS** | Utility-first CSS |
-| **React Toastify** | Toast notifications |
-
----
-
-## 🚀 Quick Start
-
-### Prerequisites
-
-Ensure you have the following installed:
-- Node.js (v18 or higher)
-- PostgreSQL (v14 or higher)
-- npm or yarn
-
-### Installation
-
-**1. Clone the repository**
-```bash
-git clone https://github.com/yourusername/auth-template.git
-cd auth-template
+```dotenv
+APP_NAME=Orbito
+NODE_ENV=development
+HOST=127.0.0.1
+PORT=5000
+DATABASE_URL=postgresql://postgres:change-me@localhost:5432/orbito?sslmode=disable
+JWT_SECRET=replace-with-a-random-access-token-secret
+JWT_REFRESH_SECRET=replace-with-a-different-random-refresh-token-secret
+CLIENT_URL=http://localhost:3000
+SERVER_URL=http://localhost:5000
 ```
 
-**2. Backend Setup**
-```bash
-cd backend
-npm install
+From the repository root, start the API in one terminal.
+
+```sh
+cd Backend
+go run ./cmd/server
 ```
 
-Create a `.env` file in the `backend/` directory:
+The API applies the embedded Goose migrations at startup by default. Check [API readiness](http://localhost:5000/health/ready) after it starts.
 
-```env
-# Database
-DATABASE_URL="postgresql://postgres:password@localhost:5432/auth_db"
+In another terminal at the repository root, start the frontend.
 
-# JWT Secrets (Generate strong random strings)
-JWT_SECRET="your_super_secret_jwt_key_here"
-JWT_REFRESH_SECRET="your_super_secret_refresh_key_here"
-JWT_EXPIRE="15m"
-JWT_REFRESH_EXPIRE="7d"
-
-# Google OAuth 2.0
-GOOGLE_CLIENT_ID="your_google_client_id"
-GOOGLE_CLIENT_SECRET="your_google_client_secret"
-GOOGLE_CALLBACK_URL="http://localhost:5000/api/auth/google/callback"
-
-# Email Configuration (Gmail example)
-EMAIL_HOST="smtp.gmail.com"
-EMAIL_PORT="587"
-EMAIL_USER="your_email@gmail.com"
-EMAIL_PASS="your_gmail_app_password"
-EMAIL_FROM="noreply@yourapp.com"
-
-# Application
-PORT="5000"
-NODE_ENV="development"
-CLIENT_URL="http://localhost:3000"
-SERVER_URL="http://localhost:5000"
-
-# Security
-BCRYPT_ROUNDS="12"
-RATE_LIMIT_MAX="100"
-RATE_LIMIT_WINDOW_MS="900000"
-```
-
-**3. Database Setup**
-```bash
-# Run Prisma migrations
-npm run migrate
-
-# Seed database (optional)
-npm run seed
-```
-
-**4. Start Backend Server**
-```bash
-npm run dev
-```
-Backend runs on `http://localhost:5000`
-
-**5. Frontend Setup**
-
-Open a new terminal:
-```bash
-cd front
+```sh
+cd Frontend
 npm install
 npm run dev
 ```
-Frontend runs on `http://localhost:3000`
 
----
+Open [Orbito at localhost:3000](http://localhost:3000). Use `VITE_API_URL` in `Frontend/.env.local` if your API uses a different origin. Set it to the origin without `/api`, and add the frontend origin to `CLIENT_URL` or `CORS_ORIGINS` on the API.
 
-## 📚 API Documentation
+### Optional services
 
-### Authentication Endpoints
+| Service | Configuration |
+| --- | --- |
+| Redis response cache | Set `REDIS_URL`. PostgreSQL remains the source of truth. |
+| Google sign-in | Set `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, and `GOOGLE_CALLBACK_URL`. The local callback is `http://localhost:5000/api/auth/google/callback`. |
+| Verification and password reset email | Set `EMAIL_HOST`, `EMAIL_PORT`, `EMAIL_USER`, `EMAIL_PASS`, and `EMAIL_FROM`. With the loopback development configuration above and SMTP unset, the API logs verification and reset links locally. |
 
-| Method | Endpoint | Description | Auth Required |
-|--------|----------|-------------|---------------|
-| `POST` | `/api/auth/register` | Create new user account | No |
-| `POST` | `/api/auth/login` | Login with credentials | No |
-| `GET` | `/api/auth/verify-email/:token` | Verify email address | No |
-| `POST` | `/api/auth/forgot-password` | Request password reset | No |
-| `POST` | `/api/auth/reset-password/:token` | Reset password | No |
-| `GET` | `/api/auth/google` | Initiate Google OAuth | No |
-| `GET` | `/api/auth/google/callback` | Google OAuth callback | No |
-| `POST` | `/api/auth/refresh` | Refresh access token | Yes (Refresh Token) |
-| `POST` | `/api/auth/logout` | Logout user | Yes |
-| `GET` | `/api/auth/profile` | Get current user | Yes |
+## Run the desktop app
 
+Install the web development prerequisites plus Rust and the Tauri platform dependencies. On Windows, that includes the MSVC build tools and WebView2.
 
----
-
-## 📁 Project Structure
-
-```
-auth-template/
-├── backend/
-│   ├── prisma/
-│   │   ├── schema.prisma          # Database schema
-│   │   ├── migrations/            # Database migrations
-│   │   └── seed.js                # Seed data
-│   ├── src/
-│   │   ├── controllers/           # Business logic
-│   │   ├── middleware/            # Auth, validation, error handling
-│   │   ├── routes/                # API routes
-│   │   ├── utils/                 # Helper functions
-│   │   └── config/                # Configuration files
-│   ├── .env                       # Environment variables
-│   ├── server.js                  # Entry point
-│   └── package.json
-│
-├── front/
-│   ├── src/
-│   │   ├── components/            # Reusable components
-│   │   ├── pages/                 # Page components
-│   │   ├── store/                 # Redux store & slices
-│   │   ├── hooks/                 # Custom React hooks
-│   │   ├── services/              # API services
-│   │   ├── utils/                 # Helper functions
-│   │   └── main.tsx               # Entry point
-│   ├── public/                    # Static assets
-│   ├── vite.config.ts             # Vite configuration
-│   └── package.json
-│
-└── README.md
+```sh
+cd Frontend
+npm install
+npm run desktop:dev
 ```
 
----
+Tauri builds and starts the Go backend on loopback and serves the React bundle from the same origin. On first launch, enter and test your PostgreSQL connection in the app. The desktop shell stores the connection credentials in the OS credential store. Focus sessions are recorded in PostgreSQL and survive closing the app.
 
-## 🔧 Configuration
+Use `npm run desktop:build` in `Frontend/` to package the app. The current desktop configuration uses **Notch Buddy** as its installer name. See the [desktop guide](DESKTOP.md) for packaging, shortcuts, storage, and release checks.
 
-### Google OAuth Setup
+## Repository layout
 
-1. Go to [Google Cloud Console](https://console.cloud.google.com/)
-2. Create a new project or select existing
-3. Enable Google+ API
-4. Create OAuth 2.0 credentials
-5. Add authorized redirect URI: `http://localhost:5000/api/auth/google/callback`
-6. Copy Client ID and Client Secret to `.env`
+| Path | Contents |
+| --- | --- |
+| [Frontend/src](Frontend/src) | React and TypeScript application built with Vite and Tailwind CSS. Redux Toolkit and TanStack Query manage client and server state. |
+| [Frontend/src-tauri](Frontend/src-tauri) | Rust and Tauri desktop shell, bundled splash, and native timer controls. |
+| [Backend/cmd/server](Backend/cmd/server) | Go API and desktop sidecar entry point. |
+| [Backend/internal/api](Backend/internal/api) | Chi routes for workspaces, notes, tasks, timers, analytics, and account management. |
+| [Backend/internal/database/migrations](Backend/internal/database/migrations) | PostgreSQL schema migrations run by Goose. |
 
-### Email Setup (Gmail)
+## Checks
 
-1. Enable 2-Factor Authentication on your Gmail account
-2. Generate an [App Password](https://myaccount.google.com/apppasswords)
-3. Use the app password in `EMAIL_PASS` environment variable
-
-
-## 🤝 Contributing
-
-We welcome contributions! Please follow these steps:
-
-1. **Fork the repository**
-2. **Create a feature branch**
-   ```bash
-   git checkout -b feature/amazing-feature
-   ```
-3. **Commit your changes**
-   ```bash
-   git commit -m 'feat: add amazing feature'
-   ```
-4. **Push to the branch**
-   ```bash
-   git push origin feature/amazing-feature
-   ```
-5. **Open a Pull Request**
-
-### Commit Convention
-
-Follow the [Conventional Commits](https://www.conventionalcommits.org/) specification:
-
-- `feat:` - New feature
-- `fix:` - Bug fix
-- `docs:` - Documentation changes
-- `style:` - Code style changes (formatting)
-- `refactor:` - Code refactoring
-- `test:` - Adding or updating tests
-- `chore:` - Maintenance tasks
-
----
-
-## 🗺️ Roadmap
-
-- [ ] **Role-Based Access Control (RBAC)** - Admin, User, Moderator roles
-- [ ] **Two-Factor Authentication (2FA)** - TOTP support
-- [ ] **Multi-Provider OAuth** - GitHub, Facebook, Twitter
-- [ ] **API Documentation** - Swagger/OpenAPI integration
-- [ ] **Docker Support** - Containerized deployment
-- [ ] **Rate Limiting per User** - Advanced rate limiting strategies
-- [ ] **Audit Logging** - Track user actions and changes
+From `Frontend/`, run `npx vitest run` for frontend tests, `npm run lint` for linting, or `npm run build` for the web bundle. From `Backend/`, run `go test ./...`. Backend integration tests require `TEST_DATABASE_URL` pointing to a disposable database because the tests apply migrations. `TEST_REDIS_URL` is optional.
 
 ## Credits
 
 The documentation table of contents uses Rail TOC by [Rare UI](https://rareui.com). See the [Rare UI license](Frontend/RARE-UI-LICENSE.txt).
-

@@ -25,9 +25,7 @@ export function Brand({ footer = false }: { footer?: boolean }) {
       className={`c-brand ${footer ? "c-brand-footer" : ""}`}
       aria-label="Orbito home"
     >
-      <span className="c-brandmark">
-        <Layers size={19} strokeWidth={2.5} />
-      </span>
+      <span className="orbito-mark mr-[7px] size-[31px] max-[600px]:size-[27px]" aria-hidden="true" />
       orbito<span className="c-brand-period">.</span>
     </Link>
   );
@@ -435,9 +433,7 @@ export function FaqSection() {
           <em>Simple answers.</em>
         </h2>
         <div className="c-faq-aside">
-          <span className="c-brandmark">
-            <Layers size={18} />
-          </span>
+          <span className="orbito-mark size-[31px]" aria-hidden="true" />
           <p>
             Less friction.
             <br />

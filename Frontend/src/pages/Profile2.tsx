@@ -605,7 +605,7 @@ export default function ProductivityProfile() {
 
         <section
   aria-label="Productivity statistics"
-  className="dashboard-profile-metrics grid grid-cols-1 border border-soft sm:grid-cols-2 lg:grid-cols-4"
+  className="profile-stat-grid dashboard-profile-metrics"
 >
   {stats.map((s) => (
     <div

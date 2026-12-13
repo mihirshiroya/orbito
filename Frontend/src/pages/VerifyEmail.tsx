@@ -104,8 +104,9 @@ const VerifyEmail: React.FC = () => {
         points={points}
         title="Verifying your email..."
       >
-        <div className="flex justify-center py-2">
-          <div className="h-10 w-10 animate-spin rounded-full border-b-2 border-[rgb(var(--color-text-primary))]" />
+        <div role="status" className="flex flex-col items-center gap-3 py-2 text-sm text-[var(--auth-muted)]">
+          <div aria-hidden="true" className="h-10 w-10 animate-spin rounded-full border-b-2 border-[var(--auth-ink)]" />
+          <span>Checking your verification link…</span>
         </div>
       </AuthLayout>
     );
@@ -137,6 +138,7 @@ const VerifyEmail: React.FC = () => {
         points={points}
         title="Email verified"
       >
+        <p role="status" className="mb-5 text-sm text-[var(--auth-muted)]">Your email is verified.</p>
         <Link to="/dashboard">
           <Button className={authPrimaryButton}>Go to Dashboard</Button>
         </Link>

@@ -1,23 +1,37 @@
 import { useId, type CSSProperties } from 'react'
 import { Anchor } from 'lucide-react'
+import admiral from '../../assets/achievements/admiral.jpg'
+import boatswain from '../../assets/achievements/boatswain.jpg'
 import captain from '../../assets/achievements/captain.jpg'
+import commodore from '../../assets/achievements/commodore.jpg'
+import corsair from '../../assets/achievements/corsair.jpg'
 import deckhand from '../../assets/achievements/deckhand.jpg'
+import fleetAdmiral from '../../assets/achievements/fleet-admiral.jpg'
+import helmsman from '../../assets/achievements/helmsman.jpg'
 import lookout from '../../assets/achievements/lookout.jpg'
 import navigator from '../../assets/achievements/navigator.jpg'
+import pirateKing from '../../assets/achievements/pirate-king.jpg'
 import scholar from '../../assets/achievements/scholar.jpg'
 import shipwright from '../../assets/achievements/shipwright.jpg'
 import swordsman from '../../assets/achievements/swordsman.jpg'
 import type { Achievement } from './analytics-data'
 import './achievement-medallion.css'
 
-const PORTRAITS: Partial<Record<string, { image: string; role: string; ink: string }>> = {
-  starter: { image: deckhand, role: 'Deckhand', ink: '#26636a' },
-  bronze: { image: swordsman, role: 'Swordsman', ink: '#973e33' },
-  silver: { image: navigator, role: 'Navigator', ink: '#3b657f' },
-  gold: { image: lookout, role: 'Lookout', ink: '#9b4e21' },
-  diamond: { image: shipwright, role: 'Shipwright', ink: '#224e75' },
-  platinum: { image: scholar, role: 'Scholar', ink: '#644774' },
-  legendary: { image: captain, role: 'Captain', ink: '#8d2f37' },
+const PORTRAITS: Partial<Record<string, { image: string; ink: string }>> = {
+  starter: { image: deckhand, ink: '#26636a' },
+  bronze: { image: swordsman, ink: '#973e33' },
+  silver: { image: navigator, ink: '#3b657f' },
+  gold: { image: lookout, ink: '#9b4e21' },
+  diamond: { image: shipwright, ink: '#224e75' },
+  helmsman: { image: helmsman, ink: '#27695e' },
+  platinum: { image: scholar, ink: '#644774' },
+  boatswain: { image: boatswain, ink: '#81521e' },
+  legendary: { image: captain, ink: '#8d2f37' },
+  corsair: { image: corsair, ink: '#654254' },
+  commodore: { image: commodore, ink: '#374970' },
+  admiral: { image: admiral, ink: '#215e64' },
+  'fleet-admiral': { image: fleetAdmiral, ink: '#583953' },
+  'pirate-king': { image: pirateKing, ink: '#6d371f' },
 }
 
 export function AchievementMedallion({
@@ -52,7 +66,7 @@ export function AchievementMedallion({
       <span className="achievement-medallion-patch">
         <span className="achievement-medallion-portrait">
           {portrait ? (
-            <img src={portrait.image} alt="" width={320} height={320} decoding="async" />
+            <img src={portrait.image} alt="" width={320} height={320} loading={compact ? 'eager' : 'lazy'} decoding="async" />
           ) : (
             <Anchor strokeWidth={1.7} focusable="false" />
           )}
@@ -67,7 +81,7 @@ export function AchievementMedallion({
               <textPath href={`#${arcId}-top`} startOffset="50%">Orbito</textPath>
             </text>
             <text className="achievement-medallion-role" textAnchor="middle">
-              <textPath href={`#${arcId}-bottom`} startOffset="50%">{portrait?.role ?? 'Voyager'}</textPath>
+              <textPath href={`#${arcId}-bottom`} startOffset="50%">{tier.title}</textPath>
             </text>
           </svg>
         )}

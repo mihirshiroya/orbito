@@ -681,13 +681,20 @@ type achievement struct {
 }
 
 var achievementTiers = []achievementTier{
-	{"starter", "Starter Spark", 1, "#94a3b8", "spark"},
-	{"bronze", "Bronze Spark", 10, "#CD7F32", "spark"},
-	{"silver", "Silver Spark", 25, "#A8A9AD", "spark"},
-	{"gold", "Golden Spark", 50, "#DAA520", "spark"},
-	{"diamond", "Diamond Spark", 100, "#5B9BD5", "diamond"},
-	{"platinum", "Platinum Spark", 250, "#8B5CF6", "crown"},
-	{"legendary", "Legendary Spark", 500, "#F59E0B", "star"},
+	{"starter", "Deckhand", 1, "#94a3b8", "spark"},
+	{"bronze", "Swordsman", 10, "#CD7F32", "spark"},
+	{"silver", "Navigator", 25, "#A8A9AD", "spark"},
+	{"gold", "Lookout", 50, "#DAA520", "spark"},
+	{"diamond", "Shipwright", 100, "#5B9BD5", "diamond"},
+	{"helmsman", "Helmsman", 150, "#2F8577", "spark"},
+	{"platinum", "Scholar", 250, "#8B5CF6", "crown"},
+	{"boatswain", "Boatswain", 350, "#B15E3D", "spark"},
+	{"legendary", "Captain", 500, "#F59E0B", "star"},
+	{"corsair", "Corsair", 750, "#B04F64", "diamond"},
+	{"commodore", "Commodore", 1000, "#32718A", "star"},
+	{"admiral", "Admiral", 1250, "#435BA2", "crown"},
+	{"fleet-admiral", "Fleet Admiral", 1500, "#6B4CB0", "crown"},
+	{"pirate-king", "Pirate King", 2000, "#B16C16", "crown"},
 }
 
 type monthDay struct {

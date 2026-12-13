@@ -28,8 +28,11 @@ export function StatTile({ label, value, color, active, dimmed, onMouseEnter, on
   label: string; value: ReactNode; color?: string; active?: boolean; dimmed?: boolean; onMouseEnter?: () => void; onMouseLeave?: () => void
 }) {
   return <div tabIndex={0} onFocus={onMouseEnter} onBlur={onMouseLeave} onMouseEnter={onMouseEnter} onMouseLeave={onMouseLeave}
-    className={`work-stat flex min-w-0 flex-col gap-2 border p-3 transition-opacity ${dimmed ? 'opacity-50' : ''} ${active ? 'border-[var(--color-primary)]' : 'border-soft'}`}>
-    <span className="flex items-start gap-2 text-xs text-secondary"><span aria-hidden="true" className="mt-1 size-2 shrink-0 rounded-full" style={{ background: color }} />{label}</span>
+    className={`work-stat flex min-w-0 flex-col gap-2 border p-3 transition-opacity ${dimmed ? 'opacity-50' : ''} ${active ? 'border-[var(--color-primary)]' : 'border-transparent'}`}>
+    <span className="work-stat-label flex items-start gap-2 text-xs text-secondary">
+      <span aria-hidden="true" className="work-stat-marker mt-1 size-2 shrink-0 rounded-full" style={{ background: color }} />
+      {label}
+    </span>
     <span className="text-lg font-semibold tabular-nums">{value}</span>
   </div>
 }

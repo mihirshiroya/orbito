@@ -15,7 +15,6 @@ import {
   LogOut 
 } from 'lucide-react'
 import { cn } from '../../lib/utills'
-import logo from '../../assets/logo.png'
 
 type NavItem = {
   id: string
@@ -69,17 +68,18 @@ export function AppSidebar({
       <div className="flex items-center gap-2 p-3">
         <button
           type="button"
+          aria-label="Orbito workspace"
           className={cn(
             'group flex min-w-0 flex-1 items-center gap-2.5 rounded-lg p-1.5 text-left transition-colors hover:bg-gray-tint',
             collapsed && 'lg:justify-center',
           )}
         >
-            <img src={logo} alt="DocxHub" className="size-8 shrink-0" />
+          <span className="orbito-mark size-8" aria-hidden="true" />
           <span
             className={cn('flex min-w-0 flex-1 flex-col', hideWhenCollapsed)}
           >
             <span className="truncate text-sm font-semibold text-ink">
-              DocxHub
+              Orbito
             </span>
             <span className="truncate text-xs text-steel">Pro workspace</span>
           </span>

@@ -47,11 +47,12 @@ beforeAll(() => {
 describe('profile achievements', () => {
   it('shares the earned badge with the profile header and keeps status filters and thresholds', () => {
     const starter: Achievement = {
-      id: 'starter', title: 'Starter Spark', requiredHours: 1,
+      id: 'starter', title: 'Deckhand', requiredHours: 1,
       color: '#94a3b8', icon: 'spark', unlocked: true, progress: 100,
     }
-    const bronze = { ...starter, id: 'bronze', title: 'Bronze Spark', requiredHours: 10, unlocked: false, progress: 40 }
-    const silver = { ...starter, id: 'silver', title: 'Silver Spark', requiredHours: 25, unlocked: false, progress: 0 }
+    const bronze = { ...starter, id: 'bronze', title: 'Swordsman', requiredHours: 10, unlocked: false, progress: 40 }
+    const silver = { ...starter, id: 'silver', title: 'Navigator', requiredHours: 25, unlocked: false, progress: 0 }
+    const finalTier = { ...starter, id: 'pirate-king', title: 'Pirate King', requiredHours: 2000, unlocked: false, progress: 0 }
     const data: ProfileAnalytics = {
       generatedAt: 0,
       stats: {
@@ -60,7 +61,7 @@ describe('profile achievements', () => {
       heatmap: [],
       monthly: { month: '2026-11', days: [], totalCompleted: 0, avgTasksPerDay: 0 },
       focus30: { days: [], totalMinutes: 0, prevTotalMinutes: 0, delta: 0 },
-      projects: [], achievements: [starter, bronze, silver], currentAchievement: starter,
+      projects: [], achievements: [starter, bronze, silver, finalTier], currentAchievement: starter,
       totalFocusHours: 4, pfpFrame: '',
     }
 
@@ -70,18 +71,20 @@ describe('profile achievements', () => {
         <AchievementsSection data={data} loading={false} />
       </>,
     )
-    const avatar = screen.getByRole('img', { name: 'Current earned badge: Starter Spark' })
+    const avatar = screen.getByRole('img', { name: 'Current earned badge: Deckhand' })
     expect(avatar.querySelector('[data-tier="starter"]')).toBeTruthy()
     expect(container.querySelector('.profile-current-achievement [data-tier="starter"]')).toBeTruthy()
-    expect(screen.getByText('1 of 3 unlocked')).toBeTruthy()
+    expect(screen.getByText('1 of 4 unlocked')).toBeTruthy()
     expect(screen.getByText('25h of focus')).toBeTruthy()
+    expect(screen.getByText(`${(2000).toLocaleString()}h of focus`)).toBeTruthy()
 
     fireEvent.click(screen.getByRole('button', { name: 'In progress' }))
-    expect(screen.getByRole('progressbar', { name: 'Bronze Spark progress' })).toBeTruthy()
-    expect(screen.queryByRole('heading', { name: 'Silver Spark' })).toBeNull()
+    expect(screen.getByRole('progressbar', { name: 'Swordsman progress' })).toBeTruthy()
+    expect(screen.queryByRole('heading', { name: 'Navigator' })).toBeNull()
     fireEvent.click(screen.getByRole('button', { name: 'Locked' }))
-    expect(screen.getByRole('heading', { name: 'Silver Spark' })).toBeTruthy()
-    expect(screen.queryByRole('heading', { name: 'Bronze Spark' })).toBeNull()
+    expect(screen.getByRole('heading', { name: 'Navigator' })).toBeTruthy()
+    expect(screen.getByRole('heading', { name: 'Pirate King' })).toBeTruthy()
+    expect(screen.queryByRole('heading', { name: 'Swordsman' })).toBeNull()
   })
 })
 

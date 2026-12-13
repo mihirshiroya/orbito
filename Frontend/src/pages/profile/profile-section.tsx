@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 
 import { Link } from 'react-router-dom'
-import david from '../../assets/goggins-banner.png'
+import profileHalftone from '../../assets/profile-halftone.jpg'
 import { PixelShape } from '../../components/Ui/pixel-shape'
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '../../components/Ui/empty'
 import { ThemedSvg } from '../../lib/svg-theme'
@@ -117,29 +117,12 @@ export function ProfileHeader({
 
     <header className="overflow-hidden border border-soft bg-background">
 
-      <div className="relative h-[150px] overflow-hidden bg-[#131316] sm:h-[170px]">
-
+      <div className="profile-cover relative isolate h-[210px] overflow-hidden bg-[#101416] sm:h-[240px] xl:h-[260px]">
         <img
-          src={david}
-          alt="Illustration of David Goggins running through the rain"
-          className="absolute inset-0 size-full object-cover object-[85%_center]"
+          src={profileHalftone}
+          alt=""
+          className="absolute inset-y-0 right-0 size-full object-cover object-[78%_center] sm:w-[82%] sm:object-center sm:[mask-image:linear-gradient(to_right,transparent,black_35%)] lg:w-3/4"
         />
-
-        <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-r from-[#131316]/95 via-[#131316]/55 to-transparent" />
-
-        <figure className="relative flex h-full max-w-[65%] flex-col justify-center gap-2 px-[26px] pb-8 sm:max-w-[55%]">
-
-          <blockquote className="text-pretty text-[15px] font-bold capitalize leading-[1.15] tracking-tight text-white sm:text-xl">
-            {"Don't stop when you're tired. Stop when you're done."}
-          </blockquote>
-
-          <figcaption className="flex items-center gap-2 text-[10px] font-semibold capitalize text-[#b9a6ff]">
-            <span aria-hidden="true" className="h-px w-5 bg-[#6d4aff]" />
-            David Goggins
-          </figcaption>
-
-        </figure>
-
       </div>
 
 
@@ -323,7 +306,7 @@ export function AchievementsSection({ data, loading }: { data: ProfileAnalytics 
       </div>
 
       {visible.length > 0 ? (
-        <ul className="profile-achievement-shelf" data-filter={filter}>
+        <ul className="profile-achievement-shelf">
           {visible.map(({ tier, status }) => (
             <li
               key={tier.id}

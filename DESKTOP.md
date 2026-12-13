@@ -32,7 +32,7 @@ The timer state is derived from `task_sessions` timestamps in the database, so i
 
 | Command | What it does |
 | --- | --- |
-| `npm run desktop:icons` | Generates every icon size from `src/assets/logo.png` into `src-tauri/icons` |
+| `npm run desktop:icons` | Generates packaged icons and the splash logo from `public/orbito-icon.svg` |
 | `npm run desktop:dev` | Builds the desktop web bundle and the Go sidecar, then runs the app |
 | `npm run desktop:build` | Produces the installers in `src-tauri/target/release/bundle/` (NSIS `.exe` and `.msi` on Windows) |
 | `npm run build:backend -- --target x86_64-pc-windows-msvc` | Cross-compiles only the Go sidecar |

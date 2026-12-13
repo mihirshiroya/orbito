@@ -290,9 +290,8 @@ export const TaskCard = memo(function TaskCard({
   >
     <span
       className={[
-        "inline-flex items-center justify-center",
-        "shrink-0 px-2 py-1",
-        "rounded text-[10px] font-medium uppercase tracking-wide",
+        "inline-flex h-4 shrink-0 items-center justify-center px-1.5",
+        "rounded text-[10px] leading-none font-medium uppercase tracking-wide",
         priorityClass,
       ].join(" ")}
     >

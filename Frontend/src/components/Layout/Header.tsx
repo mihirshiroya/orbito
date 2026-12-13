@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../../hooks/useAuth';
-import logo from '../../assets/logo.png';
 
 const Header: React.FC = () => {
   const { user, isAuthenticated, logout } = useAuth();
@@ -21,14 +20,11 @@ const Header: React.FC = () => {
         ====================================================== */}
         <Link
           to="/"
-          className="flex items-center text-[rgb(var(--color-text-primary))]
+          aria-label="Orbito home"
+          className="flex items-center gap-2 text-[rgb(var(--color-text-primary))]
                      transition-colors duration-150 hover:text-[rgb(var(--color-primary))]"
         >
-          <img
-            src={logo}
-            alt="Logo"
-            className="h-8 w-8 object-cover"
-          />
+          <span className="orbito-mark size-8" aria-hidden="true" />
 
           <span
             className="font-[var(--font-notion)]
@@ -36,7 +32,7 @@ const Header: React.FC = () => {
                        font-semibold
                        tracking-[-0.2px]"
           >
-            ocxhub
+            Orbito
           </span>
         </Link>
 

@@ -86,9 +86,7 @@ export default function DesktopPreview() {
       <div className="c-desktop-body">
         <aside className="c-app-sidebar">
           <div className="c-mini-brand">
-            <span className="c-brandmark">
-              <Check size={16} strokeWidth={3} />
-            </span>{" "}
+            <span className="orbito-mark size-[23px] max-[600px]:size-4" aria-hidden="true" />
             orbito
           </div>
           <div className="c-workspace-name">

@@ -1,15 +1,11 @@
-import type { ReactNode } from "react"
-import { Loader2, RefreshCw, TriangleAlert } from "lucide-react"
-import logo from "../assets/logo.png"
+import { useState, type ReactNode } from "react"
+import { Loader2 } from "lucide-react"
 import { IS_DESKTOP } from "../lib/api-origin"
 import { DatabaseSetup } from "./DatabaseSetup"
 import { restartBackend, useDesktopStatus } from "./desktop-api"
+import { errorMessage, isTauri } from "./tauri"
 
-/**
- * In the desktop app, nothing renders until the local backend reports its
- * mode: first-run setup, database unavailable, or ready. Web builds pass
- * straight through.
- */
+/** Chooses the desktop database setup or workspace after the native splash. */
 export function DesktopGate({ children }: { children: ReactNode }) {
   if (!IS_DESKTOP) return <>{children}</>
   return <DesktopGateInner>{children}</DesktopGateInner>
@@ -17,48 +13,55 @@ export function DesktopGate({ children }: { children: ReactNode }) {
 
 function DesktopGateInner({ children }: { children: ReactNode }) {
   const status = useDesktopStatus()
+  const [reconnecting, setReconnecting] = useState(false)
+  const [error, setError] = useState<string>()
+  const canRestart = isTauri()
 
-  if (status.isPending) {
-    return <Splash message="Starting your workspace" />
+  const retry = async () => {
+    setReconnecting(true)
+    setError(undefined)
+    try {
+      if (canRestart) await restartBackend()
+      await status.refetch({ throwOnError: true })
+    } catch (cause) {
+      setError(errorMessage(cause, "Could not reconnect to the local backend."))
+    } finally {
+      setReconnecting(false)
+    }
   }
 
-  if (status.isError) {
+  if (status.data?.mode === "setup") {
+    return <DatabaseSetup variant="first-run" />
+  }
+  if (status.data?.mode === "error") {
+    return <DatabaseSetup variant="unavailable" startupError={status.data.error} />
+  }
+  if (status.data) return <>{children}</>
+  if (status.isError || reconnecting) {
     return (
-      <Splash
-        message="The local backend is not responding."
-        error
-        action={
+      <main className="grid min-h-dvh place-items-center bg-background px-6 text-center" data-tauri-drag-region>
+        <div className="flex max-w-sm flex-col items-center gap-4">
+          <h1 className="app-section-title">The local backend is not responding.</h1>
+          {error && <p className="text-sm text-error" role="alert">{error}</p>}
           <button
             type="button"
-            onClick={() => void restartBackend().finally(() => window.location.reload())}
-            className="flex items-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:opacity-90"
+            className="rounded-md border border-soft px-4 py-2 text-sm text-primary disabled:opacity-50"
+            disabled={reconnecting}
+            onClick={() => void retry()}
           >
-            <RefreshCw size={16} aria-hidden="true" />
-            Restart backend
+            {reconnecting ? "Reconnecting…" : canRestart ? "Restart backend" : "Retry connection"}
           </button>
-        }
-      />
+        </div>
+      </main>
     )
   }
 
-  if (status.data.mode === "setup") return <DatabaseSetup variant="first-run" />
-  if (status.data.mode === "error") return <DatabaseSetup variant="unavailable" startupError={status.data.error} />
-  return <>{children}</>
-}
-
-function Splash({ message, error, action }: { message: string; error?: boolean; action?: ReactNode }) {
   return (
-    <main className="flex min-h-screen flex-col items-center justify-center gap-5 bg-background px-6 text-center">
-      <img src={logo} alt="" className="h-14 w-14 rounded-2xl" />
-      <div className="flex items-center gap-2 text-sm text-muted-foreground" role="status">
-        {error ? (
-          <TriangleAlert size={16} className="text-destructive" aria-hidden="true" />
-        ) : (
-          <Loader2 size={16} className="animate-spin" aria-hidden="true" />
-        )}
-        <span>{message}</span>
-      </div>
-      {action}
+    <main className="grid min-h-dvh place-items-center bg-background px-6" data-tauri-drag-region>
+      <p className="flex items-center gap-2 text-sm text-muted-foreground" role="status">
+        <Loader2 size={16} className="motion-safe:animate-spin" aria-hidden="true" />
+        Connecting to your workspace…
+      </p>
     </main>
   )
 }

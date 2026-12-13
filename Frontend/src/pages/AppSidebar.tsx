@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type MouseEvent as ReactMouseEvent } from 'react'
+import { useEffect, useId, useMemo, useState, type MouseEvent as ReactMouseEvent } from 'react'
 import {
   NavLink,
   Outlet,
@@ -22,7 +22,7 @@ import {
   Trash2,
   X,
   LogOut,
-  Layers3,
+  type LucideIcon,
 } from 'lucide-react'
 import { cn } from '../lib/utills'
 import { IS_DESKTOP } from '../lib/api-origin'
@@ -112,6 +112,40 @@ const getInitialCollapsed = (): boolean => {
   } catch {
     return false
   }
+}
+
+function WorkspaceNavIcon({ icon: Icon, active = false }: { icon: LucideIcon; active?: boolean }) {
+  const gradientId = useId()
+
+  return (
+    <span className="workspace-nav-icon grid size-6 shrink-0 place-items-center" aria-hidden="true">
+      <Icon
+        className="size-[18px] shrink-0"
+        strokeWidth={active ? 1.9 : 1}
+        stroke={active ? `url("#${gradientId}") currentColor` : 'currentColor'}
+      >
+        {active && (
+          <defs>
+            <linearGradient
+              id={gradientId}
+              className="workspace-nav-metal"
+              gradientUnits="userSpaceOnUse"
+              x1="2"
+              y1="3"
+              x2="22"
+              y2="20"
+            >
+              <stop offset="0%" />
+              <stop offset="25%" />
+              <stop offset="50%" />
+              <stop offset="75%" />
+              <stop offset="100%" />
+            </linearGradient>
+          </defs>
+        )}
+      </Icon>
+    </span>
+  )
 }
 
 /* -------------------------------------------------------------------------- */
@@ -264,17 +298,7 @@ function AppSidebar() {
     collapsed && 'md:justify-center md:px-0',
   )
 
-  const iconClass = ({ isActive }: { isActive: boolean }) =>
-    cn(
-      'size-[18px] shrink-0 transition-colors',
-      isActive
-        ? 'stroke-2 stroke-[var(--color-nav-active-text)]'
-        : 'stroke-1 stroke-[var(--color-nav-hover-text)]',
-    )
-
   const titleClass = cn('min-w-0 flex-1 truncate text-left !font-inter', hideWhenCollapsed)
-
-  const iconSlotClass = 'workspace-nav-icon grid size-6 shrink-0 place-items-center'
 
   /* ------------------------------------------------------------------------ */
   /* Create / edit workspace (backend)                                        */
@@ -433,9 +457,7 @@ function AppSidebar() {
                 )}
                 aria-label="Orbito home"
               >
-                <span className="workspace-brand-mark" aria-hidden="true">
-                  <Layers3 className="size-[19px]" strokeWidth={1.8} />
-                </span>
+                <span className="orbito-mark size-7" aria-hidden="true" />
                 <h3
                   className={cn(
                     'workspace-brand truncate',
@@ -499,9 +521,7 @@ function AppSidebar() {
                     title="Expand sidebar"
                     className={linkClass}
                   >
-                    <span className={iconSlotClass}>
-                      <PanelLeft className={iconClass({ isActive: false })} />
-                    </span>
+                    <WorkspaceNavIcon icon={PanelLeft} />
                   </button>
                 </li>
               )}
@@ -515,9 +535,7 @@ function AppSidebar() {
                   >
                     {({ isActive }) => (
                       <>
-                        <span className={iconSlotClass}>
-                          <Icon className={iconClass({ isActive })} />
-                        </span>
+                        <WorkspaceNavIcon icon={Icon} active={isActive} />
                         <span className={titleClass}>{label}</span>
                       </>
                     )}
@@ -574,9 +592,7 @@ function AppSidebar() {
                     >
                       {({ isActive }) => (
                         <>
-                          <span className={iconSlotClass}>
-                            <ProjectIcon className={iconClass({ isActive })} />
-                          </span>
+                          <WorkspaceNavIcon icon={ProjectIcon} active={isActive} />
 
                           <span
                             className={cn(

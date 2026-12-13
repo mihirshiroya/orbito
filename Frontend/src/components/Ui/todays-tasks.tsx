@@ -86,7 +86,7 @@ export function TodaysTasks() {
       </div>
 
       {tasks.length > 0 && (
-        <Progress value={pct} label="Today's task completion" className="mt-4" />
+        <Progress value={pct} label="Today's task completion" className="overview-task-progress mt-4" />
       )}
 
       {/* Empty state */}

@@ -1,10 +1,12 @@
 //! Main dashboard window and the always-on-top floating timer window.
 
 use tauri::{
+    window::Color,
     AppHandle, Emitter, LogicalSize, Manager, PhysicalPosition, WebviewUrl, WebviewWindow,
     WebviewWindowBuilder, Window, WindowEvent,
 };
 use std::sync::atomic::Ordering;
+use std::time::Duration;
 
 use tauri_plugin_window_state::{AppHandleExt, StateFlags};
 
@@ -23,6 +25,7 @@ pub const EVENT_FLOATING_VISIBILITY: &str = "desktop://floating-visibility";
 
 const FLOATING_SIZE: (f64, f64) = (340.0, 188.0);
 const FLOATING_COMPACT_SIZE: (f64, f64) = (260.0, 60.0);
+const STARTUP_EXIT_TIME: Duration = Duration::from_millis(380);
 
 /// Window chrome is decided in code, never restored from disk: a state file saved
 /// while the native title bar was on would otherwise bring it back on launch.
@@ -43,6 +46,7 @@ pub fn create_main(app: &AppHandle, visible: bool) -> tauri::Result<WebviewWindo
         .center()
         .visible(visible)
         .decorations(false)
+        .background_color(Color(13, 40, 49, 255))
         .shadow(true);
 
     let window = builder.build()?;
@@ -54,7 +58,8 @@ pub fn create_main(app: &AppHandle, visible: bool) -> tauri::Result<WebviewWindo
     Ok(window)
 }
 
-/// Points the main window at the backend unless it already shows it.
+/// Finishes the visible splash before navigating to the backend.
+/// Called from the backend worker so the animation wait does not block the UI.
 pub fn load_dashboard(app: &AppHandle) -> Result<(), String> {
     let state = app.state::<AppState>();
     let Some(main) = app.get_webview_window(MAIN) else {
@@ -68,7 +73,19 @@ pub fn load_dashboard(app: &AppHandle) -> Result<(), String> {
         return Ok(());
     }
     let url = state.backend.bootstrap_url("/")?;
-    main.navigate(url).map_err(|e| e.to_string())
+    if main.is_visible().unwrap_or(false)
+        && !main.is_minimized().unwrap_or(false)
+        && main
+            .eval("window.dispatchEvent(new Event('orbito:startup-ready'))")
+            .is_ok()
+    {
+        std::thread::sleep(STARTUP_EXIT_TIME);
+    }
+    if let Err(error) = main.navigate(url) {
+        let _ = main.eval("window.dispatchEvent(new Event('orbito:startup-error'))");
+        return Err(error.to_string());
+    }
+    Ok(())
 }
 
 pub fn show_main(app: &AppHandle) {

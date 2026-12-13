@@ -1,33 +1,30 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" class="orbito-startup-document">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Notch Buddy</title>
+    <title>Orbito</title>
     <link rel="stylesheet" href="splash.css" />
   </head>
   <body>
-    <header class="titlebar" data-tauri-drag-region>
-      <div class="titlebar-side" data-tauri-drag-region>
-        <div id="lights" class="titlebar-lights">
-          <button type="button" class="titlebar-light close" data-action="close" aria-label="Close window"></button>
-          <button type="button" class="titlebar-light minimize" data-action="minimize" aria-label="Minimize window"></button>
-          <button type="button" class="titlebar-light maximize" data-action="toggleMaximize" aria-label="Maximize window"></button>
-        </div>
+    <main class="orbito-startup" data-tauri-drag-region>
+      <div class="orbito-startup-scene" aria-hidden="true">
+        <span class="orbito-startup-form orbito-startup-form--ring"></span>
+        <span class="orbito-startup-form orbito-startup-form--ribbon"></span>
+        <span class="orbito-startup-form orbito-startup-form--drop"></span>
       </div>
-      <div class="titlebar-address">
-        <input type="text" readonly value="notchbuddy.app" aria-label="Current page address" />
+      <div class="orbito-startup-brand" data-tauri-drag-region>
+        <span class="orbito-startup-mark" aria-hidden="true" data-tauri-drag-region></span>
+        <h1 class="orbito-startup-name" data-tauri-drag-region>Orbito</h1>
       </div>
-      <div class="titlebar-side" data-tauri-drag-region></div>
-    </header>
-    <main class="splash">
-      <img src="logo.png" alt="" class="logo" width="56" height="56" />
-      <p id="message" class="message" role="status">
-        <span class="spinner" aria-hidden="true"></span>
-        <span id="message-text">Starting your workspace</span>
-      </p>
-      <p id="detail" class="detail" hidden></p>
-      <button id="retry" type="button" class="retry" hidden>Retry</button>
+      <div class="orbito-startup-state">
+        <p id="message" class="orbito-startup-message" role="status">
+          <span class="orbito-startup-signal" aria-hidden="true"></span>
+          <span id="message-text">Starting your workspace</span>
+        </p>
+        <p id="detail" class="orbito-startup-detail" hidden></p>
+        <button id="retry" type="button" class="orbito-startup-retry" hidden>Retry</button>
+      </div>
     </main>
     <script src="splash.js"></script>
   </body>

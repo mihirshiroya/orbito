@@ -1,6 +1,5 @@
 import { useId, useState, type FormEvent } from "react"
 import { CheckCircle2, Database, Eye, EyeOff, Loader2, RefreshCw, ShieldCheck, XCircle } from "lucide-react"
-import logo from "../assets/logo.png"
 import WelcomeSplit from "../components/WelcomeSplit"
 import { restartBackend, saveDatabaseUrl, setupDatabase, testDatabase } from "./desktop-api"
 import { errorMessage } from "./tauri"
@@ -127,7 +126,7 @@ export function DatabaseSetup({
       <form onSubmit={onSave} className="welcome-card welcome-setup-form flex flex-col gap-5" aria-labelledby={`${id}-title`}>
         <header className="flex flex-col">
           <div className="welcome-card-brand">
-            <img src={logo} alt="" />
+            <span className="orbito-mark size-[30px]" aria-hidden="true" />
             <span>Orbito</span>
           </div>
           <span className="mb-3 flex items-center gap-2 text-xs text-muted-foreground"><Database size={14} aria-hidden="true" /> YOUR WORKSPACE STARTS HERE</span>

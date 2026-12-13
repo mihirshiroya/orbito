@@ -1,25 +1,16 @@
-// Shown while the Go backend starts. Rust navigates this window to the
-// backend once it is ready; this script only surfaces startup failures.
-;(function () {
-  var tauri = window.__TAURI__
-  var message = document.getElementById("message")
-  var messageText = document.getElementById("message-text")
-  var detail = document.getElementById("detail")
-  var retry = document.getElementById("retry")
-
-  if (/Mac/i.test(navigator.userAgent)) {
-    document.documentElement.classList.add("is-mac")
-  }
-
-  document.getElementById("lights").addEventListener("click", function (event) {
-    var action = event.target.closest("[data-action]")
-    if (!action || !tauri) return
-    tauri.window.getCurrentWindow()[action.dataset.action]()
-  })
+// Rust owns navigation. The bundled page displays progress or a retry until that handoff.
+;(() => {
+  const tauri = window.__TAURI__
+  const startup = document.querySelector('.orbito-startup')
+  const message = document.getElementById('message-text')
+  const detail = document.getElementById('detail')
+  const retry = document.getElementById('retry')
+  let pollTimer
+  let handingOff = false
 
   function showError(text) {
-    message.classList.add("error")
-    messageText.textContent = "The local backend could not start."
+    startup.setAttribute('data-error', '')
+    message.textContent = 'Orbito could not start.'
     detail.textContent = text
     detail.hidden = false
     retry.hidden = false
@@ -27,41 +18,53 @@
   }
 
   function showStarting() {
-    message.classList.remove("error")
-    messageText.textContent = "Starting your workspace"
+    startup.removeAttribute('data-error')
+    message.textContent = 'Starting your workspace'
     detail.hidden = true
     retry.hidden = true
   }
 
-  function poll() {
-    if (!tauri) return
-    tauri.core
-      .invoke("backend_status")
-      .then(function (status) {
-        if (status.error && !status.starting) {
-          showError(status.error)
-          return
-        }
-        if (!status.ready) showStarting()
-        setTimeout(poll, 1000)
-      })
-      .catch(function () {
-        setTimeout(poll, 1000)
-      })
+  async function poll() {
+    if (!tauri || handingOff) return
+    try {
+      const status = await tauri.core.invoke('backend_status')
+      if (handingOff) return
+      if (status.error && !status.starting) {
+        showError(status.error)
+        return
+      }
+    } catch {
+      // The IPC endpoint can take a moment to become available.
+    }
+    if (!handingOff) pollTimer = setTimeout(poll, 1000)
   }
 
-  retry.addEventListener("click", function () {
+  window.addEventListener('orbito:startup-ready', () => {
+    handingOff = true
+    clearTimeout(pollTimer)
+    startup.setAttribute('data-exiting', '')
+    message.textContent = 'Opening your workspace'
     retry.disabled = true
-    showStarting()
-    tauri.core
-      .invoke("restart_backend")
-      .catch(function (error) {
-        showError(String(error))
-      })
-      .finally(function () {
-        setTimeout(poll, 1000)
-      })
   })
 
-  poll()
+  window.addEventListener('orbito:startup-error', () => {
+    handingOff = false
+    clearTimeout(pollTimer)
+    startup.removeAttribute('data-exiting')
+    showError('The workspace could not open. Try starting it again.')
+  })
+
+  retry.addEventListener('click', async () => {
+    clearTimeout(pollTimer)
+    retry.disabled = true
+    showStarting()
+    try {
+      await tauri.core.invoke('restart_backend')
+      void poll()
+    } catch (error) {
+      if (!handingOff) showError(String(error))
+    }
+  })
+
+  void poll()
 })()

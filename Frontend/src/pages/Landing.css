@@ -115,20 +115,6 @@
   line-height: 1;
   white-space: nowrap;
 }
-.c-brandmark {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  background: var(--c-lime);
-  width: 31px;
-  height: 31px;
-  border-radius: 8px;
-  color: var(--c-ink);
-  flex-shrink: 0;
-}
-.c-brand .c-brandmark {
-  margin-right: 7px;
-}
 .c-brand-period {
   color: #728545;
 }
@@ -1336,11 +1322,6 @@
   font-weight: 650;
   letter-spacing: -0.4px;
 }
-.c-mini-brand .c-brandmark {
-  height: 23px;
-  width: 23px;
-  border-radius: 6px;
-}
 .c-workspace-name {
   display: flex;
   align-items: center;
@@ -2164,10 +2145,6 @@
   .c-brand {
     font-size: 18px;
   }
-  .c-brand .c-brandmark {
-    height: 27px;
-    width: 27px;
-  }
   .c-header-actions {
     gap: 11px;
   }
@@ -2630,14 +2607,6 @@
   .c-mini-brand {
     font-size: 8px;
     gap: 3px;
-  }
-  .c-mini-brand .c-brandmark {
-    width: 16px;
-    height: 16px;
-    border-radius: 4px;
-  }
-  .c-mini-brand .c-brandmark svg {
-    width: 11px;
   }
   .c-workspace-name {
     margin: 18px 3px 7px;

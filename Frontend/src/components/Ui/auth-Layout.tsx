@@ -1,7 +1,7 @@
 import React from 'react';
 import {
   CalendarDays,
-  BadgeCheck  ,
+  BadgeCheck,
   FolderKanban,
   LayoutGrid,
   ListChecks,
@@ -10,10 +10,10 @@ import {
   Timer,
   type LucideIcon,
 } from 'lucide-react';
-import halftoneBackground from '../../assets/auth-halftone.png';
-  import { DottedText } from './dotted-text';
+import halftoneBackground from '../../assets/auth-mountain-halftone.webp';
 import getstarted from '../../assets/28-get-started.svg?raw';
-import { ThemedSvg } from "../../lib/svg-theme"
+import { ThemedSvg } from '../../lib/svg-theme';
+import { PixelDivider } from './pixel-divider';
 
 
 interface AuthLayoutProps {
@@ -62,7 +62,11 @@ export const GoogleIcon: React.FC = () => (
 
 
 export const AuthDivider: React.FC = () => (
-  <div className="auth-divider"><span>OR</span></div>
+  <div className="auth-divider">
+    <PixelDivider />
+    <span>OR</span>
+    <PixelDivider />
+  </div>
 );
 
 /* Small white square with a dark border — the "selection handle" marker
@@ -83,7 +87,7 @@ const CornerHandles: React.FC = () => (
   </>
 );
 
-/* Halftone dot texture layered over the blue-violet gradient (right panel) */
+/* Halftone artwork behind the form */
 const backgroundStyle: React.CSSProperties = {
   backgroundImage: `url(${halftoneBackground})`,
 };
@@ -111,87 +115,62 @@ const AuthLayout: React.FC<AuthLayoutProps> = ({
 
   return (
     <main className="auth-layout">
-      {/* =====================================================
-          Left: message panel with frame + handles (desktop only)
-      ====================================================== */}
-      <section className="auth-editorial relative" aria-label="Your workspace">
-  {/* Frame lines running off toward the center divide */}
-  <div aria-hidden="true" className="auth-editorial-frame">
-    <Handle position="-left-[4px] -top-[4px]" />
-    <Handle position="-left-[4px] -bottom-[4px]" />
-  </div>
+      <section className="auth-editorial" aria-label="Your workspace">
+        <div aria-hidden="true" className="auth-editorial-frame">
+          <Handle position="-left-[4px] -top-[4px]" />
+          <Handle position="-left-[4px] -bottom-[4px]" />
+        </div>
 
-  <div className="auth-editorial-content">
-    <span className="auth-eyebrow">
-  <span className="auth-eyebrow-x auth-eyebrow-x-tl">×</span>
-  <span className="auth-eyebrow-x auth-eyebrow-x-tr">×</span>
+        <div className="auth-editorial-content">
+          <div className="auth-eyebrow">
+            <span aria-hidden="true" className="auth-eyebrow-x auth-eyebrow-x-tl">×</span>
+            <span aria-hidden="true" className="auth-eyebrow-x auth-eyebrow-x-tr">×</span>
+            {eyebrow}
+            <span aria-hidden="true" className="auth-eyebrow-x auth-eyebrow-x-bl">×</span>
+            <span aria-hidden="true" className="auth-eyebrow-x auth-eyebrow-x-br">×</span>
+          </div>
+          <h2 className="auth-headline">{headline}</h2>
 
-    <span className='font-bold'>{eyebrow}</span> 
+          <div className="auth-editorial-overview">
+            {points.length > 0 && (
+              <ul className="auth-benefits">
+                {points.map((point) => (
+                  <li key={point}>
+                    <span className="auth-check">
+                      <BadgeCheck size={13} strokeWidth={1} aria-hidden="true" />
+                    </span>
+                    <span>{point}</span>
+                  </li>
+                ))}
+              </ul>
+            )}
+            <ThemedSvg raw={getstarted} className="auth-editorial-art" />
+          </div>
 
-  <span className="auth-eyebrow-x auth-eyebrow-x-bl">×</span>
-  <span className="auth-eyebrow-x auth-eyebrow-x-br">×</span>
-</span>
-
-    <h1 className="auth-headline">{headline}</h1>
-
-    {points.length > 0 && (
-      <ul className="auth-benefits">
-        {points.map((point) => (
-          <li key={point}>
-            <span className="auth-check">
-              <BadgeCheck  
-                size={13}
-                strokeWidth={1}
-                aria-hidden="true"
-              />
-            </span>
-
-            <span>{point}</span>
-          </li>
-        ))}
-      </ul>
-    )}
-
-    <ul
-      className="auth-icon-row"
-      aria-label={brands.length ? "Partners" : "Workspace features"}
-    >
-      {wordmarks.map((label, i) => {
-        const Icon = featureIcons[label] ?? Sparkles;
-        return (
-          <li
-            key={label}
-            className="auth-icon-item"
-            style={{ '--i': i } as React.CSSProperties}
+          <ul
+            className="auth-icon-row"
+            aria-label={brands.length ? "Partners" : "Workspace features"}
           >
-            <span className="auth-icon-tile" tabIndex={0} aria-label={label}>
-              <span className="auth-icon-core">
-                <Icon size={18} strokeWidth={2.25} aria-hidden="true" />
-              </span>
-            </span>
-            <span className="auth-icon-label" aria-hidden="true">{label}</span>
-          </li>
-        );
-      })}
-    </ul>
-  </div>
-
-  {/* Get Started Image */}
-  <ThemedSvg
-  raw={getstarted}
-  className="
-    absolute
-    right-[10px]
-    top-1/2
-    -translate-y-1/2
-    size-80
-    [&>svg]:h-full
-    [&>svg]:w-full
-    pointer-events-none
-    select-none
-  "
-/>
-</section>
+            {wordmarks.map((label, i) => {
+              const Icon = featureIcons[label] ?? Sparkles;
+              return (
+                <li
+                  key={label}
+                  className="auth-icon-item"
+                  style={{ '--i': i } as React.CSSProperties}
+                >
+                  <span className="auth-icon-tile" tabIndex={0} aria-label={label}>
+                    <span className="auth-icon-core">
+                      <Icon size={18} strokeWidth={2.25} aria-hidden="true" />
+                    </span>
+                  </span>
+                  <span className="auth-icon-label" aria-hidden="true">{label}</span>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      </section>
 
       {/* =====================================================
           Right: halftone gradient + card with handles
@@ -200,17 +179,21 @@ const AuthLayout: React.FC<AuthLayoutProps> = ({
         <div className="auth-background" style={backgroundStyle} aria-hidden="true" />
         {/* Card */}
         <div className="auth-card">
-          <div className="mb-6 flex w-full items-center justify-center">
-                       <h3 className="text-heading-1 text-black text-pretty tracking-wider">Orbito</h3>
+          <div className="mb-6 flex w-full items-center justify-center gap-2">
+            <span className="orbito-mark size-8" aria-hidden="true" />
+            <span className="text-heading-1 text-black text-pretty tracking-wider">Orbito</span>
           </div>
           {/* Inner bordered box with handles wrapping the form */}
           <div className="auth-form-frame">
             <CornerHandles />
-            <header className="auth-form-heading">
-              <h2 id="auth-form-title" className="app-section-title">{title}</h2>
-            </header>
+            <h1 id="auth-form-title" className="sr-only">{title}</h1>
             {children}
-            {footer && <div className="auth-footer">{footer}</div>}
+            {footer && (
+              <footer className="auth-footer">
+                <PixelDivider />
+                <div>{footer}</div>
+              </footer>
+            )}
           </div>
         </div>
       </section>

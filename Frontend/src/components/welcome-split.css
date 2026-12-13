@@ -32,7 +32,6 @@
 .welcome-card::before, .welcome-card::after { content: ""; position: absolute; width: 7px; height: 7px; border: 1px solid #c9c9cf; background: #fff; pointer-events: none; }
 .welcome-card::before { top: -4px; left: -4px; }.welcome-card::after { right: -4px; bottom: -4px; }
 .welcome-card-brand { display: flex; justify-content: center; align-items: center; gap: 10px; padding-bottom: 26px; margin-bottom: 26px; border-bottom: 1px solid var(--welcome-line); font-size: clamp(27px, 3vw, 40px); font-weight: 650; letter-spacing: -.06em; }
-.welcome-card-brand img { width: 30px; height: 30px; border-radius: 8px; }
 .welcome-split--setup { min-height: 100dvh; }
 .welcome-split--setup .welcome-art-panel { padding-block: 40px; }
 .welcome-setup-form {

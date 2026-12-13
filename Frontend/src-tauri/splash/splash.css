@@ -1,190 +1,231 @@
-:root {
-  color-scheme: light dark;
-  --bg: #f7f7f8;
-  --fg: #18181b;
-  --muted: #71717a;
-  --primary: #18181b;
-  --primary-fg: #fafafa;
-  --danger: #dc2626;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #0b0b0f;
-    --fg: #f4f4f5;
-    --muted: #a1a1aa;
-    --primary: #f4f4f5;
-    --primary-fg: #18181b;
-    --danger: #f87171;
-  }
-}
-
-* {
-  box-sizing: border-box;
-}
-
-html,
-body {
+.orbito-startup-document,
+.orbito-startup-document body {
+  min-block-size: 100%;
   margin: 0;
-  height: 100%;
-  background: var(--bg);
-  color: var(--fg);
-  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  background: #0d2831;
 }
 
-.titlebar {
-  --tb-bg: #ececec;
-  --tb-fg: #3f3f46;
-  --tb-field: #dddddf;
-  --tb-border: rgba(0, 0, 0, 0.1);
+.orbito-startup {
+  --startup-paper: #f2f9f9;
+  --startup-muted: #c2dce0;
+  --startup-focus: #bcecf0;
+  --startup-exit: 340ms;
+  position: relative;
+  isolation: isolate;
   display: grid;
-  grid-template-columns: 1fr minmax(0, 560px) 1fr;
-  align-items: center;
-  gap: 16px;
-  height: 40px;
-  padding: 0 12px;
-  background: var(--tb-bg);
-  color: var(--tb-fg);
-  border-bottom: 1px solid var(--tb-border);
-  font-size: 12px;
-  user-select: none;
-  -webkit-user-select: none;
+  place-items: center;
+  box-sizing: border-box;
+  min-block-size: 100vh;
+  min-block-size: 100svh;
+  padding: 24px;
+  overflow: hidden;
+  background: #0d2831;
+  color: var(--startup-paper);
+  font-family: 'Segoe UI Variable Display', 'Segoe UI', system-ui, sans-serif;
 }
 
-@media (prefers-color-scheme: dark) {
-  .titlebar {
-    --tb-bg: #1e1e1e;
-    --tb-fg: #d4d4d8;
-    --tb-field: #383838;
-    --tb-border: rgba(255, 255, 255, 0.06);
-  }
+.orbito-startup-scene {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse at 63% 29%, #367985 0%, #266773 37%, transparent 73%),
+    linear-gradient(138deg, #143b44, #1c4f5e 48%, #102d38);
+  transition: opacity var(--startup-exit) ease;
 }
 
-.titlebar-side {
-  display: flex;
-  height: 100%;
-  align-items: center;
+.orbito-startup-form {
+  position: absolute;
+  display: block;
+  animation: orbito-form-drift 9s ease-in-out infinite alternate;
 }
 
-.titlebar-lights {
-  display: flex;
-  gap: 8px;
-}
-
-/* macOS keeps its native traffic lights on top of this bar. */
-.is-mac .titlebar-lights {
-  visibility: hidden;
-}
-
-.titlebar-light {
-  width: 12px;
-  height: 12px;
-  padding: 0;
-  border: 0;
+.orbito-startup-form--ring {
+  --drift-x: 12px;
+  --drift-y: 15px;
+  inset-block-start: -51vmin;
+  inset-inline-start: -24vmin;
+  inline-size: 91vmin;
+  aspect-ratio: 1;
   border-radius: 50%;
-  box-shadow: inset 0 0 0 0.5px rgba(0, 0, 0, 0.18);
-  cursor: default;
+  background:
+    radial-gradient(circle, transparent 50%, #a6dce0a8 66%, transparent 70%),
+    conic-gradient(from 118deg, #152e3c, #204e60 12%, #82bfc5 20%, #badadc 27%, #315d67 38%, #183640 55%, #3c7687 77%, #152e3c);
+  mask-image: radial-gradient(circle, transparent 46%, #000 47%, #000 69%, transparent 70.5%);
+  transform: rotate(-20deg) scaleY(.82);
+  opacity: .82;
 }
 
-.titlebar-light.close {
-  background: #ff5f57;
+.orbito-startup-form--ribbon {
+  --drift-x: 16px;
+  --drift-y: -19px;
+  inset-block-end: -29vmin;
+  inset-inline-start: -13vmin;
+  inline-size: 75vmin;
+  aspect-ratio: 1.95;
+  border-radius: 58% 42% 53% 47% / 51% 51% 49% 49%;
+  background:
+    radial-gradient(ellipse at 57% 10%, #c4e4e299, transparent 43%),
+    linear-gradient(177deg, #91bcc1 1%, #4b899b 22%, #1d3c50 43%, #122d3a 48%, #4e8493 72%, #173946);
+  box-shadow: inset 0 1px 1px #cce6e795, 0 26px 55px #07233166;
+  transform: rotate(23deg);
+  animation-delay: -3.1s;
 }
 
-.titlebar-light.minimize {
-  background: #febc2e;
+.orbito-startup-form--drop {
+  --drift-x: -15px;
+  --drift-y: -11px;
+  inset-block-end: -32vmin;
+  inset-inline-end: -25vmin;
+  inline-size: 76vmin;
+  aspect-ratio: 1.05;
+  border-radius: 56% 44% 62% 38% / 47% 58% 42% 53%;
+  background:
+    radial-gradient(ellipse at 27% 18%, #d9f1ebba, transparent 45%),
+    linear-gradient(152deg, #398099 8%, #77b1bb 31%, #264a5b 49%, #132b39 56%, #638f9d 73%, #235265 90%);
+  box-shadow: inset 0 1px 2px #c7ebecb0, inset 0 -9px 31px #112b3a96, -18px 25px 64px #0926336e;
+  transform: rotate(-33deg);
+  animation-delay: -5.8s;
 }
 
-.titlebar-light.maximize {
-  background: #28c840;
-}
-
-.titlebar-address {
+.orbito-startup-brand {
   display: flex;
-  height: 28px;
-  align-items: center;
-  border-radius: 8px;
-  background: var(--tb-field);
-}
-
-.titlebar-address input {
-  width: 100%;
-  border: 0;
-  background: transparent;
-  color: inherit;
-  font: inherit;
-  text-align: center;
-  outline: none;
-  cursor: default;
-}
-
-.splash {
-  display: flex;
-  height: calc(100% - 40px);
-  flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 16px;
-  padding: 24px;
+  gap: .19em;
+  max-inline-size: 100%;
+  font-size: clamp(3.5rem, 11vw, 9rem);
+  user-select: none;
+  transition: opacity 230ms ease, transform var(--startup-exit) cubic-bezier(.22, 1, .36, 1);
+}
+
+.orbito-startup-mark {
+  display: block;
+  flex: 0 0 auto;
+  inline-size: .89em;
+  aspect-ratio: 1;
+  margin-block-start: .05em;
+  background: linear-gradient(119deg, #a6c5cc 4%, #fff 20%, #d8f4f6 33%, #7095a2 45%, #faffff 56%, #9fbec7 65%, #ecffff 78%, #b2d0d4 94%) 26% 50% / 250% 100%;
+  mask: url('./logo.svg') center / contain no-repeat;
+  animation: orbito-brand-reveal 640ms cubic-bezier(.22, 1, .36, 1) both,
+    orbito-metal-reflection 1.8s cubic-bezier(.25, .74, .31, 1) 140ms both;
+}
+
+.orbito-startup-name {
+  margin: 0;
+  color: var(--startup-paper);
+  font-size: inherit;
+  font-weight: 650;
+  line-height: 1;
+  letter-spacing: -.035em;
+  white-space: nowrap;
+  animation: orbito-brand-reveal 620ms cubic-bezier(.22, 1, .36, 1) 75ms both;
+}
+
+.orbito-startup-state {
+  position: absolute;
+  inset-inline: 24px;
+  inset-block-end: max(24px, 9vh);
+  justify-items: center;
+  display: grid;
+  gap: 10px;
   text-align: center;
+  transition: opacity 170ms ease;
 }
 
-.logo {
-  border-radius: 16px;
-}
-
-.message {
-  display: flex;
-  align-items: center;
-  gap: 8px;
+.orbito-startup-message,
+.orbito-startup-detail {
   margin: 0;
-  font-size: 14px;
-  color: var(--muted);
 }
 
-.message.error {
-  color: var(--danger);
+.orbito-startup-message { font-size: .94rem; font-weight: 600; }
+.orbito-startup-detail {
+  max-inline-size: 44ch;
+  color: var(--startup-muted);
+  font-size: .85rem;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
 }
 
-.detail {
-  max-width: 440px;
-  margin: 0;
-  font-size: 13px;
-  line-height: 1.5;
-  color: var(--muted);
+.orbito-startup:not([data-error]) #message-text {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
-.spinner {
-  width: 14px;
-  height: 14px;
-  border: 2px solid currentColor;
-  border-right-color: transparent;
-  border-radius: 50%;
-  animation: spin 0.8s linear infinite;
+.orbito-startup-signal {
+  position: relative;
+  display: block;
+  inline-size: 46px;
+  block-size: 2px;
+  overflow: hidden;
+  border-radius: 2px;
+  background: #d8ffff32;
+  animation: orbito-signal-show 280ms ease 1.1s both;
 }
 
-.message.error .spinner {
-  display: none;
+.orbito-startup-signal::after {
+  position: absolute;
+  inset: 0 auto 0 0;
+  inline-size: 50%;
+  background: #d8ffffb0;
+  content: '';
+  animation: orbito-signal-travel 1.6s cubic-bezier(.37, 0, .63, 1) infinite;
 }
 
-.retry {
-  border: 0;
-  border-radius: 8px;
-  padding: 8px 16px;
-  background: var(--primary);
-  color: var(--primary-fg);
+.orbito-startup[data-error] .orbito-startup-signal { display: none; }
+.orbito-startup[data-error] .orbito-startup-brand { transform: translateY(-5vh); }
+
+.orbito-startup-retry {
+  min-block-size: 36px;
+  padding-inline: 16px;
+  border: 1px solid #e4fbfc81;
+  border-radius: 5px;
+  background: #102f3b;
+  color: var(--startup-paper);
   font: inherit;
-  font-size: 14px;
-  font-weight: 500;
+  font-size: .85rem;
   cursor: pointer;
 }
 
-.retry:disabled {
-  opacity: 0.6;
-  cursor: default;
+.orbito-startup-retry:hover:not(:disabled) { background: #254d5b; }
+.orbito-startup-retry:focus-visible { outline: 2px solid var(--startup-focus); outline-offset: 3px; }
+.orbito-startup-retry:disabled { opacity: .6; cursor: wait; }
+
+.orbito-startup[data-exiting] :is(.orbito-startup-scene, .orbito-startup-brand, .orbito-startup-state) { opacity: 0; }
+.orbito-startup[data-exiting] .orbito-startup-brand { transform: translateY(-6px) scale(1.016); }
+
+@keyframes orbito-brand-reveal {
+  from { opacity: 0; transform: translateY(12px) scale(.976); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
 }
 
-@keyframes spin {
-  to {
-    transform: rotate(360deg);
-  }
+@keyframes orbito-metal-reflection {
+  from { background-position: 100% 50%; }
+  to { background-position: 26% 50%; }
+}
+
+@keyframes orbito-form-drift {
+  from { translate: 0 0; }
+  to { translate: var(--drift-x) var(--drift-y); }
+}
+
+@keyframes orbito-signal-show { from { opacity: 0; } to { opacity: 1; } }
+@keyframes orbito-signal-travel { from { translate: -103% 0; } to { translate: 205% 0; } }
+
+@media (max-width: 620px) {
+  .orbito-startup-form--ring { inset-block-start: -30vmin; }
+  .orbito-startup-form--ribbon { inset-block-end: -15vmin; }
+  .orbito-startup-form--drop { inset-block-end: -22vmin; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .orbito-startup *, .orbito-startup *::after { animation: none; transition: none; }
+  .orbito-startup[data-exiting] .orbito-startup-brand { transform: none; }
+  .orbito-startup-signal::after { inset-inline-start: 25%; }
 }

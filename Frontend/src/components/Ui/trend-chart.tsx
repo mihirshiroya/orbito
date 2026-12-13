@@ -34,6 +34,8 @@ export function TrendChart({
   const max = Math.max(...data.flatMap((d) => [d.current, d.previous]), 1)
   const currentLabel = mode === "today" ? "Today" : "This week"
   const prevLabel = mode === "today" ? "Yesterday" : "Last week"
+  const comparingWeeks = mode === "week"
+  const previousSeriesClass = comparingWeeks ? "overview-last-week-series" : "bg-surface"
 
   return (
     <div className="workspace-panel grid h-full min-h-[360px] grid-rows-[auto_minmax(0,1fr)]">
@@ -52,9 +54,10 @@ export function TrendChart({
             />
 
             <Legend
-              gradientClass="bg-surface"
+              gradientClass={previousSeriesClass}
               label={prevLabel}
               outline
+              patterned={comparingWeeks}
             />
           </div>
         )}
@@ -87,7 +90,7 @@ export function TrendChart({
                     </div>
 
                     <div className="mt-0.5 flex items-center gap-1.5 text-steel">
-                      <span className="inline-block h-2 w-2 rounded-full bg-gray-tint" />
+                      <span className={`inline-block h-2 w-2 rounded-full ${comparingWeeks ? "bg-[var(--color-text-secondary)]" : "bg-gray-tint"}`} />
                       {prevLabel}: {formatMinutes(d.previous)}
                     </div>
                   </div>
@@ -95,20 +98,22 @@ export function TrendChart({
 
                 {/* Bars */}
                 <div className="flex min-h-0 flex-1 items-end justify-center gap-1.5">
-                  {/* Previous Period Bar (Muted Grainy Gradient) */}
+                  {/* Previous period bar */}
                   <div
-                    className="relative w-1/2 max-w-8 overflow-hidden rounded-t-[5px] bg-surface transition-all duration-500 shadow-sm"
+                    className={`relative w-1/2 max-w-8 overflow-hidden rounded-t-[5px] transition-all duration-500 shadow-sm ${previousSeriesClass}`}
                     style={{
                       height: `${(d.previous / max) * 100}%`,
                     }}
                   >
-                    {/* Grain Texture Overlay */}
-                    <div
-                      className="pointer-events-none absolute inset-0 mix-blend-overlay opacity-50"
-                      style={{ backgroundImage: GRAIN_TEXTURE }}
-                    />
-                    {/* Top edge subtle highlight */}
-                    <div className="absolute inset-x-0 top-0 h-[1px] bg-white/20" />
+                    {!comparingWeeks && (
+                      <>
+                        <div
+                          className="pointer-events-none absolute inset-0 mix-blend-overlay opacity-50"
+                          style={{ backgroundImage: GRAIN_TEXTURE }}
+                        />
+                        <div className="absolute inset-x-0 top-0 h-[1px] bg-white/20" />
+                      </>
+                    )}
                   </div>
 
                   {/* Current Period Bar (Vibrant Grainy Gradient) */}
@@ -163,22 +168,26 @@ function Legend({
   gradientClass,
   label,
   outline,
+  patterned = false,
 }: {
   gradientClass: string
   label: string
   outline?: boolean
+  patterned?: boolean
 }) {
   return (
-    <span className="flex items-center gap-1.5 text-caption text-steel">
+    <span className={`flex items-center gap-1.5 text-caption ${patterned ? "text-secondary" : "text-steel"}`}>
       <span
         className={`relative h-2.5 w-2.5 overflow-hidden ${gradientClass} ${
           outline ? "border border-strong" : ""
         }`}
       >
-        <span
-          className="pointer-events-none absolute inset-0 mix-blend-overlay opacity-50"
-          style={{ backgroundImage: GRAIN_TEXTURE }}
-        />
+        {!patterned && (
+          <span
+            className="pointer-events-none absolute inset-0 mix-blend-overlay opacity-50"
+            style={{ backgroundImage: GRAIN_TEXTURE }}
+          />
+        )}
       </span>
       {label}
     </span>

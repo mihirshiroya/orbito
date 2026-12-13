@@ -11,7 +11,7 @@
     "build:desktop-web": "vite build --mode desktop",
     "build:backend": "node scripts/build-backend.mjs",
     "desktop:prepare": "npm run build:desktop-web && npm run build:backend",
-    "desktop:icons": "tauri icon src/assets/logo.png -o src-tauri/icons",
+    "desktop:icons": "tauri icon public/orbito-icon.svg -o src-tauri/icons && node -e \"require('node:fs').copyFileSync('src-tauri/icons/128x128.png', 'src-tauri/splash/logo.png')\"",
     "desktop:dev": "tauri dev",
     "desktop:build": "tauri build",
     "tauri": "tauri"
