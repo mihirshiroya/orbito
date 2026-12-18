@@ -1,521 +1,270 @@
+import type { PreviewPage } from './DesktopPreview'
 import {
   ArrowUpRight,
   BookOpen,
+  CalendarDays,
+  ChartNoAxesCombined,
   Check,
-  ChevronRight,
-  Coffee,
-  Command,
-  Flame,
-  Focus,
-  Layers,
-  ListTodo,
-  LockKeyhole,
-  Monitor,
+  Circle,
+  Columns3,
+  FolderOpen,
+  History,
+  ListChecks,
   Plus,
-  Sparkles,
+  Timer,
   Target,
-} from "lucide-react";
-import { Link } from "react-router-dom";
-import WelcomeSplit from "../WelcomeSplit";
+} from 'lucide-react'
 
-export function Brand({ footer = false }: { footer?: boolean }) {
-  return (
-    <Link
-      to="/"
-      className={`c-brand ${footer ? "c-brand-footer" : ""}`}
-      aria-label="Orbito home"
-    >
-      <span className="orbito-mark mr-[7px] size-[31px] max-[600px]:size-[27px]" aria-hidden="true" />
-      orbito<span className="c-brand-period">.</span>
-    </Link>
-  );
-}
+const tools = [
+  [Columns3, 'Kanban'],
+  [CalendarDays, 'Calendar'],
+  [Timer, 'Focus timer'],
+  [BookOpen, 'Notes'],
+  [FolderOpen, 'Workspaces'],
+  [History, 'Sessions'],
+  [ListChecks, 'Habits'],
+  [ChartNoAxesCombined, 'Analytics'],
+] as const
 
-export function IntroSection() {
+export function ToolStrip() {
   return (
-    <section
-      className="c-section c-intro"
-      id="about"
-      aria-labelledby="c-about-title"
-    >
-      <div className="c-section-meta">
-        <span className="c-section-kicker">[ A little about us ]</span>
-        <span>LESS NOISE. MORE YOU.</span>
-      </div>
-      <h2 id="c-about-title">
-        Big goals don&apos;t need bigger to-do lists.
-        <br />
-        <span>They need a little </span>
-        <em>consistency.</em>
-      </h2>
-      <p className="c-intro-copy">
-        Meet the desktop companion that brings your tasks, focus, and ideas into
-        one calm space. Less jumping between apps. More making time for what
-        matters.
-      </p>
-      <div className="c-intro-grid">
-        <div className="c-intro-landscape">
-          <span className="c-photo-caption">
-            A clearer head.
-            <br />
-            <em>A little more possibility.</em>
+    <section className="ol-tools" aria-label="Workspace tools">
+      <p>Everything you need for a day of focused work</p>
+      <div>
+        {tools.map(([Icon, name]) => (
+          <span key={name}>
+            <Icon size={21} strokeWidth={1.7} />
+            {name}
           </span>
-          <span className="c-photo-bottom">
-            <Sparkles size={15} /> Make space for your best work.
-          </span>
-        </div>
-        <div className="c-intro-quote">
-          <span className="c-eyebrow">THE ORBITO WAY</span>
-          <span className="c-big-quote">“</span>
-          <p>
-            You don&apos;t need to change everything.
-            <br />
-            <em>Just one small thing, today.</em>
-          </p>
-          <div className="c-mini-line">
-            <span />
-            <span />
-            <span />
-            <span />
-            <span />
-            <span />
-            <span />
-          </div>
-          <small>Small steps. Real momentum.</small>
-        </div>
-        <div className="c-intro-last">
-          <div className="c-one-space">
-            <span>Built around your day</span>
-            <strong>
-              One <em>space.</em>
-            </strong>
-            <div>
-              <ListTodo />
-              <Focus />
-              <BookOpen />
-            </div>
-          </div>
-          <a className="c-black-link" href="#workspace">
-            A calmer way to work <ArrowUpRight size={18} />
-          </a>
-        </div>
+        ))}
       </div>
     </section>
-  );
+  )
 }
+
+const steps = [
+  {
+    page: 'Kanban',
+    icon: CalendarDays,
+    title: 'Make a plan you can see.',
+    text: 'Turn a project into tasks. Set priorities on your board and give each task a time on your calendar.',
+    illustration: (
+      <div className="ol-schedule">
+        <strong>
+          Morning <small>Monday</small>
+        </strong>
+        {['Check the brief', 'Draft the proposal', 'Review with Ana'].map((task, i) => (
+          <div key={task}>
+            <small>{String(i + 9).padStart(2, '0')}:00</small>
+            <span>{task}</span>
+          </div>
+        ))}
+      </div>
+    ),
+  },
+  {
+    page: 'Focus',
+    icon: Timer,
+    title: 'Give one task your attention.',
+    text: 'Start a focus session on the task at hand. Set your own check-in interval so Orbito can ask if you’re still working.',
+    illustration: (
+      <div className="ol-dial">
+        <div>
+          <small>Draft the proposal</small>
+          <strong>24:08</strong>
+          <span>In focus</span>
+        </div>
+      </div>
+    ),
+  },
+  {
+    page: 'Overview',
+    icon: ListChecks,
+    title: 'Close out the day.',
+    text: 'Check off your habits, review completed tasks, and see exactly how much time you spent on each one.',
+    illustration: (
+      <div className="ol-summary">
+        <strong>
+          Today’s summary <small>3h 20m</small>
+        </strong>
+        {['Check the brief', 'Draft the proposal', 'Review with Ana'].map((task, i) => (
+          <div key={task}>
+            <Check size={14} />
+            {task}
+            <small>{['35m', '2h', '45m'][i]}</small>
+          </div>
+        ))}
+      </div>
+    ),
+  },
+] as const
+
+export function HowItWorks({ setPage }: { setPage: (page: PreviewPage) => void }) {
+  return (
+    <section className="ol-section" id="how-it-works">
+      <div className="ol-center">
+        <span className="ol-tag">How it works</span>
+        <h2>
+          From the first task
+          <br />
+          <em>to the last checkmark.</em>
+        </h2>
+      </div>
+      {steps.map(({ page, icon: Icon, title, text, illustration }, i) => (
+        <article className="ol-step" key={title}>
+          <div>
+            <div className="ol-step-icon">
+              <Icon size={19} />
+              <span>0{i + 1}</span>
+            </div>
+            <h3>{title}</h3>
+            <p>{text}</p>
+            <a href="#workspace" onClick={() => setPage(page)}>
+              Try {page} <ArrowUpRight size={15} />
+            </a>
+          </div>
+          <div aria-hidden="true">{illustration}</div>
+        </article>
+      ))}
+    </section>
+  )
+}
+
+const features = [
+  [
+    'Separate workspaces',
+    'Keep a client project, a course, and a side project on separate boards.',
+    <div className="ol-folders">
+      {['Studio', 'Learning', 'Personal'].map((label) => (
+        <span key={label}>
+          <FolderOpen size={16} />
+          {label}
+        </span>
+      ))}
+    </div>,
+  ],
+  [
+    'Session history',
+    'Look back at the time you spent on a task, even across multiple sessions.',
+    <div className="ol-history">
+      <strong>2h 45m</strong>
+      <div>
+        {[23, 41, 28, 56, 42, 75, 51, 64, 88, 58, 75, 99].map((v, i) => (
+          <i key={i} style={{ height: v + '%' }} />
+        ))}
+      </div>
+    </div>,
+  ],
+  [
+    'Markdown notes',
+    'Collect research in folders and turn rough notes into structured documents.',
+    <div className="ol-paper">
+      <BookOpen size={16} />
+      Research notes
+      <span />
+      <span />
+      <span />
+    </div>,
+  ],
+  [
+    'Daily habits',
+    'Build a habit for 21 consecutive days and Orbito moves it into your existing routine.',
+    <div className="ol-habits">
+      <strong>Read a chapter</strong>
+      <div>{Array.from({ length: 21 }, (_, i) => (i < 17 ? <Check key={i} /> : <Circle key={i} />))}</div>
+    </div>,
+  ],
+  [
+    'Goals and skills',
+    'Give goals a target date and keep learning resources with the skills you’re building.',
+    <div className="ol-goal">
+      <Target size={30} />
+    </div>,
+  ],
+  [
+    'Focus patterns',
+    'Spot your most productive days and hours with weekly and daily heatmaps.',
+    <div className="ol-heat">
+      {Array.from({ length: 98 }, (_, i) => (
+        <i key={i} style={{ opacity: 0.09 + ((i * 37 + i * i) % 17) / 23 }} />
+      ))}
+    </div>,
+  ],
+] as const
 
 export function FeatureSections() {
   return (
-    <>
-      <section
-        className="c-section c-feature-section"
-        id="features"
-        aria-labelledby="c-features-title"
-      >
-        <div className="c-feature-copy">
-          <span className="c-section-kicker">
-            [ Everything, a little more connected ]
-          </span>
-          <h2 id="c-features-title">
-            All the things you do.
+    <section className="ol-section" id="features">
+      <div className="ol-heading">
+        <div>
+          <span className="ol-tag">Features</span>
+          <h2>
+            Beyond the
             <br />
-            <em>Finally, together.</em>
+            <em>to-do list.</em>
           </h2>
-          <p>
-            Your next step, your best idea, your time to focus. Give them a home
-            that doesn&apos;t get in your way.
-          </p>
-          <div className="c-feature-list">
-            <div>
-              <ListTodo size={18} />
-              <span>
-                <strong>A plan you can actually follow</strong>
-                <small>
-                  Bring your day into focus with tasks and projects.
-                </small>
-              </span>
-            </div>
-            <div>
-              <BookOpen size={18} />
-              <span>
-                <strong>A second brain, without the noise</strong>
-                <small>Keep notes, Markdown docs, and ideas connected.</small>
-              </span>
-            </div>
-            <div>
-              <LockKeyhole size={18} />
-              <span>
-                <strong>A workspace that feels like yours</strong>
-                <small>Thoughtful desktop tools, right where you work.</small>
-              </span>
-            </div>
-          </div>
-          <Link className="c-button c-button-dark" to="/register">
-            Find your flow <ArrowUpRight size={15} />
-          </Link>
         </div>
-        <div
-          className="c-connected-visual"
-          aria-label="Illustration of connected tasks and notes"
-        >
-          <div className="c-paper-note">
-            <span>
-              <BookOpen size={14} /> My next big idea <MoreDots />
-            </span>
-            <h3>
-              Make something
-              <br />
-              <em>worth showing up for.</em>
-            </h3>
-            <p>Less perfect. More possible.</p>
-            <div className="c-paper-rule" />
-            <div className="c-paper-rule short" />
-            <span className="c-note-tag"># a little inspiration</span>
-          </div>
-          <div className="c-floating-tasks">
-            <span>
-              One step closer <span className="c-lime-dot" />
-            </span>
-            {["Find the spark", "Make a little progress", "Keep going"].map(
-              (item, index) => (
-                <div key={item}>
-                  <span className={index < 2 ? "checked" : ""}>
-                    {index < 2 ? <Check size={12} /> : null}
-                  </span>
-                  {item}
-                </div>
-              ),
-            )}
-            <small>
-              2 of 3 small wins{" "}
-              <span>
-                Looking good <ArrowUpRight size={11} />
-              </span>
-            </small>
-          </div>
-          <div className="c-sticky-note">
-            <Sparkles size={15} />
-            <span>
-              You&apos;re closer
-              <br />
-              than you think.
-            </span>
-          </div>
-        </div>
-      </section>
-      <section
-        className="c-focus-section"
-        id="focus"
-        aria-labelledby="c-focus-title"
-      >
-        <div className="c-focus-section-inner">
-          <div className="c-focus-art">
-            <div className="c-floating-notch">
-              <span className="c-notch-indicator" />
-              <span>Time for your big idea</span>
-              <strong>24:59</strong>
-              <span className="c-notch-pause">Ⅱ</span>
-            </div>
-            <div className="c-focus-card">
-              <div>
-                <span>
-                  <Target size={13} /> DEEP WORK
-                </span>
-                <span className="c-lime-dot" />
-              </div>
-              <span className="c-focus-time">
-                25<span>:</span>00
-              </span>
-              <span className="c-focus-subtitle">
-                A little space to do your thing.
-              </span>
-              <div className="c-focus-art-button">
-                <Focus size={13} /> Just you and what matters{" "}
-                <ArrowUpRight size={13} />
-              </div>
-            </div>
-            <div className="c-break-card">
-              <Coffee size={18} />
-              <span>
-                A moment to breathe.
-                <small>Your next break is part of the plan.</small>
-              </span>
-            </div>
-          </div>
-          <div className="c-feature-copy">
-            <span className="c-section-kicker">
-              [ A little less distraction ]
-            </span>
-            <h2 id="c-focus-title">
-              Find your focus.
-              <br />
-              <em>Keep your flow.</em>
-            </h2>
-            <p>
-              Some work needs a little breathing room. Start a focus session,
-              settle into one thing, and let everything else wait.
-            </p>
-            <div className="c-focus-benefits">
-              <span>
-                <Check size={15} /> A focus timer that stays close
-              </span>
-              <span>
-                <Check size={15} /> A gentle rhythm of work and rest
-              </span>
-              <span>
-                <Check size={15} /> Session history to see your progress
-              </span>
-            </div>
-            <a className="c-text-link" href="#workspace">
-              Try the focus preview <ArrowUpRight size={16} />
-            </a>
-          </div>
-        </div>
-      </section>
-    </>
-  );
-}
-function MoreDots() {
-  return <span aria-hidden="true">···</span>;
-}
-
-export function HowItWorks() {
-  const steps = [
-    {
-      n: "01",
-      title: "Make a little space.",
-      text: "Bring your tasks, projects, and ideas together. Start with what’s already on your mind.",
-      icon: Layers,
-    },
-    {
-      n: "02",
-      title: "Choose what matters.",
-      text: "Set a clear intention for today. Not everything at once. Just your next meaningful step.",
-      icon: Target,
-    },
-    {
-      n: "03",
-      title: "Show up. Then repeat.",
-      text: "Find your focus, celebrate a small win, and return tomorrow. That’s how momentum grows.",
-      icon: Flame,
-    },
-  ];
-  return (
-    <section
-      className="c-section c-how"
-      id="how-it-works"
-      aria-labelledby="c-how-title"
-    >
-      <div className="c-centered-heading">
-        <span className="c-section-kicker">
-          [ A simpler kind of productive ]
-        </span>
-        <h2 id="c-how-title">
-          Small steps.
-          <br />
-          <em>A beautiful way forward.</em>
-        </h2>
         <p>
-          You don&apos;t need a whole new routine. Just a better place to begin.
+          Keep the notes behind a project, the habits that support it, and a record of the time you put in.
         </p>
       </div>
-      <div className="c-steps">
-        {steps.map(({ n, title, text, icon: Icon }) => (
-          <article key={n}>
-            <div className="c-step-art">
-              <span className="c-step-number">{n}</span>
-              <div className="c-step-symbol">
-                <Icon size={35} strokeWidth={1.3} />
-              </div>
-              <span className="c-step-spark">
-                <Plus size={20} />
-              </span>
-            </div>
-            <h3>{title}</h3>
-            <p>{text}</p>
-          </article>
-        ))}
-      </div>
-    </section>
-  );
-}
-
-export function ForYouSection() {
-  return (
-    <section className="c-section c-for-you" aria-labelledby="c-for-you-title">
-      <div className="c-section-meta">
-        <span className="c-section-kicker">[ For your kind of everyday ]</span>
-        <span>NOT MORE BUSY. MORE INTENTIONAL.</span>
-      </div>
-      <div className="c-for-you-heading">
-        <h2 id="c-for-you-title">
-          Made for people.
-          <br />
-          <em>Not productivity machines.</em>
-        </h2>
-        <p>
-          For the side project you believe in, the skill you&apos;re learning,
-          and the everyday things that move life forward.
-        </p>
-      </div>
-      <div className="c-persona-grid">
-        {[
-          {
-            icon: Command,
-            title: "The makers.",
-            text: "Less context switching. More time to turn a small idea into something real.",
-            label: "BUILD WITH INTENTION",
-          },
-          {
-            icon: BookOpen,
-            title: "The curious.",
-            text: "A home for everything you learn, and a little focus to go a little deeper.",
-            label: "STAY A LITTLE CURIOUS",
-          },
-          {
-            icon: Sparkles,
-            title: "The everyday dreamers.",
-            text: "Big plans, small habits. Find your own rhythm, one ordinary day at a time.",
-            label: "GROW AT YOUR OWN PACE",
-          },
-        ].map(({ icon: Icon, title, text, label }) => (
+      <div className="ol-grid">
+        {features.map(([title, description, visual]) => (
           <article key={title}>
-            <Icon size={23} strokeWidth={1.3} />
+            <div aria-hidden="true">{visual}</div>
             <h3>{title}</h3>
-            <p>{text}</p>
-            <span>
-              {label} <ArrowUpRight size={13} />
-            </span>
+            <p>{description}</p>
           </article>
         ))}
       </div>
     </section>
-  );
+  )
 }
 
+const questions = [
+  [
+    'How do I get started?',
+    'Create an account and add a workspace using the plus beside Workspaces. Add a task to your Kanban board, then start your day from the profile menu to enable focus sessions.',
+  ],
+  [
+    'Can I use Orbito in a browser?',
+    'Yes. You can plan tasks, take notes, and run focus sessions on the web. The desktop app also offers a floating timer, tray controls, and keyboard shortcuts.',
+  ],
+  [
+    'What happens if I step away during a session?',
+    'Orbito checks in at your chosen interval. If you miss a check-in, the task goes on hold. You can resume it when you’re ready.',
+  ],
+  [
+    'Can I change my routine later?',
+    'Open Preferences from your profile menu to update your schedule, habits, goals, and check-in interval. You can also skip the initial setup.',
+  ],
+  [
+    'What happens when I end my day?',
+    'Orbito pauses your running task, offers a habit check-in if you have habits, and shows a summary of focus time, sessions, and completed tasks.',
+  ],
+]
 export function FaqSection() {
-  const questions = [
-    {
-      question: "What is Orbito?",
-      answer:
-        "Orbito is a calm productivity workspace for your tasks, projects, notes, and focus sessions. It brings the everyday tools you need into one place, so you can spend less energy organizing and more energy doing.",
-    },
-    {
-      question: "Is Orbito a desktop app?",
-      answer:
-        "Yes. Orbito is being built as a desktop companion, with a floating focus timer and a workspace for your daily work. Desktop downloads are being prepared; you can create an account and explore the web workspace today.",
-    },
-    {
-      question: "Can I keep my notes and projects together?",
-      answer:
-        "Absolutely. Organize your ideas into topics, write Markdown documentation, and manage your projects in the same workspace. Your next step and the context behind it stay close together.",
-    },
-    {
-      question: "How does the focus timer work?",
-      answer:
-        "Choose a task, start a focus session, and give one thing your attention. The desktop floating timer keeps your session visible while you work, and your session history helps you see where your time went.",
-    },
-    {
-      question: "Do I need a perfect routine to get started?",
-      answer:
-        "Not at all. Add one task, write down one idea, or start one focus session. Orbito is built around returning to what matters—not keeping up with an impossible routine.",
-    },
-  ];
   return (
-    <section className="c-section c-faq" id="faq" aria-labelledby="c-faq-title">
+    <section id="faq" className="ol-section ol-faq">
       <div>
-        <span className="c-section-kicker">
-          [ A few things you might be wondering ]
-        </span>
-        <h2 id="c-faq-title">
-          Good questions.
+        <span className="ol-tag">FAQ</span>
+        <h2>
+          Common
           <br />
-          <em>Simple answers.</em>
+          <em>questions.</em>
         </h2>
-        <div className="c-faq-aside">
-          <span className="orbito-mark size-[31px]" aria-hidden="true" />
-          <p>
-            Less friction.
-            <br />
-            More forward.
-          </p>
-          <a className="c-text-link" href="#get-started">
-            Let&apos;s get you started <ArrowUpRight size={14} />
-          </a>
-        </div>
       </div>
-      <div className="c-faq-list">
-        {questions.map(({ question, answer }, index) => (
-          <details key={question} name="orbito-faq" open={index === 0}>
+      <div>
+        {questions.map(([title, text]) => (
+          <details key={title}>
             <summary>
-              <span>{String(index + 1).padStart(2, "0")}</span>
-              <h3>{question}</h3>
+              {title}
               <Plus size={17} />
             </summary>
-            <p>{answer}</p>
+            <p>{text}</p>
           </details>
         ))}
       </div>
     </section>
-  );
-}
-
-export function BottomSection() {
-  return (
-    <>
-     
-      <footer className="c-footer">
-        <div className="c-footer-top">
-          <Brand footer />
-          <a href="#top" className="c-back-top" aria-label="Back to top">
-            <ArrowUpRight size={19} />
-          </a>
-        </div>
-        <div className="c-footer-columns">
-          <div>
-            <p>
-              A little better.
-              <br />
-              <em>A little more you.</em>
-            </p>
-            <span>Your calm companion for meaningful progress.</span>
-          </div>
-          <div>
-            <h3>Explore</h3>
-            <a href="#features">The features</a>
-            <a href="#workspace">The workspace</a>
-            <a href="#how-it-works">How it works</a>
-          </div>
-          <div>
-            <h3>A little more</h3>
-            <a href="#about">Our philosophy</a>
-            <a href="#faq">Common questions</a>
-            <Link to="/login">
-              Your workspace <ChevronRight size={12} />
-            </Link>
-          </div>
-          <div className="c-footer-tag">
-            <span className="c-footer-status">
-              <i /> BUILT FOR YOUR EVERYDAY
-            </span>
-            <p>
-              Less noise.
-              <br />
-              More possibility.
-            </p>
-          </div>
-        </div>
-        <div className="c-footer-wordmark" aria-hidden="true">
-          orbito<span>®</span>
-        </div>
-        <div className="c-footer-bottom">
-          <span>
-            © {new Date().getFullYear()} Orbito. A little progress, every
-            day.
-          </span>
-          <span>Thoughtfully made. Intentionally simple.</span>
-        </div>
-      </footer>
-    </>
-  );
+  )
 }

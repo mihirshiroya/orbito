@@ -1,12 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 
-import { AchievementsSection, ProfileHeader, ProfileProjects, getAchievements } from './profile/profile-section'
+import { AchievementsSection, ProfileHeader, ProfileTasks } from './profile/profile-section'
 
 import {
   Check,
   ChevronLeft,
   ChevronRight,
-  Sparkles,
   UserRound,
 } from 'lucide-react'
 import {
@@ -18,6 +17,7 @@ import {
 
 import {
   formatMinutes,
+  getAchievements,
   localDayKey,
 } from '../components/Ui/analytics-data'
 
@@ -650,7 +650,7 @@ export default function ProductivityProfile() {
         <AchievementsSection data={data} loading={status === 'idle' || loading} />
         <PixelDivider />
 
-        <ProfileProjects projects={data?.projects ?? null} />
+        <ProfileTasks />
         <PixelDivider />
 
         <section aria-label="Activity and focus insights" className="dashboard-profile-insights flex flex-col">

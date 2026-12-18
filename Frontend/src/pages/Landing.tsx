@@ -1,222 +1,144 @@
-import { useState } from "react";
-import {
-  ArrowDown,
-  ArrowUpRight,
-  Check,
-  ChevronRight,
-  Menu,
-  Monitor,
-  Sparkles,
-  X,
-} from "lucide-react";
-import { Link } from "react-router-dom";
-import DesktopPreview from "../components/Landing/DesktopPreview";
-import {
-  Brand,
-  BottomSection,
-  FaqSection,
-  FeatureSections,
-  ForYouSection,
-  HowItWorks,
-  IntroSection,
-} from "../components/Landing/LandingSections";
-import "./Landing.css";
+import { useRef, useState } from 'react'
+import { Link } from 'react-router-dom'
+import { ArrowRight, ArrowUp, Menu, X } from 'lucide-react'
+import { useAppSelector } from '../store'
+import DesktopPreview, { type PreviewPage } from '../components/Landing/DesktopPreview'
+import { FeatureSections, FaqSection, HowItWorks, ToolStrip } from '../components/Landing/LandingSections'
+import { Orbit } from '../components/Landing/Orbit'
+import '@fontsource-variable/manrope'
+import './Landing.css'
+
+const links = [
+  ['Workspace', '#workspace'],
+  ['How it works', '#how-it-works'],
+  ['Features', '#features'],
+  ['FAQ', '#faq'],
+]
+
+function Brand() {
+  return (
+    <a className="ol-brand" href="#top" aria-label="Orbito home">
+      <span className="orbito-mark" />
+      Orbito
+    </a>
+  )
+}
 
 export default function Landing() {
-  const [menuOpen, setMenuOpen] = useState(false);
-  const navigation = [
-    { name: "The difference", href: "#about" },
-    { name: "Features", href: "#features" },
-    { name: "How it works", href: "#how-it-works" },
-    { name: "FAQs", href: "#faq" },
-  ];
+  const [page, setPage] = useState<PreviewPage>('Overview')
+  const menu = useRef<HTMLButtonElement>(null)
+  const [open, setOpen] = useState(false)
+  const signedIn = useAppSelector((state) => state.auth.isAuthenticated)
+  const action = (
+    <Link className="ol-cta" to={signedIn ? '/overview' : '/register'}>
+      {signedIn ? 'Open workspace' : 'Get started'} <ArrowRight size={17} />
+    </Link>
+  )
+  const account = (
+    <Link className="ol-login" to={signedIn ? '/overview' : '/login'}>
+      {signedIn ? 'Open app' : 'Log in'}
+    </Link>
+  )
   return (
     <div className="orbito-landing" id="top">
-      <a className="c-skip-link" href="#main">
+      <a className="ol-skip" href="#main">
         Skip to content
       </a>
-      <main id="main">
-        <section className="c-hero" aria-labelledby="c-hero-title">
-          <img
-            className="c-hero-image"
-            src="/orbito-sky.png"
-            alt=""
-            fetchPriority="high"
-          />
-          <div className="c-hero-wash" />
-          <header className="c-header">
-            <Brand />
-            <nav className="c-desktop-links" aria-label="Main navigation">
-              {navigation.map((item) => (
-                <a key={item.href} href={item.href}>
-                  {item.name}
-                </a>
-              ))}
-            </nav>
-            <div className="c-header-actions">
-              <Link className="c-login" to="/login">
-                Log in
-              </Link>
-              <Link to="/register" className="c-header-cta">
-                Get started <ArrowUpRight size={14} />
-              </Link>
-              <button
-                className="c-mobile-toggle"
-                type="button"
-                aria-label={menuOpen ? "Close navigation" : "Open navigation"}
-                aria-expanded={menuOpen}
-                aria-controls="c-mobile-menu"
-                onClick={() => setMenuOpen((value) => !value)}
-              >
-                {menuOpen ? <X size={19} /> : <Menu size={19} />}
-              </button>
-            </div>
-            {menuOpen && (
-              <nav
-                className="c-mobile-menu"
-                id="c-mobile-menu"
-                aria-label="Mobile navigation"
-              >
-                {navigation.map((item) => (
-                  <a
-                    key={item.href}
-                    href={item.href}
-                    onClick={() => setMenuOpen(false)}
-                  >
-                    {item.name}
-                    <ChevronRight size={14} />
-                  </a>
-                ))}
-              </nav>
-            )}
-          </header>
-          <div className="c-hero-content">
-            <span className="c-hero-badge">
-              <span className="c-lime-dot" /> A little less busy. A little more
-              you.
-            </span>
-            <h1 id="c-hero-title">
-              Small steps.
-              <br />
-              <span>Extraordinary </span>
-              <em>consistency.</em>
-            </h1>
-            <p>
-              Your tasks, focus, and ideas. Finally in one calm space.
-              <br className="c-desktop-br" /> Make room for the things that move
-              you forward.
-            </p>
-            <div className="c-hero-buttons">
-              <Link to="/register" className="c-button c-button-lime">
-                Find your everyday flow <ArrowUpRight size={17} />
-              </Link>
-              <a href="#workspace" className="c-button c-button-glass">
-                Meet Orbito <ArrowDown size={15} />
-              </a>
-            </div>
-            <span className="c-hero-platform">
-              <Monitor size={12} /> A thoughtful desktop companion. A calmer
-              kind of productive.
-            </span>
-          </div>
-          <div className="c-hero-showcase">
-            <div className="c-floating-win">
-              <span>
-                <Sparkles size={13} /> SMALL STEPS, BIG DIFFERENCE
-              </span>
-              <strong>
-                You showed up.
-                <br />
-                <em>That&apos;s what counts.</em>
-              </strong>
-              <div className="c-week-dots">
-                {["M", "T", "W", "T", "F"].map((day, index) => (
-                  <span key={index}>
-                    <i>
-                      <Check size={11} />
-                    </i>
-                    {day}
-                  </span>
-                ))}
-                <span>
-                  <i className="is-today">S</i>Today
-                </span>
-                <span>
-                  <i className="is-future">S</i>Sun
-                </span>
-              </div>
-            </div>
-            <div className="c-hero-preview">
-              <DesktopPreview />
-            </div>
-            <div className="c-floating-focus">
-              <span className="c-lime-dot" />
-              <span>
-                In your own rhythm.<small>One thing at a time.</small>
-              </span>
-              <ArrowUpRight size={16} />
-            </div>
-          </div>
-          <div className="c-hero-bottom">
-            <span>A LITTLE PROGRESS. EVERY DAY.</span>
-            <a href="#about">
-              A fresh perspective <ArrowDown size={13} />
-            </a>
-            <span>DESIGNED TO FEEL DIFFERENT.</span>
-          </div>
-        </section>
-        <div className="c-values-strip">
-          <span>
-            Less juggling.<strong>More doing.</strong>
-          </span>
-          <i />
-          <span>
-            Less noise.<strong>More clarity.</strong>
-          </span>
-          <i />
-          <span>
-            Less pressure.<strong>More progress.</strong>
-          </span>
-          <i />
-          <span>
-            One workspace.<strong>Your own pace.</strong>
-          </span>
-        </div>
-        <IntroSection />
-        <section
-          className="c-workspace-section"
-          id="workspace"
-          aria-labelledby="c-workspace-title"
+      <header
+        className="ol-nav"
+        onBlur={(e) => {
+          if (!e.currentTarget.contains(e.relatedTarget)) setOpen(false)
+        }}
+        onKeyDown={(e) => {
+          if (e.key === 'Escape' && open) {
+            setOpen(false)
+            menu.current?.focus()
+          }
+        }}
+      >
+        <Brand />
+        <button
+          ref={menu}
+          type="button"
+          className="ol-menu"
+          aria-expanded={open}
+          aria-controls="ol-navigation"
+          aria-label={open ? 'Close navigation' : 'Open navigation'}
+          onClick={() => setOpen(!open)}
         >
-          <div className="c-centered-heading">
-            <span className="c-section-kicker">
-              [ Welcome to your clear headspace ]
-            </span>
-            <h2 id="c-workspace-title">
-              A home for your day.
+          {open ? <X size={18} /> : <Menu size={18} />}
+        </button>
+        <nav id="ol-navigation" aria-label="Main navigation" data-open={open}>
+          {links.map(([label, path]) => (
+            <a key={path} href={path} onClick={() => setOpen(false)}>
+              {label}
+            </a>
+          ))}
+        </nav>
+        {account}
+      </header>
+      <main id="main">
+        <section className="ol-hero" aria-labelledby="ol-title">
+          <Orbit />
+          <div className="ol-copy">
+            <h1 id="ol-title">
+              Plan your day.
               <br />
-              <em>And everything it could be.</em>
-            </h2>
+              Protect your focus.
+            </h1>
+            <p>Bring tasks, notes, and focus sessions together in one quiet workspace.</p>
+            {action}
+          </div>
+        </section>
+        <ToolStrip />
+        <section className="ol-section" id="workspace">
+          <div className="ol-heading">
+            <div>
+              <span className="ol-tag">Workspace</span>
+              <h2>
+                One place to see
+                <br />
+                <em>what needs you next.</em>
+              </h2>
+            </div>
             <p>
-              Plan it. Focus on it. Write it down. Make it happen.
-              <br />
-              Try the pages below. This space is yours to explore.
+              Try a sample day in Orbito. Check off a task, run the timer, or jot down a note. Nothing here
+              changes your account.
             </p>
           </div>
-          <div className="c-workspace-preview">
-            <DesktopPreview />
-          </div>
-          <span className="c-preview-footnote">
-            <span className="c-lime-dot" /> A little look inside. Select a page
-            to explore the interactive preview.
-          </span>
+          <DesktopPreview page={page} setPage={setPage} />
         </section>
+        <HowItWorks setPage={setPage} />
         <FeatureSections />
-        <HowItWorks />
-        <ForYouSection />
         <FaqSection />
-        <BottomSection />
+        <section className="ol-hero ol-closing" id="get-started">
+          <Orbit />
+          <div className="ol-copy">
+            <h2>Start with one task.</h2>
+            <p>Give it a place on your calendar and a little uninterrupted time.</p>
+            {action}
+          </div>
+        </section>
       </main>
+      <footer className="ol-footer">
+        <div>
+          <Brand />
+          {links.map(([label, path]) => (
+            <a key={path} href={path}>
+              {label}
+            </a>
+          ))}
+          {account}
+          <a href="#top" aria-label="Back to top">
+            <ArrowUp size={18} />
+          </a>
+        </div>
+        <div>
+          <small>© {new Date().getFullYear()} Orbito</small>
+          <small>Built for focused work</small>
+        </div>
+        <span aria-hidden="true">Orbito</span>
+      </footer>
     </div>
-  );
+  )
 }

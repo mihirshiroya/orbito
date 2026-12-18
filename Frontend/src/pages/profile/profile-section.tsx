@@ -1,89 +1,14 @@
 import { useMemo, useState } from 'react'
-
-import { Link } from 'react-router-dom'
+import { Check, LockKeyhole, Pencil } from 'lucide-react'
 import profileHalftone from '../../assets/profile-halftone.jpg'
-import { PixelShape } from '../../components/Ui/pixel-shape'
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '../../components/Ui/empty'
 import { ThemedSvg } from '../../lib/svg-theme'
 import checklistRaw from '../../assets/02-checklist.svg?raw'
-import { ACTIVITY_GLYPHS, ARROW_DOWN, ARROW_UP, CHECK_GLYPH, MOON_GLYPH, OVERVIEW, PALETTE } from '../../lib/consistency'
-
-import {
-
-  Check,
-
-  ChevronDown,
-
-  ChevronRight,
-
-  FolderKanban,
-
-  LockKeyhole,
-
-  Pencil,
-
-} from 'lucide-react'
-
 import type { User } from '../../types'
-
-import type { Achievement, ProfileAnalytics, ProjectSummary } from '../../components/Ui/analytics-data'
-
-import { FOLDER_ICONS, type IconKey } from '../../components/Ui/folder-data'
-import { FOLDER_TINTS, normalizeTint } from '../../components/Ui/project-data'
+import { getAchievements, type Achievement, type ProfileAnalytics } from '../../components/Ui/analytics-data'
 import { FunnelChartCard } from '../../components/Ui/funnel-chart'
 import { AchievementMedallion } from '../../components/Ui/achievement-medallion'
-import { Progress } from '../../components/Ui/progress'
 import { useTaskStore } from '../../store/slices/taskSlice'
-
-
-
-/* --------------------------------- shared -------------------------------- */
-
-
-
-const eyebrow = 'flex items-center gap-1.5 text-[9px] font-medium tracking-[1.7px]'
-
-const sectionTitle = 'mt-2.5 text-[26px] font-medium leading-[1.35] tracking-[-0.7px]'
-
-
-
-/* ------------------------------ achievements ------------------------------ */
-
-
-
-export function getAchievements(data: ProfileAnalytics | null) {
-
-  const heatmapHours = (data?.heatmap.reduce((sum, day) => sum + day.minutes, 0) ?? 0) / 60
-
-  const hours = Math.max(data?.totalFocusHours ?? 0, heatmapHours)
-
-  const achievements = (data?.achievements ?? []).map((tier) => {
-
-    const unlocked = tier.unlocked || hours >= tier.requiredHours
-
-    return {
-
-      ...tier,
-
-      unlocked,
-
-      progress: unlocked ? 100 : Math.max(tier.progress, Math.min(100, Math.round((hours / tier.requiredHours) * 100))),
-
-    }
-
-  })
-
-  const current =
-
-    [...achievements].filter((tier) => tier.unlocked).sort((a, b) => b.requiredHours - a.requiredHours)[0] ??
-
-    null
-
-  return { hours, achievements, current }
-
-}
-
-
 
 export function ProfileHeader({
 
@@ -343,273 +268,36 @@ export function AchievementsSection({ data, loading }: { data: ProfileAnalytics 
   )
 }
 
-/* -------------------------------- projects -------------------------------- */
-
-/* Redesigned: one list of rows instead of a grid of cards + progress rings.   */
-
-
-
-
-
-
-type ProjectFilter = 'All' | ProjectSummary['status']
-
-
-
-const STATUS_META: Record<ProjectSummary['status'], { label: string; dot: string }> = {
-
-  'In progress': { label: 'In progress', dot: '#8b6fd6' },
-
-  Done: { label: 'Completed', dot: '#3f9a70' },
-
-  Planning: { label: 'Planning', dot: '#c4892b' },
-
-}
-
-
-
-const PREVIEW_COUNT = 5
-
-
-
-const percent = (done: number, total: number) => (total ? Math.min(100, Math.round((done / total) * 100)) : 0)
-
-
-
-/** Tints a colour so it works on light and dark surfaces. */
-
-const mix = (color: string, pct: number) => `color-mix(in srgb, ${color} ${pct}%, transparent)`
-
-
-
-const projectFocusRing =
-
-  'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary'
-
-
-
-function ProjectRow({ project }: { project: ProjectSummary }) {
-
-    const tint = FOLDER_TINTS[normalizeTint(project.tint)].fg
-
-  const Icon = FOLDER_ICONS[project.icon as IconKey] ?? FolderKanban
-
-  const meta = STATUS_META[project.status]
-
-  const pct = percent(project.done, project.total)
-
-  const progressLabel = `${project.name} progress`
-
-
-
-  return (
-
-    <li className="border-t border-soft first:border-t-0">
-
-      <Link
-
-        to={`/projects/${project.id}`}
-
-        className={`group flex items-center gap-3.5 px-4 py-3.5 transition-colors hover:bg-primary/[0.04] sm:gap-4 sm:px-5 focus-visible:-outline-offset-2 ${projectFocusRing}`}
-
-      >
-
-        <span
-
-          aria-hidden="true"
-
-          className="grid size-10 shrink-0 place-items-center rounded-xl"
-
-          style={{ background: mix(tint, 14), color: tint }}
-
-        >
-
-          <Icon className="size-5" />
-
-        </span>
-
-
-
-        <div className="min-w-0 flex-1">
-
-          <h3 className="app-section-title truncate">{project.name}</h3>
-
-          <p className="app-section-subtitle flex items-center gap-1.5">
-
-            <span aria-hidden="true" className="size-1.5 rounded-full" style={{ background: meta.dot }} />
-
-            {meta.label}
-
-          </p>
-
-          {project.total > 0 && (
-
-            <Progress
-              value={pct}
-              label={progressLabel}
-              size="sm"
-              className="mt-2.5 sm:hidden"
-            />
-
-          )}
-
-        </div>
-
-
-
-        {/* Desktop progress */}
-
-        <div className="hidden w-48 shrink-0 sm:block">
-
-          {project.total === 0 ? (
-
-            <p className="text-right text-xs text-primary/50">No tasks yet</p>
-
-          ) : (
-
-            <>
-
-              <div className="mb-1.5 flex justify-between text-xs text-primary/60 tabular-nums">
-
-                <span>
-
-                  {project.done} of {project.total} tasks
-
-                </span>
-
-                <span>{pct}%</span>
-
-              </div>
-
-              <Progress value={pct} label={progressLabel} size="sm" />
-
-            </>
-
-          )}
-
-        </div>
-
-
-
-        {/* Mobile percentage */}
-
-        <span className="text-xs text-primary/60 tabular-nums sm:hidden">{project.total ? `${pct}%` : '—'}</span>
-
-
-
-        <ChevronRight
-
-          aria-hidden="true"
-
-          className="size-4 shrink-0 text-primary/30 transition-all group-hover:translate-x-0.5 group-hover:text-primary/60 motion-reduce:transition-none"
-
-        />
-
-      </Link>
-
-    </li>
-
-  )
-
-}
-
-
-
-export function ProfileProjects({ projects }: { projects: ProjectSummary[] | null }) {
-
-  const [filter, setFilter] = useState<ProjectFilter>('All')
-
-  const [showAll, setShowAll] = useState(false)
-
-  const list = useMemo(() => projects ?? [], [projects])
-  console.log('list', list)
-
-
-
-  const summary = useMemo(() => {
-
-    const counts = { 'In progress': 0, Done: 0, Planning: 0 } as Record<ProjectSummary['status'], number>
-
-    let done = 0
-
-    let total = 0
-
-    for (const project of list) {
-
-      counts[project.status] += 1
-
-      done += project.done
-
-      total += project.total
-
-    }
-
-    return { counts, done, total, pct: percent(done, total) }
-
-  }, [list])
-
-
-
-  
-  const { tasks, status: tasksStatus } = useTaskStore()
-
-  const taskCounts = useMemo(() => {
+export function ProfileTasks() {
+  const { tasks, status } = useTaskStore()
+  const stages = useMemo(() => {
     let notStarted = 0
     let started = 0
     let completed = 0
     for (const task of tasks) {
-      if (task.status === 'TODO') notStarted += 1
-      else if (task.status === 'COMPLETED') completed += 1
-      else started += 1
+      if (task.status === 'TODO') notStarted++
+      else if (task.status === 'COMPLETED') completed++
+      else started++
     }
-    return { total: tasks.length, notStarted, started, completed }
+    return [
+      { name: 'Total tasks', value: tasks.length },
+      { name: 'Not started', value: notStarted },
+      { name: 'Started', value: started },
+      { name: 'Completed', value: completed },
+    ]
   }, [tasks])
 
-  const stages = useMemo(
-    () => [
-      { name: 'Total tasks', value: taskCounts.total },
-      { name: 'Not started', value: taskCounts.notStarted },
-      { name: 'Started', value: taskCounts.started },
-      { name: 'Completed', value: taskCounts.completed },
-    ],
-    [taskCounts],
-  )
-
-  const tasksReady = tasksStatus === 'succeeded' || tasksStatus === 'failed'
-
-
-  const filtered = filter === 'All' ? list : list.filter((project) => project.status === filter)
-
-  const visible = showAll ? filtered : filtered.slice(0, PREVIEW_COUNT)
-
-
-
-  const filters: { key: ProjectFilter; label: string; count: number }[] = [
-
-    { key: 'All', label: 'All', count: list.length },
-
-    { key: 'In progress', label: 'In progress', count: summary.counts['In progress'] },
-
-    { key: 'Done', label: 'Completed', count: summary.counts.Done },
-
-    { key: 'Planning', label: 'Planning', count: summary.counts.Planning },
-
-  ]
-
-
-
+  if (status === 'failed') return <p className="p-6" role="alert">Could not load task counts.</p>
+  if (status !== 'succeeded' && !tasks.length) return <p className="p-6" role="status">Loading task counts…</p>
+  if (tasks.length) {
+    return (
+      <div className="profile-projects">
+        <FunnelChartCard title="Projects" subtitle="Total tasks" stages={stages} />
+      </div>
+    )
+  }
   return (
-
-   <section
-  className="profile-projects mt-9"
-  aria-label="Projects"
-  aria-busy={!projects}
->
-
-
-  {/* Task completion summary */}
-  {tasksReady && taskCounts.total === 0 ? (
-    <Empty size="md" className="mt-6 border border-soft rounded-none">
+    <Empty size="md">
       <EmptyHeader>
         <EmptyMedia variant="illustration">
           <ThemedSvg raw={checklistRaw} ariaLabel="No tasks yet" />
@@ -620,45 +308,5 @@ export function ProfileProjects({ projects }: { projects: ProjectSummary[] | nul
         </EmptyDescription>
       </EmptyHeader>
     </Empty>
-  ) : tasksReady ? (
-    <div className="mt-1">
-
-      <div className="mt-5">
-        <FunnelChartCard
-          title="Projects"
-          stages={stages}
-          subtitle={`${taskCounts.total} ${taskCounts.total === 1 ? 'task' : 'tasks'}`}
-        />
-      </div>
-    </div>
-  ) : (
-    <div
-      className="mt-5 rounded-2xl border border-soft p-5 text-sm text-primary/60"
-      role="status"
-    >
-      Loading task progress…
-    </div>
-  )}
-
-  {/* Loading skeleton */}
-  {!projects && (
-    <ul
-      className="mt-4 overflow-hidden rounded-2xl border border-soft"
-      aria-hidden="true"
-    >
-      {[0, 1, 2].map((i) => (
-        <li
-          key={i}
-          className="flex items-center gap-4 border-t border-soft px-5 py-4 first:border-t-0"
-        >
-          <span className="size-10 animate-pulse rounded-xl bg-primary/10 motion-reduce:animate-none" />
-          <span className="h-4 w-40 animate-pulse rounded bg-primary/10 motion-reduce:animate-none" />
-        </li>
-      ))}
-    </ul>
-  )}
-</section>
-
   )
-
 }

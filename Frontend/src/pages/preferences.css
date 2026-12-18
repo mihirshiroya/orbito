@@ -56,9 +56,36 @@
 .pref-setup .pref-layout { margin-top:20px; }
 .pref-steps { font-size:12px; color:var(--color-text-secondary); }
 .pref-steps span:last-child { font-weight:600; color:var(--color-primary); }
-.pref-progress { margin:14px 6px 4px 0; height:9px; background:#f0f2f4; border-radius:12px; }
-.pref-progress span { position:relative; display:block; height:100%; border-radius:inherit; background:linear-gradient(90deg,#ff7965,#ffcfad 24%,#c6c8ed 60%,#ecb6e2 92%,#87baff); transition:width .3s; }
-.pref-progress span::after { content:''; position:absolute; right:-7px; top:50%; transform:translateY(-50%); width:15px; height:15px; border-radius:50%; background:linear-gradient(#99cdff,#297fff); box-shadow:0 0 0 4px #4499ff40,0 0 0 7px #4499ff1a; }
+/* Date, clock and choice panels are portaled to body outside the light auth layout. */
+.pref-setup, body:has(.pref-setup) > :is(.pref-menu, .calendar-picker) {
+  color-scheme: light;
+  --color-background: #fff;
+  --color-canvas: #fff;
+  --color-text-primary: #161b1c;
+  --color-text-secondary: #536064;
+  --color-foreground: #161b1c;
+  --color-muted-foreground: #536064;
+  --color-steel: #536064;
+  --color-surface-soft: #ecf4f5;
+  --color-border: #d8dede;
+  --color-border-soft: #dfe6e6;
+  --color-primary: #225968;
+}
+body:has(.pref-setup) > :is(.pref-menu, .calendar-picker), .pref-setup .calendar-trigger {
+  --calendar-accent: #427e87;
+  --calendar-on-accent: white;
+  --calendar-link: #425d99;
+  --calendar-tint: #eaf0fb;
+  --calendar-range: #dfe2e9;
+  color: #161b1c;
+  background-color: white;
+  font-family: Inter, sans-serif;
+}
+.pref-setup input, body:has(.pref-setup) > .pref-menu input { background: white; color: #161b1c; }
+.pref-setup input::placeholder, body:has(.pref-setup) > .pref-menu input::placeholder { color: #697275; }
+.pref-progress { display: flex; gap: 6px; margin-top: 10px; }
+.pref-progress span { flex: 1; height: 5px; border-radius: 4px; background: #e3e8e9; }
+.pref-progress [data-active=true] { background: #225968; }
 .pref-grid .pref-ai { justify-content:flex-start; }
 .pref-grid .pref-ai button { padding:7px 12px; border:1px solid var(--color-border); border-radius:20px; }
 .pref-grid .pref-ai [aria-pressed=true] { background:var(--color-surface-soft); border-color:currentColor; }
@@ -136,14 +163,14 @@ div.driver-popover.orbito-tour { padding:20px; border-radius:12px; font-family:I
   .pref-setup .auth-editorial { padding-block:20px; }
 }
 .pref-clock { font-variant-numeric:tabular-nums; }
-.clock-readout,.clock-face div { display:flex; align-items:center; justify-content:center; gap:5px; margin:10px 0; }
+.clock-readout { display:flex; align-items:center; justify-content:center; gap:5px; margin:10px 0; }
 .clock-readout button,.clock-face button { width:34px; height:34px; justify-content:center; padding:0; font-weight:500; }
 .clock-readout button:nth-child(-n+2) { font-size:21px; width:46px; height:40px; background:var(--color-surface-soft); }
-.clock-face { position:relative; margin:auto; width:min(100%,224px); aspect-ratio:1; border-radius:50%; background:var(--color-surface-soft); }
+.clock-face { touch-action:none; user-select:none; cursor:grab; position:relative; margin:auto; width:min(100%,224px); aspect-ratio:1; border-radius:50%; background:var(--color-surface-soft); }
 .clock-face > button { position:absolute; transform:translate(-50%,-50%); border-radius:50%; }
 .clock-face span { position:absolute; left:calc(50% - 1px); bottom:50%; height:39%; width:2px; background:#3698ac; transform-origin:bottom; }
 .clock-face span::before,.clock-face span::after { content:""; position:absolute; left:-3px; top:-4px; width:8px; height:8px; background:#3698ac; border-radius:50%; }
 .clock-face span::after { top:auto; bottom:-4px; }
-.clock-face div { position:absolute; inset:0; pointer-events:none; gap:18px; }
-.clock-face div button { pointer-events:auto; font-size:19px; border-radius:50%; background:var(--color-background); }
+.clock-face:active, .clock-face:active button { cursor:grabbing; }
+.clock-face span::before { width:12px; height:12px; left:-5px; top:-6px; }
 .pref-clock button[aria-pressed=true],.clock-face button:hover { background:#225968; color:white; }

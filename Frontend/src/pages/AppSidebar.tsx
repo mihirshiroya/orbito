@@ -16,7 +16,6 @@ import {
   ChevronsLeft,
   ChevronsRight,
   ChevronDown,
-  CircleHelp,
   Pencil,
   Plus,
   CalendarDays,
@@ -137,9 +136,6 @@ function AppSidebar() {
   /* UI state                                                                 */
   /* ------------------------------------------------------------------------ */
 
-  const user = useAppSelector(state => state.auth.user)
-  const name = [user?.firstName, user?.lastName].filter(Boolean).join(' ')
-  const initials = ((user?.firstName?.[0] || '') + (user?.lastName?.[0] || '')).toUpperCase()
   const tasks = useAppSelector(state => state.tasks.tasks)
   const counts = useMemo(() => {
     const totals = new Map<string, number>()
@@ -149,9 +145,7 @@ function AppSidebar() {
     }
     return totals
   }, [tasks])
-  const [planningOpen, setPlanningOpen] = useState(true)
   const [projectsOpen, setProjectsOpen] = useState(true)
-  const [helpOpen, setHelpOpen] = useState(false)
   const [mobileOpen, setMobileOpen] = useState(false)
   const [collapsed, setCollapsed] = useState(getInitialCollapsed)
   const [query] = useState('')
@@ -427,7 +421,7 @@ function AppSidebar() {
             'workspace-sidebar group/sidebar fixed inset-y-0 left-0 z-30 flex h-dvh w-[272px] max-w-[85vw] flex-col border-r border-soft bg-[var(--sidebar-bg)]',
             'transition-transform duration-300 ease-in-out',
             // Keep the drawer above the floating timer, but below open dialogs.
-            mobileOpen && !projectDialog && !deleteProject && !helpOpen && 'max-md:z-[10000]',
+            mobileOpen && !projectDialog && !deleteProject && 'max-md:z-[10000]',
             mobileOpen ? 'translate-x-0' : '-translate-x-full',
             'md:relative md:inset-auto md:z-auto md:h-full md:min-h-0 md:w-full md:max-w-none md:translate-x-0',
           )}
@@ -522,18 +516,8 @@ function AppSidebar() {
                   </button>
                 </li>
               )}
-              {outletItems.slice(0, 2).map(navItem)}
+              {outletItems.map(navItem)}
             </ul>
-
-            {!compact && <button type="button" className="sidebar-section" aria-expanded={planningOpen}
-              onClick={() => setPlanningOpen(!planningOpen)}>
-              Planning <ChevronDown size={15} />
-            </button>}
-            {(planningOpen || compact) && (
-              <ul className="sidebar-tree flex flex-col gap-1">
-                {outletItems.slice(2).map(navItem)}
-              </ul>
-            )}
 
             <div className="sidebar-section-row">
               {!compact && <button type="button" className="sidebar-section" aria-expanded={projectsOpen}
@@ -555,11 +539,7 @@ function AppSidebar() {
             {(projectsOpen || compact) && (
               <ul className="flex flex-col gap-1">
                 {!filteredProjects.length && !compact && (
-                  <li>
-                    <button type="button" className={linkClass} onClick={() => setProjectDialog({mode:'create'})}>
-                      <span className="sidebar-tile"><Plus size={15} /></span> New workspace
-                    </button>
-                  </li>
+                  <li className="workspace-compact-empty">No workspaces yet</li>
                 )}
                 {filteredProjects.map(project => {
                   const ProjectIcon = FOLDER_ICONS[project.icon] ?? FOLDER_ICONS[DEFAULT_APPEARANCE.icon]
@@ -588,33 +568,8 @@ function AppSidebar() {
                 })}
               </ul>
             )}
-            <div className="sidebar-utilities">
-              <button type="button" className={linkClass} aria-label="Help Center" title="Help Center" onClick={() => setHelpOpen(true)}>
-                <CircleHelp size={19}/><span className={titleClass}>Help Center</span>
-              </button>
-              <NavLink className={linkClass} to="/preferences" aria-label="Preferences" title="Preferences" onClick={() => setMobileOpen(false)}>
-                <Settings size={19}/><span className={titleClass}>Preferences</span>
-              </NavLink>
-            </div>
           </nav>
-          <div className="sidebar-account">
-            <NavLink to="/profile" onClick={() => setMobileOpen(false)} aria-label="View profile" title={name}>
-              {user?.avatar ? <img src={user.avatar} alt="" /> : <span className="sidebar-initials">{initials || '?'}</span>}
-              {!compact && <span className="min-w-0">
-                <strong className="block truncate">{name || 'Your profile'}</strong>
-                <span className="block truncate">{user?.email}</span>
-              </span>}
-            </NavLink>
-          </div>
         </aside>
-
-        <AppDialog open={helpOpen} title="Help Center" onClose={() => setHelpOpen(false)}>
-          <div className="space-y-4 text-sm">
-            <p><strong className="block">Create a workspace</strong>Use the plus beside Workspaces to name a project and choose its color and icon.</p>
-            <p><strong className="block">Plan your day</strong>Add tasks in Kanban and schedule them in Calendar. The number beside each workspace counts its open tasks.</p>
-            <p><strong className="block">Track focus time</strong>Start your day from the top-right profile menu, then start a task. Open Session to review your time.</p>
-          </div>
-        </AppDialog>
 
         {/* Mobile overlay */}
         {mobileOpen && (

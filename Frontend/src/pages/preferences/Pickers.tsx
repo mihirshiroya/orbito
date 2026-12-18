@@ -1,4 +1,4 @@
-import { useId, useRef, useState } from 'react'
+import { type PointerEvent, useId, useRef, useState } from 'react'
 import { Check, ChevronDown, Clock3, Plus, Search, X } from 'lucide-react'
 import { AnchoredPopover } from '../../components/Ui/popup'
 
@@ -149,13 +149,30 @@ export function Time({
   const pad = (n: number) => String(n).padStart(2, '0')
   const setTime = (h: number, m: number) => setDraft(pad(h) + ':' + pad(m))
   const angle = minutes ? minute * 6 : hour * 30
-  function choose(n: number) {
+  function choose(n: number, finish = true) {
     if (minutes) setTime(hour, n)
     else {
       setTime((n % 12) + (hour >= 12 ? 12 : 0), minute)
-      setMinutes(true)
+      if (finish) setMinutes(true)
     }
   }
+
+  const drag = useRef<{ x: number; y: number; tick?: number } | null>(null)
+  function moveHand(event: PointerEvent<HTMLDivElement>, finish = false) {
+    const face = event.currentTarget
+    const start = drag.current
+    if (!start || !face.hasPointerCapture(event.pointerId)) return
+    const rect = face.getBoundingClientRect()
+    const x = event.clientX - rect.left - rect.width / 2
+    const y = event.clientY - rect.top - rect.height / 2
+    if (Math.hypot(x, y) < 12) return
+    const steps = minutes ? 60 : 12
+    const turn = Math.atan2(x, -y) / (2 * Math.PI)
+    const tick = (Math.round(turn * steps) + steps) % steps
+    const tap = Math.hypot(event.clientX - start.x, event.clientY - start.y) < 5
+    choose(tap ? (start.tick ?? tick) : tick, finish)
+  }
+
   function apply(time: string) {
     change(time)
     setOpen(false)
@@ -213,7 +230,35 @@ export function Time({
               </button>
             ))}
           </div>
-          <div className="clock-face">
+          <div
+            className="clock-face"
+            onPointerDown={(event) => {
+              if (!event.isPrimary || event.button !== 0) return
+              const tick = (event.target as HTMLElement).closest('button')?.dataset.tick
+              drag.current = {
+                x: event.clientX,
+                y: event.clientY,
+                tick: tick === undefined ? undefined : Number(tick),
+              }
+              event.currentTarget.setPointerCapture(event.pointerId)
+              moveHand(event)
+            }}
+            onPointerMove={(event) => moveHand(event)}
+            onPointerUp={(event) => {
+              if (!event.isPrimary) return
+              moveHand(event, true)
+              drag.current = null
+            }}
+            onPointerCancel={() => {
+              drag.current = null
+            }}
+            onKeyDown={(event) => {
+              const delta = { ArrowLeft: -1, ArrowDown: -1, ArrowRight: 1, ArrowUp: 1 }[event.key]
+              if (!delta) return
+              event.preventDefault()
+              choose(minutes ? (minute + delta + 60) % 60 : (hour + delta + 12) % 12, false)
+            }}
+          >
             <span style={{ transform: 'rotate(' + angle + 'deg)' }} />
             {Array.from({ length: 12 }, (_, i) => {
               const n = minutes ? i * 5 : i || 12
@@ -224,28 +269,15 @@ export function Time({
                   key={i}
                   aria-pressed={minutes ? minute === n : (hour % 12 || 12) === n}
                   style={{ left: 50 + 39 * Math.sin(theta) + '%', top: 50 - 39 * Math.cos(theta) + '%' }}
-                  onClick={() => choose(n)}
+                  data-tick={n}
+                  onClick={(event) => {
+                    if (event.detail === 0) choose(n)
+                  }}
                 >
                   {minutes ? pad(n) : n}
                 </button>
               )
             })}
-            <div>
-              <button
-                type="button"
-                aria-label="Decrease time"
-                onClick={() => (minutes ? choose((minute + 59) % 60) : setTime((hour + 23) % 24, minute))}
-              >
-                −
-              </button>
-              <button
-                type="button"
-                aria-label="Increase time"
-                onClick={() => (minutes ? choose((minute + 1) % 60) : setTime((hour + 1) % 24, minute))}
-              >
-                +
-              </button>
-            </div>
           </div>
           <div className="pref-pair">
             <button type="button" onClick={() => apply('')}>

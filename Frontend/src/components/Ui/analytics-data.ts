@@ -126,6 +126,23 @@ export type ProfileAnalytics = {
   pfpFrame: string
 }
 
+export function getAchievements(data: ProfileAnalytics | null) {
+  const heatmapHours = (data?.heatmap.reduce((sum, day) => sum + day.minutes, 0) ?? 0) / 60
+  const hours = Math.max(data?.totalFocusHours ?? 0, heatmapHours)
+  const achievements = (data?.achievements ?? []).map((tier) => {
+    const unlocked = tier.unlocked || hours >= tier.requiredHours
+    return {
+      ...tier,
+      unlocked,
+      progress: unlocked ? 100 : Math.max(tier.progress, Math.min(100, Math.round((hours / tier.requiredHours) * 100))),
+    }
+  })
+  const current =
+    [...achievements].filter((tier) => tier.unlocked).sort((a, b) => b.requiredHours - a.requiredHours)[0] ??
+    null
+  return { hours, achievements, current }
+}
+
 export function formatMinutes(min: number): string {
   const total = Math.max(0, Math.round(min))
   const h = Math.floor(total / 60)
