@@ -27,6 +27,7 @@ import {
 import { cn } from '../lib/utills'
 import { IS_DESKTOP } from '../lib/api-origin'
 import { WindowTrafficLights } from '../desktop/DesktopTitleBar'
+import { useDayControl } from './DayControl'
 import ThemeSwitcher from './ThemeSwitcher'
 import {
   ProjectDialog,
@@ -256,6 +257,7 @@ function AppSidebar() {
         path: project.path,
       })),
       { label: 'Profile', path: '/profile' },
+      { label: 'Preferences', path: '/preferences' },
     ]
 
     const exactMatch = allItems.find(
@@ -393,6 +395,7 @@ function AppSidebar() {
       setSaving(false)
     }
   }
+  const { daySwitch, daySummary } = useDayControl()
   const profileMenuItemClass =
     'cursor-pointer gap-2.5 px-2.5 py-2 text-sm transition-colors focus:bg-muted data-[variant=destructive]:focus:bg-muted'
 
@@ -700,14 +703,18 @@ function AppSidebar() {
                 <DropdownMenuContent
                   align="end"
                   sideOffset={6}
-                  className="flex w-48 flex-col gap-0.5 p-1 shadow-xl"
+                  className="flex w-56 flex-col gap-0.5 p-1 shadow-xl"
                 >
+                  {daySwitch}
                   <DropdownMenuItem
                     onClick={() => go('/profile')}
                     className={profileMenuItemClass}
                   >
                     <Settings className="size-4 text-muted-foreground" />
                     Account settings
+                  </DropdownMenuItem>
+                  <DropdownMenuItem onClick={() => go('/preferences')} className={profileMenuItemClass}>
+                    <Settings className="size-4 text-muted-foreground" /> Preferences
                   </DropdownMenuItem>
                   <DropdownMenuItem
                     variant="destructive"
@@ -732,6 +739,8 @@ function AppSidebar() {
           onClose={() => setNotificationsOpen(false)}
           workspaces={notificationWorkspaces}
         />
+
+        {daySummary}
 
         {/* Create / Edit workspace dialog */}
         <ProjectDialog

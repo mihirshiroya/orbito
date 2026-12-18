@@ -1,0 +1,38 @@
+.day-switch {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px;
+  margin-bottom: 3px;
+  border-bottom: 1px solid var(--color-border-soft);
+  font-size: 14px;
+  cursor: pointer;
+  outline: none;
+}
+.day-switch[data-highlighted] { background: var(--color-surface-soft); }
+.day-switch[data-disabled] { cursor: default; opacity: .55; }
+.day-track {
+  margin-left: auto;
+  width: 38px;
+  height: 22px;
+  padding: 2px;
+  border-radius: 7px;
+  background: #828282;
+  box-shadow: inset 0 1px 3px #0003;
+  transition: background-color .2s;
+}
+.day-track::after {
+  content: '';
+  display: block;
+  width: 18px;
+  height: 18px;
+  border-radius: 5px;
+  background: linear-gradient(white, #f2f2f2);
+  box-shadow: 0 1px 3px #0004, inset 0 0 0 1px #0001;
+  transition: transform .2s ease;
+}
+.day-switch[aria-checked="true"] .day-track { background: #20934e; }
+.day-switch[aria-checked="true"] .day-track::after { transform: translateX(16px); }
+@media (prefers-reduced-motion: reduce) {
+  .day-track, .day-track::after { transition: none; }
+}

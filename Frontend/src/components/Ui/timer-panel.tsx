@@ -36,6 +36,7 @@ export function TimerPanel({
     tasks,
     timer,
     workspaces,
+    dayActive,
     startTask,
     holdTask,
     completeTask,
@@ -61,7 +62,7 @@ export function TimerPanel({
     )
     .sort((a, b) => a.position - b.position)
 
-  const resumableTask = onHold.find((task) =>
+  const resumableTask = dayActive && onHold.find((task) =>
     isTaskStartAllowed(tasks, timer, task.id),
   )
 
@@ -141,7 +142,7 @@ export function TimerPanel({
           <div className="flex min-w-0 items-center gap-1">
             {active && <CheckCircle2 className="size-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />}
             <p className="truncate text-xs font-medium text-foreground" title={active?.title}>
-              {active?.title ?? "No active task"}
+              {active?.title ?? (dayActive ? "No active task" : "Start your day to focus")}
             </p>
           </div>
         </div>
@@ -149,7 +150,7 @@ export function TimerPanel({
         <div className="focus-timer-face">
           <TimerDial progress={pct} finished={!!active && isFinished} label="Planned focus time used">
             <div className="flex items-center gap-1 text-[11px] leading-tight text-muted-foreground">
-              <span className="inline-flex" aria-hidden="true"><TimerRobot size={16} /></span>
+              <span className="inline-flex" aria-hidden="true"><TimerRobot size={32} /></span>
               {statusText}
             </div>
             <span
@@ -276,7 +277,7 @@ export function TimerPanel({
                     type="button"
                     onClick={() => startTask(task.id)}
                     disabled={
-                      hasActiveTask && !canResumeNow
+                      !dayActive || !canResumeNow
                     }
                     className="
                       flex

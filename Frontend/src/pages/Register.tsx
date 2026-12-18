@@ -76,7 +76,7 @@ const Register: React.FC = () => {
         toast.success('Account created', {
           description: 'Check your inbox for a verification link to confirm your email.',
         });
-        navigate('/dashboard');
+        navigate('/onboarding', { replace: true });
       } else {
         toast.error('Could not create account', {
           description:
@@ -121,7 +121,7 @@ const Register: React.FC = () => {
           );
   
           if (popup && !popup.closed) popup.close();
-          navigate("/dashboard");
+          navigate("/overview", { replace: true });
   
           channel.close();
         }

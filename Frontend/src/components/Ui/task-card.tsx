@@ -104,6 +104,7 @@ export const TaskCard = memo(function TaskCard({
     tasks,
     timer,
     workspaces,
+    dayActive,
     startTask,
     holdTask,
     completeTask,
@@ -192,6 +193,7 @@ export const TaskCard = memo(function TaskCard({
    * - scheduled start time has arrived
    */
   const canStart =
+    dayActive &&
     !locked &&
     task.status !== "COMPLETED" &&
     isTaskStartAllowed(tasks, timer, task.id) &&
@@ -201,6 +203,7 @@ export const TaskCard = memo(function TaskCard({
     if (
       locked ||
       task.status === "COMPLETED" ||
+      !dayActive ||
       startsInFuture ||
       !isTaskStartAllowed(tasks, timer, task.id)
     ) {
@@ -384,10 +387,10 @@ export const TaskCard = memo(function TaskCard({
         onClick={isActive ? handlePause : handleStart}
         disabled={isActive ? false : !canStart}
         aria-label={
-          isActive ? "Pause task" : canResume ? "Resume task" : "Start task"
+          isActive ? "Pause task" : !dayActive ? "Start your day first" : canResume ? "Resume task" : "Start task"
         }
         title={
-          isActive ? "Pause task" : canResume ? "Resume task" : "Start task"
+          isActive ? "Pause task" : !dayActive ? "Start your day first" : canResume ? "Resume task" : "Start task"
         }
         className="grid size-7 place-items-center rounded-full bg-primary text-primary-foreground transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40"
       >

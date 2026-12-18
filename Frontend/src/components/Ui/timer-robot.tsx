@@ -4,18 +4,7 @@ import { useActiveTask, useTaskStore } from "../../store/slices/taskSlice"
 import type { TimerPhase } from "../../store/slices/taskSlice"
 import { RobotHead, useRobotPresence, type RobotState } from "./robot-head"
 
-export const ROBOT_COLOR: Record<RobotState, string> = {
-  idle: "#8b8f98",
-  sleeping: "#6b7280",
-  active: "#22c55e",
-  thinking: "#f59e0b",
-  listening: "#8b5cf6",
-  surprised: "#f97316",
-  happy: "#facc15",
-  error: "#ef4444",
-}
-
-/** Maps the focus timer's live state to a robot mood. */
+/** Maps the focus timer's live state to a clock expression. */
 export function getTimerRobotState({
   hasTask,
   phase,
@@ -29,7 +18,7 @@ export function getTimerRobotState({
   remaining: number
   planned: number
 }): RobotState {
-  if (!hasTask || phase === "stopped") return "sleeping"
+  if (!hasTask || phase === "stopped") return "idle"
   if (isStale) return "listening"
   if (phase === "paused") return "idle"
   if (planned > 0 && remaining <= 0) return "happy"
@@ -62,7 +51,6 @@ export function TimerRobot({ size = 48 }: { size?: number }) {
     <RobotHead
       state={state}
       size={size}
-      color={ROBOT_COLOR[state]}
       className="shrink-0"
     />
   )

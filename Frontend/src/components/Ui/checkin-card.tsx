@@ -96,7 +96,7 @@ export function CheckinCard({
           <TimerDial progress={progress} finished={secondsLeft === 0} label="Time left to respond">
             <span className="flex items-center gap-1 text-[11px] leading-tight text-muted-foreground">
               <span className="inline-flex" aria-hidden="true">
-                <RobotHead state="listening" size={16} color="currentColor" />
+                <RobotHead state="listening" size={26} />
               </span>
               Auto-pause
             </span>

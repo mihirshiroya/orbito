@@ -330,6 +330,13 @@ func liveSpentSeconds(ctx context.Context, q database.Querier, taskID string) (i
 }
 
 func canStart(ctx context.Context, q database.Querier, userID, exceptTaskID string) (bool, error) {
+	active, dayErr := dayActive(ctx, q, userID)
+	if dayErr != nil {
+		return false, dayErr
+	}
+	if !active {
+		return false, reject(409, "Start your day before starting a task")
+	}
 	var exists bool
 	err := q.QueryRow(ctx, `SELECT EXISTS (SELECT 1 FROM task_sessions
 		WHERE "userId" = $1 AND "endedAt" IS NULL AND ($2 = '' OR "taskId" <> $2))`, userID, exceptTaskID).Scan(&exists)

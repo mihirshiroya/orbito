@@ -31,10 +31,10 @@ type dateField struct {
 }
 
 type taskInput struct {
-	keys                                             []string // provided fields, in Node's insertion order
+	keys                                              []string // provided fields, in Node's insertion order
 	title, description, workspaceID, status, priority *string
-	planned                                          *int
-	startDate, deadlineDate                          dateField
+	planned                                           *int
+	startDate, deadlineDate                           dateField
 }
 
 func (in *taskInput) mark(key string) { in.keys = append(in.keys, key) }
@@ -255,11 +255,16 @@ func (s *Server) getTasks(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	started, err := dayActive(ctx, s.db, userID)
+	if err != nil {
+		s.taskServerError(w, err)
+		return
+	}
 	out := make([]taskJSON, len(tasks))
 	for i, t := range tasks {
 		out[i] = serializeTask(t, &spent[i])
 	}
-	httpx.JSON(w, http.StatusOK, httpx.M{"tasks": out, "workspaces": workspaces, "activeSession": serializeSession(active)})
+	httpx.JSON(w, http.StatusOK, httpx.M{"dayActive": started, "tasks": out, "workspaces": workspaces, "activeSession": serializeSession(active)})
 }
 
 // GET /api/tasks/today — open tasks plus anything touched since local midnight.

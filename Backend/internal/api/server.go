@@ -179,9 +179,13 @@ func (s *Server) Routes() http.Handler {
 		r.Post("/{noteId}/topics", s.addTopic)
 	})
 
+	r.With(taskLimit, s.authenticate).Get("/api/preferences", s.preferences)
+	r.With(taskLimit, s.authenticate).Patch("/api/preferences", s.preferences)
 	r.Route("/api/tasks", func(r chi.Router) {
 		// Task writes change task lists, workspace contents and every analytics view.
 		r.Use(taskLimit, s.authenticate, s.cache.InvalidateOn(cache.NS("tasks"), cache.NS("workspaces"), cache.NS("analytics")), s.notifyTimer)
+		r.Post("/day/start", s.setDay(true))
+		r.Post("/day/end", s.setDay(false))
 		cached := s.cache.Response(cache.NS("tasks"), 120*time.Second)
 
 		r.With(cached).Get("/", s.getTasks)

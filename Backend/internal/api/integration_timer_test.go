@@ -12,6 +12,7 @@ import (
 func TestIntegrationGlobalTimer(t *testing.T) {
 	h := newHarness(t)
 	alice := h.register("timer-alice")
+	h.expect(h.do("POST", "/api/tasks/day/start", alice, nil), http.StatusOK, "start day")
 	bob := h.register("timer-bob")
 
 	h.expect(h.do("GET", "/api/timer", "", nil), http.StatusUnauthorized, "timer without token")

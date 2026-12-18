@@ -11,7 +11,7 @@ import {
 
 import { TimerPanel } from "../components/Ui/timer-panel"
 import { RobotHead, useRobotPresence } from "../components/Ui/robot-head"
-import { ROBOT_COLOR, getTimerRobotState } from "../components/Ui/timer-robot"
+import { getTimerRobotState } from "../components/Ui/timer-robot"
 import { useAuth } from "../hooks/useAuth"
 
 interface NotchNavbarProps {
@@ -216,8 +216,8 @@ export default function NotchNavbar({
           >
             <RobotHead
               state={robotState}
-              size={30}
-              color={ROBOT_COLOR[robotState]}
+              size={40}
+              followCursor
               className="-my-1"
             />
 

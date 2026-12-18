@@ -90,7 +90,7 @@ const Login: React.FC = () => {
 
         // Close popup and navigate
         if (popup && !popup.closed) popup.close();
-        navigate("/dashboard");
+        navigate("/overview", { replace: true });
 
         channel.close();
       }

@@ -441,6 +441,7 @@ export type TaskPatch = Partial<
 export type LoadStatus = "idle" | "loading" | "succeeded" | "failed"
 
 export interface TaskSliceState {
+  dayActive: boolean
   tasks: Task[]
   workspaces: Workspace[]
   timer: TimerState
@@ -464,6 +465,7 @@ const isSignedIn = (state: TasksRootState) => Boolean(state.auth?.isAuthenticate
 let tasksFetchInFlight = false
 
 const initialState: TaskSliceState = {
+  dayActive: false,
   tasks: [],
   workspaces: [],
   timer: IDLE_TIMER,
@@ -498,6 +500,7 @@ function syncTimer(state: TaskSliceState) {
 }
 
 interface FetchPayload {
+  dayActive: boolean
   tasks: ApiTask[]
   workspaces: Workspace[]
   activeSession: ApiSession | null
@@ -519,6 +522,7 @@ export const fetchTasks = createAsyncThunk<
     let data: {
       tasks: ApiTask[]
       workspaces?: Workspace[]
+      dayActive: boolean
       activeSession?: ApiSession | null
     }
     let workspacesFromApi: Workspace[] | null
@@ -528,6 +532,7 @@ export const fetchTasks = createAsyncThunk<
         request<{
           tasks: ApiTask[]
           workspaces?: Workspace[]
+          dayActive: boolean
           activeSession?: ApiSession | null
         }>(TASKS_API, ""),
 
@@ -572,6 +577,7 @@ export const fetchTasks = createAsyncThunk<
       []
 
     return {
+      dayActive: data.dayActive === true,
       tasks: data.tasks ?? [],
       workspaces: resolvedWorkspaces,
       activeSession,
@@ -599,6 +605,14 @@ const taskSlice = createSlice({
   initialState,
 
   reducers: {
+    dayChanged: (state, action: PayloadAction<boolean>) => {
+      state.dayActive = action.payload
+      if (!action.payload) {
+        const running = state.tasks.find(t => t.id === state.timer.taskId)
+        if (running) running.status = "ON_HOLD"
+        state.timer = IDLE_TIMER
+      }
+    },
     tasksReplaced: (state, action: PayloadAction<Task[]>) => {
       state.tasks = action.payload
       syncTimer(state)
@@ -795,6 +809,7 @@ const taskSlice = createSlice({
       })
 
       .addCase(fetchTasks.fulfilled, (state, action) => {
+        state.dayActive = action.payload.dayActive
         const { tasks, workspaces, activeSession, activeAccumulatedSeconds } =
           action.payload
 
@@ -866,6 +881,7 @@ export const {
   timerTick,
   pendingAdd,
   pendingRemove,
+  dayChanged,
   errorSet,
 } = taskSlice.actions
 
@@ -1019,6 +1035,7 @@ export const moveTask =
       }
 
       if (to === "IN_PROGRESS" && task.status !== "IN_PROGRESS") {
+        if (!state.dayActive) throw new Error("Start your day before starting a task")
         if (!isTaskStartAllowed(state.tasks, state.timer, id)) {
           throw new Error("Cannot start task while another is running")
         }
@@ -1081,6 +1098,7 @@ export const startTask =
         return
       }
 
+      if (!state.dayActive) throw new Error("Start your day before starting a task")
       if (!isTaskStartAllowed(state.tasks, state.timer, id)) {
         throw new Error("Cannot start task while another is running")
       }
@@ -1380,6 +1398,7 @@ export function useTaskStore() {
   const status = useSelector(selectTasksStatus)
   const error = useSelector(selectTasksError)
   const pendingIds = useSelector(selectPendingIds)
+  const dayActive = useSelector((state: TasksRootState) => state.tasks.dayActive)
   const hasActiveTask = useSelector(selectHasInProgressTask)
 
   useEnsureTasksLoaded()
@@ -1395,6 +1414,7 @@ export function useTaskStore() {
     status,
     error,
     pendingIds,
+    dayActive,
     hasActiveTask,
     clearError,
 

@@ -45,7 +45,7 @@ function fromInputDate(value: string): number | null {
 }
 
 export function TaskModal({ task, createInStatus, createInWorkspaceId, onClose }: TaskModalProps) {
-  const { addTask, updateTask, workspaces } = useTaskStore()
+  const { dayActive, addTask, updateTask, workspaces } = useTaskStore()
   const titleRef = useRef<HTMLInputElement>(null)
 
   const [title, setTitle]           = useState(task?.title ?? "")
@@ -71,7 +71,7 @@ export function TaskModal({ task, createInStatus, createInWorkspaceId, onClose }
     if (task) {
       updateTask(task.id, { title: title.trim(), description: description.trim(), workspaceId, priority, plannedDurationSeconds, ...dates })
     } else {
-      addTask({ title: title.trim(), description: description.trim(), priority, plannedDurationSeconds, status, workspaceId, ...dates })
+      addTask({ title: title.trim(), description: description.trim(), priority, plannedDurationSeconds, status: !dayActive && status === "IN_PROGRESS" ? "TODO" : status, workspaceId, ...dates })
     }
     onClose()
   }
@@ -95,6 +95,9 @@ export function TaskModal({ task, createInStatus, createInWorkspaceId, onClose }
     >
           <div className="flex flex-col gap-5">
 
+            {!task && !dayActive && status === "IN_PROGRESS" && (
+              <p className="text-sm text-muted-foreground">Your day is inactive. This task will be added to To do.</p>
+            )}
             {/* Title */}
             <label className={labelClass}>
               <span className="text-sm font-medium text-foreground font-inter!">Title</span>

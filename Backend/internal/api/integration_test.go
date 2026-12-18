@@ -214,6 +214,7 @@ func TestIntegrationTaskFocusSessions(t *testing.T) {
 func TestIntegrationWorkspacesAndTasks(t *testing.T) {
 	h := newHarness(t)
 	alice := h.register("alice")
+	h.expect(h.do("POST", "/api/tasks/day/start", alice, nil), http.StatusOK, "start day")
 	bob := h.register("bob")
 
 	h.expect(h.do("GET", "/api/tasks", "", nil), http.StatusUnauthorized, "tasks without token")

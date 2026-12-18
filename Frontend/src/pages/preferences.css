@@ -1,0 +1,50 @@
+.pref-setup { height:100dvh; overflow:auto; background:var(--color-background); padding:clamp(24px,6vw,72px) 5vw; }
+.pref-page { max-width:1040px; margin:auto; color:var(--color-text-primary); font:14px/1.5 var(--font-inter,sans-serif); }
+.pref-page :is(header,footer,button,.pref-steps,.pref-steps label) { display:flex; align-items:center; gap:8px; }
+.pref-page :is(header,.pref-steps) { justify-content:space-between; }
+.pref-page h1 { font-size:clamp(23px,3vw,30px); font-weight:600; letter-spacing:-.035em; }
+.pref-page h2 { font-size:18px; font-weight:600; letter-spacing:-.02em; }
+.pref-page button,.pref-steps label { font-size:13px; font-weight:500; color:var(--color-primary); cursor:pointer; min-height:36px; }
+.pref-page button:hover { text-decoration:underline; }
+.pref-page button:disabled { opacity:.55; cursor:wait; }
+.pref-steps { margin-top:20px; font-size:13px; }
+.pref-steps label { position:relative; text-decoration:underline; white-space:nowrap; }
+.pref-steps label:focus-within { outline:2px solid var(--color-primary); }
+.pref-steps select { position:absolute; inset:0; width:100%; opacity:0; cursor:pointer; }
+.pref-page progress { display:block; width:100%; height:6px; border:none; border-radius:4px; overflow:hidden; appearance:none; background:var(--color-surface-soft); accent-color:var(--color-primary); }
+.pref-page progress::-webkit-progress-bar { background:color-mix(in srgb,var(--color-primary) 14%,transparent); }
+.pref-page progress::-webkit-progress-value { background:var(--color-primary); transition:width .3s; }
+.pref-layout { margin-top:32px; display:grid; grid-template-columns:minmax(0,560px) 1fr; gap:7%; }
+.pref-page p:not([role]),.pref-page dt { color:var(--color-text-secondary); font-size:13px; margin-top:5px; }
+.pref-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:17px; margin:24px 0; }
+.pref-grid label { min-width:0; font-weight:500; font-size:13px; }
+.pref-wide { grid-column:1/-1; }
+.pref-grid :is(input,select,textarea) { display:block; width:100%; min-width:0; margin-top:6px; padding:10px 12px; min-height:42px; color:inherit; font-weight:400; border:1px solid var(--color-border); border-radius:6px; background:var(--color-background); resize:vertical; }
+.pref-grid :is(input,select,textarea):focus { outline:2px solid var(--color-primary); outline-offset:1px; }
+.pref-layout aside { text-align:center; align-self:start; justify-items:center; display:grid; padding:40px 0 24px; background:radial-gradient(ellipse at 50% 42%,color-mix(in srgb,var(--color-primary) 12%,transparent),transparent 66%); }
+.pref-layout aside p { max-width:260px; padding:14px 18px; background:var(--color-surface-soft); border-radius:14px; line-height:1.65; }
+.pref-page footer { border-top:1px solid var(--color-border-soft); padding-top:18px; margin-top:24px; }
+.pref-page .pref-next { margin-left:auto; background:var(--color-primary); color:var(--color-on-primary); border-radius:6px; padding:10px 20px; }
+.pref-page .pref-next:hover { background:var(--color-primary-pressed); text-decoration:none; }
+.dashboard-preferences .pref-page { max-width:none; }
+.dashboard-preferences .workspace-page-heading { display:block; }
+.dashboard-preferences h1 { font-size:20px; letter-spacing:-.025em; }
+.dashboard-preferences h2 { font-size:16px; }
+.dashboard-preferences .pref-layout { margin:0; padding:20px; }
+.pref-list { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); }
+.pref-list section { border-bottom:1px solid var(--color-border-soft); padding:20px; }
+@media (min-width:851px) {
+  .pref-list section:nth-child(odd) { border-right:1px solid var(--color-border-soft); }
+}
+.pref-list dl div { padding:8px 0; border-top:1px solid var(--color-border-soft); margin-top:8px; }
+.pref-list dd { white-space:pre-wrap; overflow-wrap:anywhere; }
+@media(max-width:850px) {
+  .pref-list,.pref-layout { grid-template-columns:minmax(0,1fr); }
+  .pref-layout { gap:16px; }
+  .pref-list section,.dashboard-preferences .pref-layout { padding:18px 16px; }
+  .pref-layout aside { grid-row:1; display:flex; text-align:left; padding:0; background:none; }
+  .pref-layout aside > :first-child { zoom:.55; }
+  .pref-layout aside p { max-width:none; padding:10px; }
+  .pref-grid :is(input,select,textarea) { font-size:16px; }
+}
+@media(max-width:460px) { .pref-grid { grid-template-columns:minmax(0,1fr); } }

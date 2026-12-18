@@ -49,6 +49,7 @@ import UserDetail from './pages/UserDetail';
 import Calender from './pages/Calender';
 
 import { ActivityDialog } from './components/Ui/activity-dialog';
+import { OnboardingGate, Preferences } from './pages/Preferences';
 import { AppSidebar } from './pages/AppSidebar';
 
 import { ThemeProvider } from './context/ThemeContext';
@@ -148,7 +149,7 @@ const ThemedToaster: React.FC = () => {
 
 const AppNotch: React.FC = () => {
   const { pathname } = useLocation();
-  return pathname === '/' && !IS_DESKTOP ? null : <NotchNavbar />;
+  return pathname === '/onboarding' || (pathname === '/' && !IS_DESKTOP) ? null : <NotchNavbar />;
 };
 
 const AppContent: React.FC = () => {
@@ -205,14 +206,16 @@ const AppContent: React.FC = () => {
               NORMAL APPLICATION WORKSPACE
               ===================================================== */}
 
+          <Route path="/onboarding" element={<ProtectedRoute><Preferences onboarding /></ProtectedRoute>} />
           <Route
             element={
               <ProtectedRoute>
-                <AppSidebar />
+                <OnboardingGate><AppSidebar /></OnboardingGate>
               </ProtectedRoute>
             }
           >
 
+            <Route path="/preferences" element={<Preferences />} />
             <Route
               path="/overview"
               element={<Overview />}

@@ -78,6 +78,7 @@ export function KanbanBoard({
   const {
     tasks,
     timer,
+    dayActive,
     moveTask,
     deleteTask,
   } = useTaskStore()
@@ -520,14 +521,14 @@ export function KanbanBoard({
         dragged &&
         destinationStatus ===
           "IN_PROGRESS" &&
-        !isTaskStartAllowed(
+        (!dayActive || !isTaskStartAllowed(
           tasks,
           timer,
           dragged.id,
-        )
+        ))
       ) {
         setNotice(
-          "Only one task can be in progress at a time.",
+          !dayActive ? "Start your day before starting a task." : "Only one task can be in progress at a time.",
         )
 
         window.setTimeout(
@@ -587,6 +588,7 @@ export function KanbanBoard({
       )
     },
     [
+      dayActive,
       moveTask,
       tasks,
       timer,
@@ -727,6 +729,7 @@ export function KanbanBoard({
                 columns[status]
 
               const dropDisabled =
+                (status === "IN_PROGRESS" && !dayActive) ||
                 (!!draggingTask &&
                   isLocked(
                     draggingTask.status,

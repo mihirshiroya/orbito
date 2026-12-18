@@ -1,6 +1,6 @@
 import { useLocation } from 'react-router-dom'
 
-const WORKSPACE_ROUTE = /^\/(?:overview|notes|calender|session|kanban|projects|profile|settings|account|admin)(?:\/|$)/i
+const WORKSPACE_ROUTE = /^\/(?:overview|notes|calender|session|kanban|projects|profile|preferences|onboarding|settings|account|admin)(?:\/|$)/i
 
 export function WorkspaceAppearance() {
   const { pathname } = useLocation()

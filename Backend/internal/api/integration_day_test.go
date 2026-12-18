@@ -1,0 +1,40 @@
+package api
+
+import (
+	"net/http"
+	"testing"
+)
+
+func TestIntegrationPreferencesAndDay(t *testing.T) {
+	h := newHarness(t)
+	user := h.register("daily")
+	other := h.register("otherdaily")
+	read := func(token string) resp {
+		return h.expect(h.do("GET", "/api/preferences", token, nil), 200, "get preferences")
+	}
+	if dig(read(user).body, "onboardingComplete") != false {
+		t.Fatal("new account should see onboarding")
+	}
+	h.expect(h.do("PATCH", "/api/preferences", user, map[string]any{"occupation": "Student", "onboardingComplete": true}), 200, "onboard")
+	h.expect(h.do("PATCH", "/api/preferences", user, map[string]any{"personality": "Friendly"}), 200, "edit")
+	prefs := read(user)
+	if dig(prefs.body, "onboardingComplete") != true || str(prefs.body, "fields", "occupation") != "Student" || str(read(other).body, "fields", "occupation") != "" {
+		t.Fatal("preferences did not persist privately")
+	}
+	h.expect(h.do("PATCH", "/api/preferences", user, map[string]any{"dayActive": "true"}), 400, "invalid preference")
+	ws := h.expect(h.do("POST", "/api/workspaces", user, map[string]any{"name": "Test"}), 201, "workspace")
+	task := h.expect(h.do("POST", "/api/tasks", user, map[string]any{"title": "Study", "workspaceId": str(ws.body, "data", "workspace", "id")}), 201, "task")
+	start := "/api/tasks/" + str(task.body, "id") + "/start"
+	h.expect(h.do("POST", start, user, nil), http.StatusConflict, "inactive")
+	h.expect(h.do("POST", "/api/tasks/day/start", user, nil), 200, "activate")
+	h.expect(h.do("POST", start, user, nil), 200, "running")
+	result := h.expect(h.do("POST", "/api/tasks/day/end", user, nil), 200, "end")
+	if str(result.body, "paused") != "Study" || num(result.body, "sessions") != 1 {
+		t.Fatalf("unexpected summary %s", result.raw)
+	}
+	tasks := h.expect(h.do("GET", "/api/tasks", user, nil), 200, "check day")
+	if dig(tasks.body, "dayActive") != false || dig(tasks.body, "activeSession") != nil {
+		t.Fatal("day still running")
+	}
+	h.expect(h.do("POST", "/api/timer/start", user, nil), http.StatusConflict, "resume disabled")
+}
