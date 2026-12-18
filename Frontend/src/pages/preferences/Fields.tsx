@@ -1,0 +1,314 @@
+import { useId } from 'react'
+import { ArrowRight, Check, Link2, Moon, Plus, Sun, X } from 'lucide-react'
+import { DateTimePicker } from '../../components/Ui/date-time-picker'
+import { Choice, Time } from './Pickers'
+import { entries, sections, type Entry, type Update, type Values } from './model'
+
+type Props = { values: Values; update: Update }
+const occupations = [
+  'Student',
+  'Developer',
+  'Designer',
+  'Entrepreneur',
+  'Freelancer',
+  'Educator',
+  'Researcher',
+  'Manager',
+  'Healthcare professional',
+  'Writer',
+  'Consultant',
+  'Job seeker',
+]
+const interests = [
+  'Art',
+  'Business',
+  'Design',
+  'Finance',
+  'Fitness',
+  'Languages',
+  'Literature',
+  'Music',
+  'Photography',
+  'Science',
+  'Technology',
+  'Travel',
+  'Writing',
+]
+
+function Routine({ values, update }: Props) {
+  return ['weekday', 'weekend'].map((day, index) => {
+    const title = index ? 'Weekend' : 'Weekday'
+    return (
+      <section key={day} className="pref-block">
+        <h3>
+          {index ? <Moon size={16} /> : <Sun size={16} />}
+          {title}s
+        </h3>
+        <div className="pref-pair">
+          {['Wake', 'Sleep'].map((key, i) => {
+            const label = i ? 'Bedtime' : 'Wake-up'
+            return (
+              <div key={key} className="pref-group">
+                {label}
+                <Time
+                  label={title + ' ' + label}
+                  placeholder="Set time"
+                  value={String(values[day + key] || '')}
+                  change={(v) => update({ [day + key]: v })}
+                />
+              </div>
+            )
+          })}
+        </div>
+        {['Work', 'Study'].map((type) => {
+          const key = day + type
+          const value = String(values[key] || '')
+          const legacy = value && !/^(\d\d:\d\d)?–(\d\d:\d\d)?$/.test(value)
+          const range = legacy ? [] : value.split('–')
+          return (
+            <div key={key} className="pref-group">
+              {type} hours
+              {legacy && <p>Previously saved: {value}</p>}
+              <div className="pref-range">
+                {['Start', 'End'].map((side, i) => (
+                  <Time
+                    key={side}
+                    placeholder={side}
+                    label={title + ' ' + type + ' ' + side}
+                    value={range[i] || ''}
+                    change={(time) => {
+                      const start = i ? range[0] || '' : time
+                      const end = i ? time : range[1] || ''
+                      update({ [key]: start || end ? start + '–' + end : '' })
+                    }}
+                  />
+                ))}
+              </div>
+            </div>
+          )
+        })}
+      </section>
+    )
+  })
+}
+
+// Adding or moving an entry can put it beyond the scrollable viewport.
+function focusEntry(field: string, index: number) {
+  requestAnimationFrame(() => {
+    const input = document.getElementById('preference-' + field + '-' + index)
+    input?.focus({ preventScroll: true })
+    input?.closest('.pref-item')?.scrollIntoView?.({ block: 'center' })
+  })
+}
+
+function ItemList({
+  values,
+  update,
+  field,
+  label,
+  hint,
+}: Props & { field: string; label: string; hint?: string }) {
+  const id = useId()
+  const items = entries(values, field)
+  const rows = items.length ? items : [{ name: '' }]
+  const dated = field === 'shortGoal' || field === 'longGoal'
+  const skill = ['skills', 'acquire', 'courses'].includes(field)
+  const destination = field === 'acquire' ? 'courses' : field === 'courses' ? 'skills' : ''
+  const noun = skill
+    ? field === 'courses'
+      ? 'course'
+      : 'skill'
+    : dated || sections[1].fields.some(([key]) => key === field)
+      ? 'goal'
+      : field === 'commitments'
+        ? 'commitment'
+        : 'habit'
+  const save = (next: Entry[]) => update({ [field]: next })
+  return (
+    <section className="pref-block">
+      <h3>{label}</h3>
+      {rows.map((item, index) => {
+        const replace = (patch: Partial<Entry>) =>
+          save(rows.map((row, i) => (i === index ? { ...row, ...patch } : row)))
+        const remaining = rows.filter((_, i) => i !== index)
+        const resources = item.resources || []
+        const title = label + ' ' + (index + 1)
+        return (
+          <div key={index} className="pref-item">
+            <div className="pref-line">
+              <input
+                id={'preference-' + field + '-' + index}
+                aria-label={title}
+                value={item.name}
+                placeholder={hint}
+                maxLength={1500}
+                required={!!item.date || resources.some((r) => r.trim())}
+                pattern=".*\S.*"
+                onChange={(e) => replace({ name: e.target.value })}
+              />
+              {(item.name || rows.length > 1 || item.date || resources.length > 0) && (
+                <button type="button" aria-label={'Remove ' + title} onClick={() => save(remaining)}>
+                  <X size={15} />
+                </button>
+              )}
+            </div>
+            {dated && (
+              <div className="pref-date">
+                <span id={id + index}>Target date</span>
+                <DateTimePicker
+                  labelId={id + index}
+                  mode="date"
+                  placeholder="Choose date"
+                  value={item.date || ''}
+                  displayFormat="MMM d, yyyy"
+                  onChange={(date) => replace({ date })}
+                />
+              </div>
+            )}
+            {skill && (item.name || resources.length > 0) && (
+              <>
+                {resources.map((resource, r) => (
+                  <div className="pref-line" key={r}>
+                    <Link2 size={15} />
+                    <input
+                      autoFocus={!resource}
+                      aria-label={title + ' resource ' + (r + 1)}
+                      value={resource}
+                      maxLength={1500}
+                      placeholder="Book, course or link"
+                      onChange={(e) =>
+                        replace({ resources: resources.map((v, j) => (j === r ? e.target.value : v)) })
+                      }
+                    />
+                    <button
+                      type="button"
+                      aria-label={'Remove resource ' + (r + 1)}
+                      onClick={() => replace({ resources: resources.filter((_, j) => j !== r) })}
+                    >
+                      <X size={15} />
+                    </button>
+                  </div>
+                ))}
+                <div className="pref-actions">
+                  <button
+                    type="button"
+                    disabled={resources.length >= 100}
+                    onClick={() => replace({ resources: [...resources, ''] })}
+                  >
+                    <Plus size={14} />
+                    Add resource
+                  </button>
+                  {destination && (
+                    <button
+                      type="button"
+                      disabled={!item.name.trim() || entries(values, destination).length >= 100}
+                      onClick={() => {
+                        const target = entries(values, destination).filter(
+                          (entry) => entry.name || entry.resources?.length,
+                        )
+                        update({ [field]: remaining, [destination]: [...target, item] })
+                        focusEntry(destination, target.length)
+                      }}
+                    >
+                      {destination === 'courses' ? (
+                        <>
+                          Start course <ArrowRight size={14} />
+                        </>
+                      ) : (
+                        <>
+                          <Check size={14} />
+                          Mark complete
+                        </>
+                      )}
+                    </button>
+                  )}
+                </div>
+              </>
+            )}
+          </div>
+        )
+      })}
+      <button
+        className="pref-add"
+        type="button"
+        aria-label={'Add to ' + label}
+        disabled={!rows.at(-1)?.name.trim() || rows.length >= 100}
+        onClick={() => {
+          save([...rows, { name: '' }])
+          focusEntry(field, rows.length)
+        }}
+      >
+        <Plus size={14} />
+        Add {noun}
+      </button>
+    </section>
+  )
+}
+
+export function Fields({ step, values, update }: Props & { step: number }) {
+  if (step === 0)
+    return (
+      <>
+        <label className="pref-group">
+          Preferred name
+          <input
+            placeholder="Your name"
+            maxLength={1500}
+            value={String(values.name || '')}
+            onChange={(e) => update({ name: e.target.value })}
+          />
+        </label>
+        <Choice
+          label="Occupation"
+          options={occupations}
+          selected={values.occupation ? [String(values.occupation)] : []}
+          change={(selected) => update({ occupation: selected[0] || '' })}
+        />
+        <Choice
+          multiple
+          label="Areas of interest"
+          options={interests}
+          selected={entries(values, 'interests').map((item) => item.name)}
+          change={(selected) => update({ interests: selected.map((name) => ({ name })) })}
+        />
+      </>
+    )
+  if (step === 2) return <Routine values={values} update={update} />
+  return (
+    <>
+      {step === 3 && (
+        <section className="pref-block">
+          <h3>Task reminders</h3>
+          <p>Check in while a task is running.</p>
+          <div className="pref-interval" role="group" aria-label="Task check-in interval">
+            {['5', '10', '15', '30'].map((minutes) => (
+              <button
+                key={minutes}
+                type="button"
+                aria-pressed={(values.reminderMinutes || '15') === minutes}
+                onClick={() => update({ reminderMinutes: minutes })}
+              >
+                {minutes} min
+              </button>
+            ))}
+          </div>
+        </section>
+      )}
+      {step === 4 && (
+        <p>
+          Start a course to move a skill into progress. Mark it complete to keep it with your current skills.
+        </p>
+      )}
+      {sections[step].fields.map(([field, label, hint]) => {
+        if (field === 'reminderMinutes') return null
+        if (field === 'resources')
+          return values.resources ? (
+            <p key={field}>
+              {label}: {String(values.resources)}
+            </p>
+          ) : null
+        return <ItemList key={field} {...{ field, label, hint, values, update }} />
+      })}
+    </>
+  )
+}

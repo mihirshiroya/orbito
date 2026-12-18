@@ -531,6 +531,7 @@ function AppSidebar() {
               {outletItems.map(({ label, path, icon: Icon }) => (
                 <li key={path}>
                   <NavLink
+                    data-tour={label}
                     to={path}
                     onClick={() => setMobileOpen(false)}
                     title={collapsed ? label : undefined}

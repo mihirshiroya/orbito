@@ -7,7 +7,6 @@ import { AppDialog, AppDialogButton } from "./app-dialog"
 import {
   useTaskStore,
   taskSpentSeconds,
-  CHECK_INTERVAL_MS,
   RESPONSE_WINDOW_MS,
 } from "../../store/slices/taskSlice"
 import { IS_DESKTOP } from "../../lib/api-origin"
@@ -39,7 +38,7 @@ import { isTauri, listen } from "../../desktop/tauri"
 const USE_SYSTEM_OVERLAY = IS_DESKTOP && isTauri()
 
 export function ActivityDialog() {
-  const { timer, tasks, workspaces, confirmActive, holdTask } = useTaskStore()
+  const { timer, checkIntervalMs, tasks, workspaces, confirmActive, holdTask } = useTaskStore()
   const [overlayFailed, setOverlayFailed] = useState(false)
 
   const open = timer.phase === "running" && timer.isStale && !!timer.taskId
@@ -84,11 +83,11 @@ export function ActivityDialog() {
       )
       return
     }
-    const fireAt = (lastCheckTime ?? now) + CHECK_INTERVAL_MS
+    const fireAt = (lastCheckTime ?? now) + checkIntervalMs
     scheduleCheckin({ ...base, deadline: fireAt + RESPONSE_WINDOW_MS }, fireAt).catch(() =>
       setOverlayFailed(true),
     )
-  }, [showOverlay, running, isStale, lastCheckTime, taskId, taskTitle, workspaceLabel, deadline])
+  }, [showOverlay, running, isStale, lastCheckTime, checkIntervalMs, taskId, taskTitle, workspaceLabel, deadline])
 
   useEffect(() => {
     if (!USE_SYSTEM_OVERLAY) return

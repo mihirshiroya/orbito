@@ -2,8 +2,10 @@ package api
 
 import (
 	"context"
+	"encoding/json"
 	"net/http"
 	"strings"
+	"time"
 
 	"github.com/jackc/pgx/v5"
 	"productivity/internal/compat"
@@ -12,7 +14,43 @@ import (
 	"productivity/internal/reqctx"
 )
 
-const preferenceFields = " name occupation interests shortGoal shortDate longGoal longDate career financial learning personal milestones weekdayWake weekdaySleep weekdayWork weekdayStudy weekendWake weekendSleep weekendWork weekendStudy habits build reduce commitments skills acquire courses resources personality assistance reminders accountability "
+const preferenceFields = " name occupation interests shortGoal shortDate longGoal longDate career financial learning personal milestones weekdayWake weekdaySleep weekdayWork weekdayStudy weekendWake weekendSleep weekendWork weekendStudy habits build reduce commitments skills acquire courses resources personality assistance reminders accountability reminderMinutes "
+
+// Old clients stored free text. New clients can replace one list at a time.
+type preferenceItem struct {
+	Name      string   `json:"name"`
+	Date      string   `json:"date,omitempty"`
+	Resources []string `json:"resources,omitempty"`
+}
+
+func preferenceList(key string, raw []byte) ([]preferenceItem, bool) {
+	const lists = " interests shortGoal longGoal career financial learning personal habits build reduce commitments skills acquire courses resources "
+	var items []preferenceItem
+	if !strings.Contains(lists, " "+key+" ") || strings.Contains(key, " ") || json.Unmarshal(raw, &items) != nil || items == nil || len(items) > 100 {
+		return nil, false
+	}
+	for i := range items {
+		item := &items[i]
+		item.Name = strings.TrimSpace(item.Name)
+		if item.Name == "" || len([]rune(item.Name)) > 1500 || strings.ContainsRune(item.Name, 0) || len(item.Resources) > 100 {
+			return nil, false
+		}
+		if item.Date != "" {
+			if _, err := time.Parse(time.DateOnly, item.Date); err != nil || (key != "shortGoal" && key != "longGoal") {
+				return nil, false
+			}
+		}
+		if len(item.Resources) > 0 && key != "skills" && key != "acquire" && key != "courses" {
+			return nil, false
+		}
+		for _, r := range item.Resources {
+			if strings.TrimSpace(r) == "" || len([]rune(r)) > 1500 || strings.ContainsRune(r, 0) {
+				return nil, false
+			}
+		}
+	}
+	return items, true
+}
 
 func (s *Server) preferences(w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
@@ -20,7 +58,7 @@ func (s *Server) preferences(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Cache-Control", "no-store")
 	var row pgx.Row
 	if r.Method == http.MethodPatch {
-		patch := map[string]string{}
+		patch := map[string]any{}
 		finish := false
 		body := httpx.BodyFrom(r)
 		for k, raw := range body {
@@ -29,23 +67,42 @@ func (s *Server) preferences(w http.ResponseWriter, r *http.Request) {
 				continue
 			}
 			v, ok := body.String(k)
-			if !ok || k == "" || strings.Contains(k, " ") || !strings.Contains(preferenceFields, " "+k+" ") || len([]rune(v)) > 1500 || strings.ContainsRune(v, 0) {
+			if !ok {
+				items, valid := preferenceList(k, raw)
+				if !valid {
+					httpx.Fail(w, 400, "Invalid preference list")
+					return
+				}
+				patch[k] = items
+				continue
+			}
+			if k == "reminderMinutes" && v != "5" && v != "10" && v != "15" && v != "30" {
+				httpx.Fail(w, 400, "Invalid reminder interval")
+				return
+			}
+			if k == "" || strings.Contains(k, " ") || !strings.Contains(preferenceFields, " "+k+" ") || len([]rune(v)) > 1500 || strings.ContainsRune(v, 0) {
 				httpx.Fail(w, 400, "Invalid preference field")
 				return
 			}
 			patch[k] = strings.TrimSpace(v)
 		}
-		row = s.db.QueryRow(ctx, `UPDATE users SET preferences = preferences || $2::jsonb, "onboardingComplete" = "onboardingComplete" OR $3 WHERE id=$1 RETURNING preferences,"onboardingComplete"`, userID, patch, finish)
+		// Lock before reading the old flag so only one completion can launch the tour.
+		row = s.db.QueryRow(ctx, `WITH prior AS (
+    SELECT id, "onboardingComplete" AS done FROM users WHERE id=$1 FOR UPDATE
+  ) UPDATE users u SET preferences=u.preferences || $2::jsonb,
+    "onboardingComplete"=prior.done OR $3
+    FROM prior WHERE u.id=prior.id
+    RETURNING u.preferences,u."onboardingComplete",($3 AND NOT prior.done)`, userID, patch, finish)
 	} else {
-		row = s.db.QueryRow(ctx, `SELECT preferences,"onboardingComplete" FROM users WHERE id=$1`, userID)
+		row = s.db.QueryRow(ctx, `SELECT preferences,"onboardingComplete",false FROM users WHERE id=$1`, userID)
 	}
-	var fields map[string]string
-	var complete bool
-	if err := row.Scan(&fields, &complete); err != nil {
+	var fields map[string]any
+	var complete, firstCompletion bool
+	if err := row.Scan(&fields, &complete, &firstCompletion); err != nil {
 		s.taskServerError(w, err)
 		return
 	}
-	httpx.JSON(w, 200, httpx.M{"fields": fields, "onboardingComplete": complete})
+	httpx.JSON(w, 200, httpx.M{"fields": fields, "onboardingComplete": complete, "firstCompletion": firstCompletion})
 }
 
 func dayActive(ctx context.Context, q database.Querier, userID string) (bool, error) {

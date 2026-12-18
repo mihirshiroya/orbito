@@ -83,6 +83,9 @@ importers:
       dompurify:
         specifier: ^3.4.17
         version: 3.4.17
+      driver.js:
+        specifier: ^1.14.0
+        version: 1.14.0
       formik:
         specifier: ^2.4.6
         version: 2.4.9(@types/react@19.3.0)(react@19.3.1)
@@ -1937,6 +1940,9 @@ packages:
 
   dompurify@3.4.17:
     resolution: {integrity: sha512-B/pSlYVHQ58kqISD/yDjuJ1yfzI34m1gF4lAod2bwSRhiN4K5Cl3H8Af7hqB2PmTL911tdEudnnXn5FnhRoz0w==}
+
+  driver.js@1.14.0:
+    resolution: {integrity: sha512-BnCFuNU8QO2rrYiDra43Ortx6D6chqMvEMF1q3fWQfsC3xNyCX4T1P1vZDTXTxGdtcXh2v5r11hxSpNLF3DJVw==}
 
   dunder-proto@1.0.1:
     resolution: {integrity: sha512-KIN/nDJBQRcXw0MLVhZE9iQHmG68qAVIBg9CqmUYjmQIhgij9U5MFvrqkUL5FbtyyzZuOeOt0zdeRe4UY7ct+A==}
@@ -5027,6 +5033,8 @@ snapshots:
   dompurify@3.4.17:
     optionalDependencies:
       '@types/trusted-types': 2.0.7
+
+  driver.js@1.14.0: {}
 
   dunder-proto@1.0.1:
     dependencies:

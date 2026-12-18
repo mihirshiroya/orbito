@@ -441,6 +441,7 @@ export type TaskPatch = Partial<
 export type LoadStatus = "idle" | "loading" | "succeeded" | "failed"
 
 export interface TaskSliceState {
+  checkIntervalMs?: number
   dayActive: boolean
   tasks: Task[]
   workspaces: Workspace[]
@@ -605,6 +606,9 @@ const taskSlice = createSlice({
   initialState,
 
   reducers: {
+    checkIntervalChanged: (state, { payload }: PayloadAction<number>) => {
+      state.checkIntervalMs = [5, 10, 15, 30].includes(payload) ? payload * 60_000 : CHECK_INTERVAL_MS
+    },
     dayChanged: (state, action: PayloadAction<boolean>) => {
       state.dayActive = action.payload
       if (!action.payload) {
@@ -770,9 +774,10 @@ const taskSlice = createSlice({
         return
       }
 
-      if (!state.timer.isStale && now - state.timer.lastCheckTime >= CHECK_INTERVAL_MS) {
+      const interval = state.checkIntervalMs ?? CHECK_INTERVAL_MS
+      if (!state.timer.isStale && now - state.timer.lastCheckTime >= interval) {
         state.timer.isStale = true
-        state.timer.checkDeadline = state.timer.lastCheckTime + CHECK_INTERVAL_MS + RESPONSE_WINDOW_MS
+        state.timer.checkDeadline = state.timer.lastCheckTime + interval + RESPONSE_WINDOW_MS
       }
     },
 
@@ -879,6 +884,7 @@ export const {
   timerUpdated,
   timerCleared,
   timerTick,
+  checkIntervalChanged,
   pendingAdd,
   pendingRemove,
   dayChanged,
@@ -1398,6 +1404,7 @@ export function useTaskStore() {
   const status = useSelector(selectTasksStatus)
   const error = useSelector(selectTasksError)
   const pendingIds = useSelector(selectPendingIds)
+  const checkIntervalMs = useSelector((state: TasksRootState) => state.tasks.checkIntervalMs ?? CHECK_INTERVAL_MS)
   const dayActive = useSelector((state: TasksRootState) => state.tasks.dayActive)
   const hasActiveTask = useSelector(selectHasInProgressTask)
 
@@ -1415,6 +1422,7 @@ export function useTaskStore() {
     error,
     pendingIds,
     dayActive,
+    checkIntervalMs,
     hasActiveTask,
     clearError,
 

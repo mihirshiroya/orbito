@@ -15,9 +15,22 @@ func TestIntegrationPreferencesAndDay(t *testing.T) {
 	if dig(read(user).body, "onboardingComplete") != false {
 		t.Fatal("new account should see onboarding")
 	}
-	h.expect(h.do("PATCH", "/api/preferences", user, map[string]any{"occupation": "Student", "onboardingComplete": true}), 200, "onboard")
+	first := h.expect(h.do("PATCH", "/api/preferences", user, map[string]any{"occupation": "Student", "onboardingComplete": true}), 200, "onboard")
 	h.expect(h.do("PATCH", "/api/preferences", user, map[string]any{"personality": "Friendly"}), 200, "edit")
+	again := h.expect(h.do("PATCH", "/api/preferences", user, map[string]any{
+		"onboardingComplete": true, "reminderMinutes": "10",
+		"courses":   []preferenceItem{{Name: "Go", Resources: []string{"Go tour"}}},
+		"shortGoal": []preferenceItem{{Name: "Practice", Date: "2027-01-02"}, {Name: "Read"}},
+	}), 200, "lists")
+	if dig(first.body, "firstCompletion") != true || dig(again.body, "firstCompletion") != false {
+		t.Fatal("tour should only run once")
+	}
+	h.expect(h.do("PATCH", "/api/preferences", user, map[string]any{"reminderMinutes": "0"}), 400, "bad interval")
+	h.expect(h.do("PATCH", "/api/preferences", user, map[string]any{"longGoal": []preferenceItem{{Name: "Plan", Date: "bad"}}}), 400, "bad date")
 	prefs := read(user)
+	if len(dig(prefs.body, "fields", "shortGoal").([]any)) != 2 || str(prefs.body, "fields", "reminderMinutes") != "10" {
+		t.Fatal("lost preferences")
+	}
 	if dig(prefs.body, "onboardingComplete") != true || str(prefs.body, "fields", "occupation") != "Student" || str(read(other).body, "fields", "occupation") != "" {
 		t.Fatal("preferences did not persist privately")
 	}
