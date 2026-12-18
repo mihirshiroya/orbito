@@ -124,9 +124,7 @@ export function Preferences({ onboarding = false }: { onboarding?: boolean }) {
             aria-valuenow={step + 1}
             aria-valuemax={sections.length}
           >
-            {sections.map((s, i) => (
-              <span key={s.title} data-active={i <= step} />
-            ))}
+            <span style={{ width: ((step+1)/sections.length)*100+'%' }} />
           </div>
         </>
       )}

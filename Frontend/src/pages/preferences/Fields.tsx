@@ -273,6 +273,30 @@ export function Fields({ step, values, update }: Props & { step: number }) {
         />
       </>
     )
+  if (step === 5) {
+    const options: Record<string, string[]> = {
+      personality: ['Friendly', 'Professional', 'Strict'],
+      assistance: ['Proactive', 'On demand'],
+      reminders: ['Never', 'Weekly', 'Daily', 'Twice a day', 'Hourly'],
+    }
+    return sections[step].fields.map(([key, label]) => (
+      <fieldset key={key}>
+        <legend className="mb-2 font-semibold">{label}</legend>
+        <div className="pref-actions pref-ai">
+          {['', ...options[key]].map((option) => (
+            <button
+              type="button"
+              key={option}
+              aria-pressed={(values[key] || '') === option}
+              onClick={() => update({ [key]: option })}
+            >
+              {option || 'No preference'}
+            </button>
+          ))}
+        </div>
+      </fieldset>
+    ))
+  }
   if (step === 2) return <Routine values={values} update={update} />
   return (
     <>

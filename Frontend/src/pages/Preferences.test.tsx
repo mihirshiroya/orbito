@@ -59,7 +59,7 @@ it('accepts blank steps and keeps answers across steps', async () => {
   fireEvent.click(await screen.findByLabelText('Occupation'))
   fireEvent.click(screen.getByText('Student'))
   expect(screen.queryByLabelText('Jump to step')).toBeNull()
-  for (let i = 0; i < 4; i++) fireEvent.click(screen.getByText('Continue'))
+  for (let i = 0; i < 5; i++) fireEvent.click(screen.getByText('Continue'))
   fireEvent.click(screen.getByText('Finish setup'))
   await screen.findByText('Student')
   expect(api.patch).toHaveBeenCalledWith('/preferences', { occupation: 'Student', onboardingComplete: true })
@@ -96,6 +96,8 @@ it('keeps independent goals and moves learning resources with each skill', async
   fill('Skills to acquire 1 resource 1', 'Etudes')
   click('Start course')
   click('Mark complete')
+  click('Continue')
+  click('Friendly')
   click('Finish setup')
   await screen.findByText('Piano · Etudes')
   expect(api.patch).toHaveBeenCalledWith(
@@ -103,6 +105,7 @@ it('keeps independent goals and moves learning resources with each skill', async
     expect.objectContaining({
       interests: [{ name: 'Design' }, { name: 'Music' }],
       shortGoal: [{ name: 'Practice' }, { name: 'Perform' }],
+      personality: 'Friendly',
       reminderMinutes: '10',
       acquire: [],
       courses: [],

@@ -186,6 +186,7 @@ func (s *Server) Routes() http.Handler {
 		r.Use(taskLimit, s.authenticate, s.cache.InvalidateOn(cache.NS("tasks"), cache.NS("workspaces"), cache.NS("analytics")), s.notifyTimer)
 		r.Post("/day/start", s.setDay(true))
 		r.Post("/day/end", s.setDay(false))
+		r.Post("/day/habits", s.saveHabitReview)
 		cached := s.cache.Response(cache.NS("tasks"), 120*time.Second)
 
 		r.With(cached).Get("/", s.getTasks)

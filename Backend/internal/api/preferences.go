@@ -26,7 +26,7 @@ type preferenceItem struct {
 func preferenceList(key string, raw []byte) ([]preferenceItem, bool) {
 	const lists = " interests shortGoal longGoal career financial learning personal habits build reduce commitments skills acquire courses resources "
 	var items []preferenceItem
-	if !strings.Contains(lists, " "+key+" ") || strings.Contains(key, " ") || json.Unmarshal(raw, &items) != nil || items == nil || len(items) > 100 {
+	if !strings.Contains(lists, " "+key+" ") || strings.Contains(key, " ") || json.Unmarshal(raw, &items) != nil || items == nil || (key != "habits" && len(items) > 100) {
 		return nil, false
 	}
 	for i := range items {
@@ -102,6 +102,7 @@ func (s *Server) preferences(w http.ResponseWriter, r *http.Request) {
 		s.taskServerError(w, err)
 		return
 	}
+	delete(fields, "_habitReview")
 	httpx.JSON(w, 200, httpx.M{"fields": fields, "onboardingComplete": complete, "firstCompletion": firstCompletion})
 }
 
@@ -173,6 +174,16 @@ func (s *Server) setDay(active bool) http.HandlerFunc {
 			if err != nil {
 				return err
 			}
+			var fields map[string]json.RawMessage
+			if err := tx.QueryRow(ctx, `SELECT preferences FROM users WHERE id=$1`, userID).Scan(&fields); err != nil {
+				return err
+			}
+			habits, patch := reviewHabits(fields, key, nil)
+			if _, err := tx.Exec(ctx, `UPDATE users SET preferences=preferences || $2::jsonb WHERE id=$1`, userID, patch); err != nil {
+				return err
+			}
+			result["habits"] = habits
+			result["day"] = key
 			result["completed"] = completed
 			result["tasks"] = tasks
 			result["seconds"] = total

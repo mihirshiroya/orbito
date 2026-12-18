@@ -144,7 +144,18 @@ export function Time({
   const ref = useRef<HTMLButtonElement>(null)
   const [open, setOpen] = useState(false)
   const [draft, setDraft] = useState('')
-  const [hour, minute] = draft.split(':')
+  const [minutes, setMinutes] = useState(false)
+  const [hour, minute] = draft.split(':').map(Number)
+  const pad = (n: number) => String(n).padStart(2, '0')
+  const setTime = (h: number, m: number) => setDraft(pad(h) + ':' + pad(m))
+  const angle = minutes ? minute * 6 : hour * 30
+  function choose(n: number) {
+    if (minutes) setTime(hour, n)
+    else {
+      setTime((n % 12) + (hour >= 12 ? 12 : 0), minute)
+      setMinutes(true)
+    }
+  }
   function apply(time: string) {
     change(time)
     setOpen(false)
@@ -160,6 +171,7 @@ export function Time({
         aria-expanded={open}
         aria-haspopup="dialog"
         onClick={() => {
+          setMinutes(false)
           setDraft(value || '09:00')
           setOpen(!open)
         }}
@@ -176,24 +188,64 @@ export function Time({
       >
         <div role="dialog" aria-label={label}>
           <strong>{label}</strong>
-          <div className="pref-pair">
-            {[24, 60].map((count, index) => (
-              <label key={count}>
-                {index ? 'Minute' : 'Hour'}
-                <select
-                  aria-label={index ? 'Minute' : 'Hour'}
-                  autoFocus={!index}
-                  value={index ? minute : hour}
-                  onChange={(e) =>
-                    setDraft(index ? hour + ':' + e.target.value : e.target.value + ':' + minute)
-                  }
-                >
-                  {Array.from({ length: count }, (_, n) => (
-                    <option key={n}>{String(n).padStart(2, '0')}</option>
-                  ))}
-                </select>
-              </label>
+          <div className="clock-readout">
+            <button
+              type="button"
+              autoFocus
+              aria-label="Hour"
+              aria-pressed={!minutes}
+              onClick={() => setMinutes(false)}
+            >
+              {pad(hour % 12 || 12)}
+            </button>
+            :
+            <button type="button" aria-label="Minute" aria-pressed={minutes} onClick={() => setMinutes(true)}>
+              {pad(minute)}
+            </button>
+            {['AM', 'PM'].map((period, i) => (
+              <button
+                key={period}
+                type="button"
+                aria-pressed={Math.floor(hour / 12) === i}
+                onClick={() => setTime((hour % 12) + i * 12, minute)}
+              >
+                {period}
+              </button>
             ))}
+          </div>
+          <div className="clock-face">
+            <span style={{ transform: 'rotate(' + angle + 'deg)' }} />
+            {Array.from({ length: 12 }, (_, i) => {
+              const n = minutes ? i * 5 : i || 12
+              const theta = (i * Math.PI) / 6
+              return (
+                <button
+                  type="button"
+                  key={i}
+                  aria-pressed={minutes ? minute === n : (hour % 12 || 12) === n}
+                  style={{ left: 50 + 39 * Math.sin(theta) + '%', top: 50 - 39 * Math.cos(theta) + '%' }}
+                  onClick={() => choose(n)}
+                >
+                  {minutes ? pad(n) : n}
+                </button>
+              )
+            })}
+            <div>
+              <button
+                type="button"
+                aria-label="Decrease time"
+                onClick={() => (minutes ? choose((minute + 59) % 60) : setTime((hour + 23) % 24, minute))}
+              >
+                −
+              </button>
+              <button
+                type="button"
+                aria-label="Increase time"
+                onClick={() => (minutes ? choose((minute + 1) % 60) : setTime((hour + 1) % 24, minute))}
+              >
+                +
+              </button>
+            </div>
           </div>
           <div className="pref-pair">
             <button type="button" onClick={() => apply('')}>

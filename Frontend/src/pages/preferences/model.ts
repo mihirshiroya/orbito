@@ -61,6 +61,15 @@ export const sections: Section[] = [
       ['resources', 'Previous learning resources'],
     ],
   },
+  {
+    title: 'AI companion preferences',
+    tip: 'Choose how you want your companion to support you.',
+    fields: [
+      ['personality', 'Personality'],
+      ['assistance', 'Assistance'],
+      ['reminders', 'Reminder frequency'],
+    ],
+  },
 ]
 
 export function entries(values: Values, key: string): Entry[] {

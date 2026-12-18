@@ -1,4 +1,4 @@
-import { useEffect, useId, useMemo, useState, type MouseEvent as ReactMouseEvent } from 'react'
+import { useEffect, useMemo, useState, type MouseEvent as ReactMouseEvent } from 'react'
 import {
   NavLink,
   Outlet,
@@ -13,8 +13,10 @@ import {
   Home,
   KanbanSquare,
   Menu,
-  PanelLeft,
-  PanelLeftClose,
+  ChevronsLeft,
+  ChevronsRight,
+  ChevronDown,
+  CircleHelp,
   Pencil,
   Plus,
   CalendarDays,
@@ -22,7 +24,6 @@ import {
   Trash2,
   X,
   LogOut,
-  type LucideIcon,
 } from 'lucide-react'
 import { cn } from '../lib/utills'
 import { IS_DESKTOP } from '../lib/api-origin'
@@ -115,44 +116,6 @@ const getInitialCollapsed = (): boolean => {
   }
 }
 
-function WorkspaceNavIcon({ icon: Icon, active = false }: { icon: LucideIcon; active?: boolean }) {
-  const gradientId = useId()
-
-  return (
-    <span className="workspace-nav-icon grid size-6 shrink-0 place-items-center" aria-hidden="true">
-      <Icon
-        className="size-[18px] shrink-0"
-        strokeWidth={active ? 1.9 : 1}
-        stroke={active ? `url("#${gradientId}") currentColor` : 'currentColor'}
-      >
-        {active && (
-          <defs>
-            <linearGradient
-              id={gradientId}
-              className="workspace-nav-metal"
-              gradientUnits="userSpaceOnUse"
-              x1="2"
-              y1="3"
-              x2="22"
-              y2="20"
-            >
-              <stop offset="0%" />
-              <stop offset="25%" />
-              <stop offset="50%" />
-              <stop offset="75%" />
-              <stop offset="100%" />
-            </linearGradient>
-          </defs>
-        )}
-      </Icon>
-    </span>
-  )
-}
-
-/* -------------------------------------------------------------------------- */
-/* App Sidebar                                                                */
-/* -------------------------------------------------------------------------- */
-
 function AppSidebar() {
   const location = useLocation()
   const navigate = useNavigate()
@@ -174,6 +137,21 @@ function AppSidebar() {
   /* UI state                                                                 */
   /* ------------------------------------------------------------------------ */
 
+  const user = useAppSelector(state => state.auth.user)
+  const name = [user?.firstName, user?.lastName].filter(Boolean).join(' ')
+  const initials = ((user?.firstName?.[0] || '') + (user?.lastName?.[0] || '')).toUpperCase()
+  const tasks = useAppSelector(state => state.tasks.tasks)
+  const counts = useMemo(() => {
+    const totals = new Map<string, number>()
+    for (const task of tasks) {
+      if (task.status === 'COMPLETED') continue
+      totals.set(task.workspaceId, (totals.get(task.workspaceId) || 0) + 1)
+    }
+    return totals
+  }, [tasks])
+  const [planningOpen, setPlanningOpen] = useState(true)
+  const [projectsOpen, setProjectsOpen] = useState(true)
+  const [helpOpen, setHelpOpen] = useState(false)
   const [mobileOpen, setMobileOpen] = useState(false)
   const [collapsed, setCollapsed] = useState(getInitialCollapsed)
   const [query] = useState('')
@@ -293,11 +271,12 @@ function AppSidebar() {
   /* Navigation classes                                                       */
   /* ------------------------------------------------------------------------ */
 
-  const hideWhenCollapsed = collapsed ? 'md:hidden' : ''
+  const compact = collapsed && !mobileOpen
+  const hideWhenCollapsed = compact ? 'md:hidden' : ''
 
   const linkClass = cn(
     'workspace-nav-link group flex w-full min-w-0 items-center gap-2.5 px-2.5',
-    collapsed && 'md:justify-center md:px-0',
+    compact && 'md:justify-center md:px-0',
   )
 
   const titleClass = cn('min-w-0 flex-1 truncate text-left !font-inter', hideWhenCollapsed)
@@ -395,6 +374,18 @@ function AppSidebar() {
       setSaving(false)
     }
   }
+  function navItem({label, path, icon: Icon}: (typeof outletItems)[number]) {
+    return (
+      <li key={path}>
+        <NavLink data-tour={label} to={path} className={linkClass} aria-label={label}
+          title={compact ? label : undefined} onClick={() => setMobileOpen(false)}>
+          <Icon size={19} />
+          <span className={titleClass}>{label}</span>
+        </NavLink>
+      </li>
+    )
+  }
+
   const { daySwitch, daySummary } = useDayControl()
   const profileMenuItemClass =
     'cursor-pointer gap-2.5 px-2.5 py-2 text-sm transition-colors focus:bg-muted data-[variant=destructive]:focus:bg-muted'
@@ -423,7 +414,7 @@ function AppSidebar() {
           'grid h-full min-h-0 overflow-hidden transition-[grid-template-columns] duration-300 ease-in-out',
           collapsed
             ? 'md:grid-cols-[68px_minmax(0,1fr)]'
-            : 'md:grid-cols-[240px_minmax(0,1fr)]',
+            : 'md:grid-cols-[264px_minmax(0,1fr)]',
         )}
       >
         {/* ================================================================== */}
@@ -431,9 +422,12 @@ function AppSidebar() {
         {/* ================================================================== */}
 
         <aside
+          data-compact={compact}
           className={cn(
-            'workspace-sidebar group/sidebar fixed inset-y-0 left-0 z-30 flex h-dvh w-[248px] max-w-[85vw] flex-col border-r border-soft bg-[var(--sidebar-bg)]',
+            'workspace-sidebar group/sidebar fixed inset-y-0 left-0 z-30 flex h-dvh w-[272px] max-w-[85vw] flex-col border-r border-soft bg-[var(--sidebar-bg)]',
             'transition-transform duration-300 ease-in-out',
+            // Keep the drawer above the floating timer, but below open dialogs.
+            mobileOpen && !projectDialog && !deleteProject && !helpOpen && 'max-md:z-[10000]',
             mobileOpen ? 'translate-x-0' : '-translate-x-full',
             'md:relative md:inset-auto md:z-auto md:h-full md:min-h-0 md:w-full md:max-w-none md:translate-x-0',
           )}
@@ -442,7 +436,7 @@ function AppSidebar() {
           <div
             data-tauri-drag-region
             className={cn(
-              'flex h-16 shrink-0 items-center gap-2 border-b border-soft px-3',
+              'sidebar-brand-row flex h-16 shrink-0 items-center gap-2 px-3',
               collapsed && 'md:px-1',
             )}
           >
@@ -493,7 +487,7 @@ function AppSidebar() {
                 collapsed && 'md:hidden',
               )}
             >
-              <PanelLeftClose className="size-[18px] text-secondary" />
+              <ChevronsLeft className="size-[18px] text-secondary" />
             </button>
 
             {/* Mobile close */}
@@ -524,44 +518,33 @@ function AppSidebar() {
                     title="Expand sidebar"
                     className={linkClass}
                   >
-                    <WorkspaceNavIcon icon={PanelLeft} />
+                    <ChevronsRight size={18} />
                   </button>
                 </li>
               )}
-              {outletItems.map(({ label, path, icon: Icon }) => (
-                <li key={path}>
-                  <NavLink
-                    data-tour={label}
-                    to={path}
-                    onClick={() => setMobileOpen(false)}
-                    title={collapsed ? label : undefined}
-                    className={linkClass}
-                  >
-                    {({ isActive }) => (
-                      <>
-                        <WorkspaceNavIcon icon={Icon} active={isActive} />
-                        <span className={titleClass}>{label}</span>
-                      </>
-                    )}
-                  </NavLink>
-                </li>
-              ))}
+              {outletItems.slice(0, 2).map(navItem)}
             </ul>
 
-            {/* Workspaces header */}
-            <div
-              className={cn(
-                'mt-3 mb-1 flex items-center justify-between border-t border-soft px-2.5 pt-2',
-                collapsed && 'md:justify-center md:px-0',
-              )}
-            >
-              <h2 className={cn('app-section-title workspace-nav-heading', hideWhenCollapsed)}>Workspaces</h2>
+            {!compact && <button type="button" className="sidebar-section" aria-expanded={planningOpen}
+              onClick={() => setPlanningOpen(!planningOpen)}>
+              Planning <ChevronDown size={15} />
+            </button>}
+            {(planningOpen || compact) && (
+              <ul className="sidebar-tree flex flex-col gap-1">
+                {outletItems.slice(2).map(navItem)}
+              </ul>
+            )}
 
+            <div className="sidebar-section-row">
+              {!compact && <button type="button" className="sidebar-section" aria-expanded={projectsOpen}
+                onClick={() => setProjectsOpen(!projectsOpen)}>
+                Workspaces <ChevronDown size={15} />
+              </button>}
               <button
                 type="button"
                 aria-label="Create project"
                 title="Create project"
-                onClick={() => setProjectDialog({ mode: 'create' })}
+                onClick={() => {setProjectsOpen(true); setProjectDialog({ mode: 'create' })}}
                 className="grid size-7 place-items-center rounded text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
               >
                 <Plus className="size-3.5 stroke-2" />
@@ -569,79 +552,69 @@ function AppSidebar() {
             </div>
 
             {/* Workspace list */}
-            {filteredProjects.length === 0 ? (
-              !collapsed && (
-                <div className="workspace-compact-empty">
-                  No workspaces yet
-                </div>
-              )
-            ) : (
+            {(projectsOpen || compact) && (
               <ul className="flex flex-col gap-1">
-                {filteredProjects.map((project) => {
-                const ProjectIcon =
-                  FOLDER_ICONS[project.icon] ??
-                  FOLDER_ICONS[DEFAULT_APPEARANCE.icon]
-                const tint = FOLDER_TINTS[normalizeTint(project.tint)]
-
-                return (
-                  <li key={project.id}>
-                    <NavLink
-                      to={project.path}
-                      onClick={() => setMobileOpen(false)}
-                      title={collapsed ? project.label : undefined}
-                      className={linkClass}
-                      style={({ isActive }) => ({
-                        color: isActive ? tint.fg : undefined,
-                      })}
-                    >
-                      {({ isActive }) => (
-                        <>
-                          <WorkspaceNavIcon icon={ProjectIcon} active={isActive} />
-
-                          <span
-                            className={cn(
-                              titleClass,
-                              isActive ? 'text-primary' : 'text-muted-foreground',
-                            )}
-                          >
-                            {project.label}
-                          </span>
-
-                          {/* Edit / Delete */}
-                          <span
-                            className={cn(
-                              'hidden shrink-0 items-center gap-0.5 group-hover:flex',
-                              collapsed && '!hidden',
-                            )}
-                          >
-                            <button
-                              type="button"
-                              aria-label={`Edit ${project.label}`}
-                              onClick={(event) => handleEditClick(event, project)}
-                              className="grid size-6 place-items-center rounded-md text-primary transition-colors hover:bg-accent hover:!text-foreground"
-                            >
-                              <Pencil className="size-3.5" />
-                            </button>
-
-                            <button
-                              type="button"
-                              aria-label={`Delete ${project.label}`}
-                              onClick={(event) => handleDeleteClick(event, project)}
-                              className="grid size-6 place-items-center rounded-md text-red-500 transition-colors hover:bg-destructive/10 hover:!text-destructive"
-                            >
-                              <Trash2 className="size-3.5" />
-                            </button>
-                          </span>
-                        </>
-                      )}
-                    </NavLink>
+                {!filteredProjects.length && !compact && (
+                  <li>
+                    <button type="button" className={linkClass} onClick={() => setProjectDialog({mode:'create'})}>
+                      <span className="sidebar-tile"><Plus size={15} /></span> New workspace
+                    </button>
                   </li>
-                )
+                )}
+                {filteredProjects.map(project => {
+                  const ProjectIcon = FOLDER_ICONS[project.icon] ?? FOLDER_ICONS[DEFAULT_APPEARANCE.icon]
+                  const tint = FOLDER_TINTS[normalizeTint(project.tint)]
+                  const count = counts.get(project.id)
+                  return (
+                    <li className="sidebar-project" key={project.id}>
+                      <NavLink to={project.path} onClick={() => setMobileOpen(false)}
+                        aria-label={project.label} title={project.label} className={linkClass}>
+                        <span className="sidebar-tile" style={{backgroundColor:tint.fg}}>
+                          <ProjectIcon size={15} strokeWidth={1.8} />
+                        </span>
+                        <span className={titleClass}>{project.label}</span>
+                        {!compact && !!count && <span className="sidebar-count" title="Open tasks">{count}</span>}
+                      </NavLink>
+                      {!compact && <div className="sidebar-actions">
+                        <button type="button" aria-label={`Edit ${project.label}`} onClick={event => handleEditClick(event,project)}>
+                          <Pencil size={14} />
+                        </button>
+                        <button type="button" aria-label={`Delete ${project.label}`} onClick={event => handleDeleteClick(event,project)}>
+                          <Trash2 size={14} />
+                        </button>
+                      </div>}
+                    </li>
+                  )
                 })}
               </ul>
             )}
+            <div className="sidebar-utilities">
+              <button type="button" className={linkClass} aria-label="Help Center" title="Help Center" onClick={() => setHelpOpen(true)}>
+                <CircleHelp size={19}/><span className={titleClass}>Help Center</span>
+              </button>
+              <NavLink className={linkClass} to="/preferences" aria-label="Preferences" title="Preferences" onClick={() => setMobileOpen(false)}>
+                <Settings size={19}/><span className={titleClass}>Preferences</span>
+              </NavLink>
+            </div>
           </nav>
+          <div className="sidebar-account">
+            <NavLink to="/profile" onClick={() => setMobileOpen(false)} aria-label="View profile" title={name}>
+              {user?.avatar ? <img src={user.avatar} alt="" /> : <span className="sidebar-initials">{initials || '?'}</span>}
+              {!compact && <span className="min-w-0">
+                <strong className="block truncate">{name || 'Your profile'}</strong>
+                <span className="block truncate">{user?.email}</span>
+              </span>}
+            </NavLink>
+          </div>
         </aside>
+
+        <AppDialog open={helpOpen} title="Help Center" onClose={() => setHelpOpen(false)}>
+          <div className="space-y-4 text-sm">
+            <p><strong className="block">Create a workspace</strong>Use the plus beside Workspaces to name a project and choose its color and icon.</p>
+            <p><strong className="block">Plan your day</strong>Add tasks in Kanban and schedule them in Calendar. The number beside each workspace counts its open tasks.</p>
+            <p><strong className="block">Track focus time</strong>Start your day from the top-right profile menu, then start a task. Open Session to review your time.</p>
+          </div>
+        </AppDialog>
 
         {/* Mobile overlay */}
         {mobileOpen && (
