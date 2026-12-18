@@ -13,7 +13,7 @@ function appearanceAt(pathname: string) {
 describe('workspace appearance boundary', () => {
   it.each([
     '/overview', '/notes', '/Notes', '/notes/folder-1', '/notes/folder-1/edit',
-    '/Calender', '/session', '/kanban', '/projects/workspace-1', '/profile',
+    '/Calender', '/session', '/kanban', '/projects/workspace-1', '/profile', '/preferences',
     '/settings/desktop', '/account/profile', '/account/security', '/admin',
     '/admin/users', '/admin/users/user-1',
   ])('applies the internal theme on %s', (pathname) => {
@@ -21,7 +21,7 @@ describe('workspace appearance boundary', () => {
   })
 
   it.each([
-    '/', '/login', '/register', '/forgot-password', '/reset-password',
+    '/', '/login', '/onboarding', '/register', '/forgot-password', '/reset-password',
     '/verify-email', '/auth/success', '/overview-public', '/unknown',
   ])('leaves the public/auth appearance untouched on %s', (pathname) => {
     expect(appearanceAt(pathname)).toBe('')

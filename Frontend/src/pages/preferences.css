@@ -1,4 +1,3 @@
-.pref-setup { height:100dvh; overflow:auto; background:var(--color-background); padding:clamp(24px,6vw,72px) 5vw; }
 .pref-page { max-width:1040px; margin:auto; color:var(--color-text-primary); font:14px/1.5 var(--font-inter,sans-serif); }
 .pref-page :is(header,footer,button,.pref-steps,.pref-steps label) { display:flex; align-items:center; gap:8px; }
 .pref-page :is(header,.pref-steps) { justify-content:space-between; }
@@ -48,3 +47,36 @@
   .pref-grid :is(input,select,textarea) { font-size:16px; }
 }
 @media(max-width:460px) { .pref-grid { grid-template-columns:minmax(0,1fr); } }
+
+.pref-setup { height:100dvh; overflow:auto; }
+.pref-setup .auth-card { width:min(86%, 500px); }
+.pref-setup .pref-page {
+  --color-text-primary:var(--auth-ink);
+  --color-text-secondary:var(--auth-muted);
+  --color-primary:var(--auth-ink);
+  --color-border:var(--auth-line);
+  --color-background:var(--auth-paper);
+  --color-surface-soft:var(--auth-accent);
+}
+.pref-setup .pref-layout { display:block; margin-top:18px; }
+.pref-setup .pref-steps { margin:0; font-size:12px; }
+.pref-setup .pref-steps label { font-size:12px; text-decoration:none; }
+.pref-setup progress { height:3px; border-radius:0; }
+.pref-setup .pref-grid { gap:14px; min-inline-size:0; }
+.pref-setup .pref-grid label { font-size:12px; font-weight:600; }
+.pref-setup .pref-grid :is(input, select, textarea) {
+  border-radius:0; min-height:38px; padding:8px 11px; font-size:13px;
+  box-shadow:inset 0 0 0 1px #f7f7f7;
+}
+.pref-setup .pref-grid :is(input, textarea)::placeholder { color:var(--auth-muted); }
+.pref-setup .pref-page footer { border:0; padding:0; margin:0; }
+.pref-setup .auth-footer button { color:var(--auth-ink); font-size:12px; cursor:pointer; text-decoration:underline; text-underline-offset:3px; }
+.pref-setup .auth-form-panel { padding-block:32px; }
+@media(max-width:1050px) {
+  .pref-setup .pref-grid { grid-template-columns:minmax(0,1fr); }
+}
+@media(max-width:767px) {
+  .pref-setup .auth-card { width:100%; max-width:460px; padding:24px 16px; }
+  .pref-setup .auth-form-frame { padding:16px; }
+  .pref-setup .pref-grid :is(input, select, textarea) { font-size:16px; }
+}

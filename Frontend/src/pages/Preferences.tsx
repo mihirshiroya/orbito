@@ -2,6 +2,7 @@ import { useState, type ReactNode } from 'react'
 import { Navigate, useNavigate } from 'react-router-dom'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { ArrowLeft, ArrowRight, ChevronDown, Pencil } from 'lucide-react'
+import AuthLayout, { authOutlineButton, authPrimaryButton } from '../components/Ui/auth-Layout'
 import api from '../api/config'
 import { useAppSelector } from '../store'
 import { RobotHead } from '../components/Ui/robot-head'
@@ -110,16 +111,15 @@ export function Preferences({ onboarding = false }: { onboarding?: boolean }) {
     : 'Loading preferences…'}</div>
   if (onboarding && query.data.onboardingComplete) return <Navigate replace to="/overview" />
 
-  return <div className={onboarding ? 'pref-setup' : 'dashboard-joined dashboard-preferences'}>
+  const content = (
     <div className="pref-page">
-      <header className={onboarding ? "pref-heading" : "workspace-page-heading"}>
-        <h1>{onboarding ? 'Welcome to Orbito' : 'Preferences'}</h1>
-        {!onboarding && !section && <p>Add as much or as little as you like. You can change any answer here.</p>}
-        {onboarding && <button disabled={saving} onClick={() => save(true)}>Skip setup</button>}
-      </header>
+      {!onboarding && <header className="workspace-page-heading">
+        <h1>Preferences</h1>
+        {!section && <p>Add as much or as little as you like. You can change any answer here.</p>}
+      </header>}
       {onboarding && <>
         <div className="pref-steps">
-          <span>{section.title}</span>
+          <span>Getting started</span>
           <label>Step {step+1} of {sections.length} <ChevronDown size={15}/>
             <select aria-label="Jump to step" value={step} disabled={saving} onChange={e => jump(Number(e.target.value))}>
               {sections.map((s,i) => <option value={i} key={s.title}>{i+1}. {s.title}</option>)}
@@ -147,14 +147,14 @@ export function Preferences({ onboarding = false }: { onboarding?: boolean }) {
           {error && <p className="text-red-500" role="alert">{error}</p>}
           <footer>
             {!onboarding ? <button type="button" disabled={saving} onClick={() => {setDraft({}); jump(-1)}}>Cancel</button>
-            : step > 0 && <button type="button" disabled={saving} onClick={() => jump(step-1)}><ArrowLeft size={15}/> Back</button>}
-            <button className="pref-next" disabled={saving}>{saving ? 'Saving…' : !onboarding ? 'Save changes' : last ? 'Finish setup' : 'Continue'} <ArrowRight size={16}/></button>
+            : step > 0 && <button type="button" className={authOutlineButton} disabled={saving} onClick={() => jump(step-1)}><ArrowLeft size={15}/> Back</button>}
+            <button className={onboarding ? authPrimaryButton : "pref-next"} disabled={saving}>{saving ? 'Saving…' : !onboarding ? 'Save changes' : last ? 'Finish setup' : 'Continue'} <ArrowRight size={16}/></button>
           </footer>
         </form>
-        <aside>
+        {!onboarding && <aside>
           <RobotHead size={138} state={last ? 'happy' : 'idle'} followCursor />
           <p>{section.tip}</p>
-        </aside>
+        </aside>}
       </div> : <>
         <div className="pref-list">{sections.map((s,i) => {
           const filled = s.fields.filter(([key]) => fields[key])
@@ -168,5 +168,23 @@ export function Preferences({ onboarding = false }: { onboarding?: boolean }) {
         })}</div>
       </>}
     </div>
+  )
+
+  if (!onboarding) return <div className="dashboard-joined dashboard-preferences">{content}</div>
+
+  return <div className="pref-setup">
+    <AuthLayout
+      eyebrow="Welcome to Orbito"
+      headline="Make Orbito your own"
+      points={[
+        'Choose what you want to work towards',
+        'Fit your plans around your routine',
+        'Change your answers in Preferences anytime',
+      ]}
+      title={section.title}
+      footer={<button type="button" disabled={saving} onClick={() => save(true)}>Skip setup</button>}
+    >
+      {content}
+    </AuthLayout>
   </div>
 }

@@ -8,10 +8,11 @@ import { OnboardingGate, Preferences } from './Preferences'
 const api = vi.hoisted(() => ({ get: vi.fn(), patch: vi.fn() }))
 vi.mock('../api/config', () => ({ default: api }))
 vi.mock('../store', () => ({ useAppSelector: () => 'user' }))
-vi.mock('../components/Ui/robot-head', () => ({ RobotHead: () => null }))
-afterEach(() => {cleanup(); vi.clearAllMocks()})
+vi.mock('../components/Ui/robot-head', () => ({ RobotHead: () => <span>Companion</span> }))
+afterEach(() => {cleanup(); vi.clearAllMocks(); vi.unstubAllGlobals()})
 
 function mount(complete = false) {
+  vi.stubGlobal('matchMedia', () => ({ matches: false, addEventListener: vi.fn(), removeEventListener: vi.fn() }))
   api.get.mockResolvedValue({ data: { fields: {}, onboardingComplete: complete } })
   api.patch.mockImplementation(async (_url, patch) => ({
     data: { fields: patch, onboardingComplete: true }
@@ -29,6 +30,8 @@ function mount(complete = false) {
 it('allows skipping the entire setup without storing draft answers', async () => {
   mount()
   fireEvent.change(await screen.findByLabelText('Preferred name'), { target: { value: 'Draft' } })
+  expect(screen.getByLabelText('Preferred name').closest('.auth-form-frame')).toBeTruthy()
+  expect(screen.queryByText('Companion')).toBeNull()
   fireEvent.click(screen.getByText('Skip setup'))
   await screen.findByText('Preferences')
   expect(api.patch).toHaveBeenCalledWith('/preferences', { onboardingComplete: true })
