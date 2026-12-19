@@ -6,7 +6,7 @@ Set TEST_DATABASE_URL exclusively to a disposable local PostgreSQL URL. Leave TE
 
 ## Automated baseline
 
-- 13 mobile unit tests cover calendar dates, reminder intervals, server event chunks, read deduplication, cache isolation, route files, credential boundaries, skills and color contrast.
+- 15 mobile unit tests cover calendar dates, reminder intervals, server event chunks, read deduplication, cache isolation, route files, credential boundaries, skills, build configuration and color contrast.
 - Five local client integration suites cover access denial and isolation, registration and returning sessions, task scheduling and timer events, daily habit review, Markdown edits and stale preference conflicts.
 - 104 existing web tests passed. The desktop Vite build succeeded with a large-chunk warning. This did not package or launch Tauri.
 

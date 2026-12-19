@@ -2,9 +2,29 @@
   "expo": {
     "name": "Orbito",
     "slug": "orbito",
+    "version": "0.1.0",
     "platforms": ["android", "ios"],
-    "plugins": ["expo-router","expo-secure-store"],
+    "icon": "./assets/orbito.png",
+    "plugins": [
+      "expo-router",
+      "expo-secure-store",
+      ["expo-splash-screen", {
+        "image": "./assets/orbito.png",
+        "imageWidth": 84,
+        "backgroundColor": "#F5F9FA",
+        "dark": { "backgroundColor": "#0D0D0D" }
+      }]
+    ],
     "scheme": "orbito",
-    "ios": { "supportsTablet": true }
+    "ios": { "supportsTablet": true, "bundleIdentifier": "com.mihirshiroya.orbito" },
+    "android": {
+      "package": "com.mihirshiroya.orbito",
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/foreground.png",
+        "backgroundColor": "#F5F9FA"
+      },
+      "allowBackup": false,
+      "blockedPermissions": ["android.permission.SYSTEM_ALERT_WINDOW","android.permission.VIBRATE","android.permission.RECORD_AUDIO","android.permission.READ_EXTERNAL_STORAGE","android.permission.WRITE_EXTERNAL_STORAGE"]
+    }
   }
 }

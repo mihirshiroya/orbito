@@ -42,6 +42,8 @@ Scope follows the supplied plan below. Only existing Orbito features are in scop
 
 - [x] 14.1 — 13 unit tests and 5 client integration suites against disposable local PostgreSQL passed. 104 web tests and the desktop web build passed. Native device checks remain.
 
+- [x] 15.1 — EAS profiles, splash, icons and permissions. Both JS exports and Android and iOS prebuilds passed. Signing, device validation and distribution remain open.
+
 ## Verification log
 
 - Phase 1 complete. Checked route inventory against Go registrations and mapped the React routes and desktop shell in the audit.
