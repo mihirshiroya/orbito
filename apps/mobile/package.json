@@ -10,7 +10,8 @@
     "sync-brand": "node scripts/sync-brand.mjs",
     "test:local": "node --test scripts/local-api.test.mjs",
     "test": "node --test scripts/build-config.test.mjs scripts/cache.test.mjs scripts/calendar.test.mjs scripts/checkin.test.mjs scripts/events.test.mjs scripts/requests.test.mjs scripts/routes.test.mjs scripts/security.test.mjs scripts/skills.test.mjs scripts/theme.test.mjs",
-    "test:integration": "cd ../../Backend && go test -tags mobileintegration -run TestMobileClient -count=1 ./internal/api"
+    "test:integration": "cd ../../Backend && go test -tags mobileintegration -run TestMobileClient -count=1 ./internal/api",
+    "test:ui": "jest --runInBand"
   },
   "dependencies": {
     "@expo-google-fonts/inter": "^0.4.3",
@@ -32,8 +33,13 @@
     "react-native-svg": "15.15.3"
   },
   "devDependencies": {
+    "@testing-library/react-native": "^13.3.3",
+    "@types/jest": "^29.5.14",
     "@types/react": "~19.2.2",
+    "jest": "^29.7.0",
+    "jest-expo": "~55.0.22",
     "prettier": "^3.6.2",
+    "react-test-renderer": "^19.2.0",
     "typescript": "~5.9.2"
   }
 }

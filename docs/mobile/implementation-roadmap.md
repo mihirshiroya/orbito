@@ -44,6 +44,8 @@ Scope follows the supplied plan below. Only existing Orbito features are in scop
 
 - [x] 15.1 — EAS profiles, splash, icons and permissions. Both JS exports and Android and iOS prebuilds passed. Signing, device validation and distribution remain open.
 
+- [x] 14.2 — Six React Native form and session tests passed including the full onboarding sequence, concurrent refresh and logout.
+
 ## Verification log
 
 - Phase 1 complete. Checked route inventory against Go registrations and mapped the React routes and desktop shell in the audit.
