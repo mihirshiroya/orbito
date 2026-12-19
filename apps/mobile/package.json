@@ -11,12 +11,15 @@
     "test:local": "node --test scripts/local-api.test.mjs"
   },
   "dependencies": {
+    "@expo-google-fonts/inter": "^0.4.3",
+    "@expo-google-fonts/outfit": "^0.4.3",
     "expo": "~55.0.32",
     "expo-constants": "~55.0.17",
     "expo-font": "~55.0.8",
     "expo-linking": "~55.0.17",
     "expo-router": "~55.0.18",
     "expo-status-bar": "~55.0.6",
+    "lucide-react-native": "^1.94.0",
     "react": "19.2.0",
     "react-dom": "19.2.0",
     "react-native": "0.83.10",
