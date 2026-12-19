@@ -29,3 +29,7 @@ Expo Router maps orbito://overview, orbito://kanban, orbito://notes and orbito:/
 Set EXPO_PUBLIC_API_URL to the Go API origin without /api. In local development the emulator defaults described above are automatic. Release builds require an explicitly configured HTTPS origin. The same email/password endpoints serve web and native users. Access tokens remain in memory and SecureStore holds the rotating refresh token per server. Sign out removes local credentials even if server revocation cannot be reached. Login links with a reset token can use orbito://login?token=… in development. Existing reset emails continue to open the web flow. Google browser redirects currently go to CLIENT_URL, so native Google sign-in remains deferred pending an authorized native callback.
 
 Run node --test scripts/session.test.mjs against a disposable local database to verify account lifecycle and returning-user onboarding. Native builds require the complete repository because Metro consumes the existing pure preferences model. Routine times use 24-hour text and goal dates use YYYY-MM-DD. Test secure storage, keyboard, account recovery and platform links on devices before release.
+
+## Workspace testing
+
+Use TEST_API_PORT for the session and board tests when running a dedicated local Go API. Run node --test scripts/board.test.mjs with disposable test data. The server enforces day activation, completion thresholds, session exclusivity and habit streak rules. Mobile counts only uncommitted seconds since the active session started and reloads board data on app resume.

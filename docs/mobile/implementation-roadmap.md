@@ -20,6 +20,8 @@ Scope follows the supplied plan below. Only existing Orbito features are in scop
 
 - [x] 8A — Dashboard, activity, weekly focus chart and profile editing. Verified against local PostgreSQL and both bundle targets.
 
+- [x] 8B.1 — Workspace creation, Kanban task creation, server focus transitions, day summary and habit review. Local integration and strict type checks passed.
+
 ## Verification log
 
 - Phase 1 complete. Checked route inventory against Go registrations and mapped the React routes and desktop shell in the audit.

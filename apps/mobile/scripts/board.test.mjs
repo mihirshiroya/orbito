@@ -1,0 +1,40 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { randomUUID } from 'node:crypto'
+import { createApi } from '../src/api.ts'
+const api = createApi(
+  'http://127.0.0.1:' + Number(process.env.TEST_API_PORT || 5000),
+  true,
+)
+test('workspace, focus session and end-day habit check', async () => {
+  const { accessToken: t, refreshToken } = await api.login(
+    {
+      firstName: 'Local',
+      lastName: 'Mobile',
+      email: randomUUID() + '@example.com',
+      password: randomUUID() + 'Za1!',
+    },
+    true,
+  )
+  await api.preferences(t, { build: [{ name: 'Reading' }] }, true)
+  await api.newWorkspace(t, 'Personal')
+  const ws = (await api.board(t)).workspaces[0]
+  assert.equal(ws.name, 'Personal')
+  await api.startDay(t)
+  const task = await api.newTask(t, ws.id, 'Read', 0)
+  assert.equal(
+    (await api.taskAction(t, task.id, 'start')).status,
+    'IN_PROGRESS',
+  )
+  assert.equal((await api.board(t)).activeSession.taskId, task.id)
+  await api.taskAction(t, task.id, 'hold')
+  assert.equal(
+    (await api.taskAction(t, task.id, 'complete')).status,
+    'COMPLETED',
+  )
+  const review = await api.endDay(t)
+  assert.ok(review.completed.includes('Read'))
+  await api.habits(t, review.day, [review.habits[0].id])
+  assert.equal((await api.preferences(t)).habitStreaks.build[0], 1)
+  await api.logout(refreshToken)
+})

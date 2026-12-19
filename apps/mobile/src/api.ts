@@ -3,6 +3,34 @@ import type {
   Streaks,
 } from '../../../Frontend/src/pages/preferences/model'
 
+export type Task = {
+  id: string
+  title: string
+  workspaceId: string
+  status: string
+  spentSeconds: number
+  plannedDurationSeconds: number
+  deadlineDate: number | null
+}
+export type Board = {
+  tasks: Task[]
+  workspaces: { id: string; name: string }[]
+  dayActive: boolean
+  activeSession: { taskId: string; startedAt: number; committedSeconds: number } | null
+}
+export type Review = {
+  day: string
+  habits: {
+    id: string
+    name: string
+    checked: boolean
+    count: number
+    group: string
+  }[]
+  seconds: number
+  sessions: number
+  completed: string[]
+}
 export type Dashboard = {
   metrics: {
     key: string
@@ -85,6 +113,48 @@ export function createApi(origin: string, development = false) {
   }
 
   return {
+    board: (token: string) => request<Board>('/api/tasks', token),
+    newWorkspace: (token: string, name: string) =>
+      request('/api/workspaces', token, { name }, 'POST'),
+    newTask: (
+      token: string,
+      workspaceId: string,
+      title: string,
+      minutes: number,
+    ) =>
+      request<Task>(
+        '/api/tasks',
+        token,
+        { workspaceId, title, plannedDurationSeconds: minutes * 60 },
+        'POST',
+      ),
+    taskAction: (
+      token: string,
+      id: string,
+      action: 'start' | 'hold' | 'complete',
+    ) =>
+      request<Task>(
+        '/api/tasks/' + encodeURIComponent(id) + '/' + action,
+        token,
+        {},
+        'POST',
+      ),
+    startDay: (token: string) =>
+      request('/api/tasks/day/start', token, {}, 'POST'),
+    endDay: (token: string) =>
+      request<Review>(
+        '/api/tasks/day/end?tz=' + new Date().getTimezoneOffset(),
+        token,
+        {},
+        'POST',
+      ),
+    habits: (token: string, day: string, checked: string[]) =>
+      request(
+        '/api/tasks/day/habits?tz=' + new Date().getTimezoneOffset(),
+        token,
+        { day, checked },
+        'POST',
+      ),
     dashboard: async (token: string) =>
       (
         await request<{ data: Dashboard }>(
