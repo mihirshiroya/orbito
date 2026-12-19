@@ -21,6 +21,25 @@ test('workspace, focus session and end-day habit check', async () => {
   await api.newWorkspace(t, 'Personal')
   const ws = (await api.board(t)).workspaces[0]
   assert.equal(ws.name, 'Personal')
+  const second = (await api.newWorkspace(t, 'Other')).data.workspace
+  await api.workspaceDetails(t, second.id, {
+    name: 'Reading',
+    description: 'Books',
+  })
+  const disposable = await api.newTask(t, ws.id, 'Temporary', 5)
+  const changed = await api.editTask(t, disposable.id, {
+    title: 'Another',
+    priority: 'HIGH',
+    workspaceId: second.id,
+    plannedDurationSeconds: 600,
+    description: 'Content',
+  })
+  assert.equal(changed.priority, 'HIGH')
+  assert.equal(changed.workspaceId, second.id)
+  assert.equal(changed.plannedDurationSeconds, 600)
+  await api.removeTask(t, disposable.id)
+  await api.removeWorkspace(t, second.id)
+  assert.equal((await api.board(t)).tasks.length, 0)
   await api.startDay(t)
   const task = await api.newTask(t, ws.id, 'Read', 0)
   const stream = await fetch(api.timerUrl, {

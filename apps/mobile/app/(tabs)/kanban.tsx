@@ -1,4 +1,5 @@
-import {useBoardRefresh} from '../../src/monitor'
+import { router } from 'expo-router'
+import { useBoardRefresh } from '../../src/monitor'
 import { useState, useEffect } from 'react'
 import { Pressable, ScrollView, View } from 'react-native'
 import type { Board, Task, Review } from '../../src/api'
@@ -217,7 +218,10 @@ function Workspace() {
             disabled={pending || offline || !name.trim()}
             onPress={async () => {
               if (
-                await mutate((token) => api!.newWorkspace(token, name.trim()))
+                await mutate(async (token) => {
+                  const result = await api!.newWorkspace(token, name.trim())
+                  select(result.data.workspace.id)
+                })
               ) {
                 setName('')
                 adding(false)
@@ -228,6 +232,15 @@ function Workspace() {
       )}
       {current && (
         <>
+          <Action
+            title="Workspace settings"
+            onPress={() =>
+              router.push({
+                pathname: '/details',
+                params: { workspaceId: current.id },
+              })
+            }
+          />
           <Action
             title={creating ? 'Cancel' : 'Add task'}
             onPress={() => create(!creating)}
@@ -283,6 +296,21 @@ function Workspace() {
                         <Body>
                           Due {new Date(task.deadlineDate).toLocaleDateString()}
                         </Body>
+                      )}
+                      <Body>{task.priority.toLowerCase()} priority</Body>
+                      {task.description ? (
+                        <Body>{task.description}</Body>
+                      ) : null}
+                      {status !== 'COMPLETED' && (
+                        <Action
+                          title="Edit task"
+                          onPress={() =>
+                            router.push({
+                              pathname: '/details',
+                              params: { taskId: task.id },
+                            })
+                          }
+                        />
                       )}
                       <Time task={task} active={active} />
                       {status !== 'COMPLETED' && (

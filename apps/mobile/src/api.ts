@@ -15,7 +15,11 @@ type Block = {
 type Section = Named & { content: Block[] }
 type Topic = Named & { subtopics: Section[] }
 type Note = { folder: Folder; doc: { topics: Topic[] } }
+export type Workspace = { id: string; name: string; description: string | null }
 export type Task = {
+  description: string
+  priority: string
+  updatedAt: number
   id: string
   title: string
   workspaceId: string
@@ -27,7 +31,7 @@ export type Task = {
 }
 export type Board = {
   tasks: Task[]
-  workspaces: { id: string; name: string }[]
+  workspaces: Workspace[]
   dayActive: boolean
   activeSession: {
     taskId: string
@@ -146,6 +150,7 @@ export function createApi(origin: string, development = false) {
         },
         body: body && JSON.stringify(body),
       })
+      if (response.status === 204 && method === 'DELETE') return undefined as T
       const data = await response.json().catch(() => null)
       if (!response.ok || !data || data.success === false) {
         throw new ApiError(
@@ -240,7 +245,58 @@ export function createApi(origin: string, development = false) {
       ),
     board: (token: string) => request<Board>('/api/tasks', token),
     newWorkspace: (token: string, name: string) =>
-      request('/api/workspaces', token, { name }, 'POST'),
+      request<{ data: { workspace: Workspace } }>(
+        '/api/workspaces',
+        token,
+        { name },
+        'POST',
+      ),
+    workspaceDetails: (
+      token: string,
+      id: string,
+      changes: { name: string; description: string },
+    ) =>
+      request(
+        '/api/workspaces/' + encodeURIComponent(id),
+        token,
+        changes,
+        'PATCH',
+      ),
+    removeWorkspace: (token: string, id: string) =>
+      request(
+        '/api/workspaces/' + encodeURIComponent(id),
+        token,
+        undefined,
+        'DELETE',
+      ),
+    editTask: (
+      token: string,
+      id: string,
+      patch: Partial<
+        Pick<
+          Task,
+          | 'title'
+          | 'description'
+          | 'plannedDurationSeconds'
+          | 'priority'
+          | 'workspaceId'
+          | 'deadlineDate'
+        >
+      >,
+    ) =>
+      request<Task>(
+        '/api/tasks/' + encodeURIComponent(id),
+        token,
+        patch,
+        'PATCH',
+      ),
+    removeTask: (token: string, id: string) =>
+      request<void>(
+        '/api/tasks/' + encodeURIComponent(id),
+        token,
+        undefined,
+        'DELETE',
+      ),
     newTask: (
       token: string,
       workspaceId: string,

@@ -46,6 +46,8 @@ Scope follows the supplied plan below. Only existing Orbito features are in scop
 
 - [x] 14.2 — Six React Native form and session tests passed including the full onboarding sequence, concurrent refresh and logout.
 
+- [x] 8B.5 — Edit workspace details, task priority, deadlines, descriptions, planned time and workspace assignment. Verified deletion confirmation, edits and local database cleanup.
+
 ## Verification log
 
 - Phase 1 complete. Checked route inventory against Go registrations and mapped the React routes and desktop shell in the audit.
