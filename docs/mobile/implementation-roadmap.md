@@ -38,6 +38,8 @@ Scope follows the supplied plan below. Only existing Orbito features are in scop
 
 - [x] 12.1 — Virtualized note folders and shared concurrent reads scoped by credential. Request-count tests and TypeScript passed.
 
+- [x] 13.1 — Credential isolation, reset token validation, refresh rejection handling and dependency review. Three security tests passed. Dependency and device checks remain open.
+
 ## Verification log
 
 - Phase 1 complete. Checked route inventory against Go registrations and mapped the React routes and desktop shell in the audit.

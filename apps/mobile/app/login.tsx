@@ -1,3 +1,4 @@
+import { resetToken } from '../src/security'
 import { useState } from 'react'
 import { useLocalSearchParams } from 'expo-router'
 import {
@@ -13,7 +14,7 @@ import {
 import { api, useSession } from '../src/session'
 
 export default function Login() {
-  const { token } = useLocalSearchParams<{ token?: string }>()
+  const token = resetToken(useLocalSearchParams().token)
   const [mode, setMode] = useState(token ? 'reset' : 'login')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')

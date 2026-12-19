@@ -1,3 +1,4 @@
+import { credentialKey, rejectedRefresh } from './security'
 import { SessionCache } from './cache'
 import {
   createContext,
@@ -23,7 +24,7 @@ const origin =
   process.env.EXPO_PUBLIC_API_URL ||
   (__DEV__ ? 'http://' + local + ':5000' : '')
 export const api = origin ? createApi(origin, __DEV__) : null
-const key = 'orbito.refresh.' + origin.replace(/[^a-zA-Z0-9]/g, '-')
+const key = credentialKey(origin)
 type Account = { user: User; preferences: Preferences }
 function useSessionState() {
   const [cache] = useState(() => new SessionCache())
@@ -47,11 +48,12 @@ function useSessionState() {
     if (!session.flight)
       session.flight = (async () => {
         const token = await SecureStore.getItemAsync(key)
-        if (!token) throw new ApiError(401, 'Please sign in again')
         try {
+          if (!token) throw new ApiError(401, 'Please sign in again')
           return await store(await api!.refresh(token))
         } catch (e) {
-          if (e instanceof ApiError && [400, 401, 403].includes(e.status)) {
+          if (e instanceof ApiError && rejectedRefresh(e.status)) {
+            session.generation++
             session.access = undefined
             cache.clear()
             setAccount(undefined)
@@ -78,9 +80,10 @@ function useSessionState() {
         generation !== session.generation
       )
         throw e
-      return operation(
-        current === session.access ? await refresh() : session.access,
-      )
+      const access =
+        current === session.access ? await refresh() : session.access
+      if (generation !== session.generation) throw e
+      return operation(access)
     }
   }
   function revision() {
@@ -107,7 +110,7 @@ function useSessionState() {
         await load()
       }
     } catch (e) {
-      if (!(e instanceof ApiError && [400, 401, 403].includes(e.status)))
+      if (!(e instanceof ApiError && rejectedRefresh(e.status)))
         setError(
           'Unable to connect to Orbito. Check your network and server configuration.',
         )
