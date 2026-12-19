@@ -7,7 +7,8 @@
     "start": "expo start",
     "check": "node scripts/sync-brand.mjs --check && tsc --noEmit",
     "bundle": "expo export --platform android --platform ios --max-workers 2",
-    "sync-brand": "node scripts/sync-brand.mjs"
+    "sync-brand": "node scripts/sync-brand.mjs",
+    "test:local": "node --test scripts/local-api.test.mjs"
   },
   "dependencies": {
     "expo": "~55.0.32",

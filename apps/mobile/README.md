@@ -13,3 +13,9 @@ Add libraries when their existing Orbito features migrate. Use SecureStore for r
 Keep routes in app, native modules in src and build tools in scripts. Frontend, Frontend/src-tauri and Backend retain their existing build roots. Use the mobile lockfile in this directory. The repository root has a separate dependency graph.
 
 Frontend owns the brand. Run npm run sync-brand after changing its CSS palette or SVG mark. Commit src/brand.json with those edits. Checking the snapshot from the full checkout catches drift while native bundling requires neither a web build nor a CSS loader. Add shared domain code only as consumers migrate.
+
+## Local PostgreSQL validation
+
+Run Orbito's existing Go API on port 5000 with a disposable local PostgreSQL database and test mail configuration. Run npm run test:local with Node 24. Each run creates two local accounts and uses three rate-limited auth requests. The script uses loopback only and never deletes records. Do not run it against a production-backed local proxy.
+
+The native adapter uses access tokens and omits browser cookies. For Android emulators the host alias is 10.0.2.2. For iOS simulators use 127.0.0.1. Local HTTP is limited to development mode. Hosted integration requires an HTTPS API origin. Never put DATABASE_URL or keys in an Expo environment. Native transport and cookie behavior still need device testing.
