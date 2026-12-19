@@ -51,3 +51,41 @@ func TestIntegrationPreferencesAndDay(t *testing.T) {
 	}
 	h.expect(h.do("POST", "/api/timer/start", user, nil), http.StatusConflict, "resume disabled")
 }
+
+func TestIntegrationGoalsAndSkills(t *testing.T) {
+	h := newHarness(t)
+	user := h.register("preference-progress")
+	for _, key := range []string{"shortGoal", "longGoal", "career", "financial", "learning", "personal"} {
+		h.expect(h.do("PATCH", "/api/preferences", user, map[string]any{
+			key: []preferenceItem{{Name: "Goal", Date: "2028-02-29", Completed: true}, {Name: "Other"}},
+		}), 200, "complete goal")
+	}
+	for _, key := range []string{"skills", "courses", "acquire"} {
+		h.expect(h.do("PATCH", "/api/preferences", user, map[string]any{
+			key: []map[string]any{{"name": "Writing", "progress": 42, "resources": []string{"Book"}}, {"name": "Design", "progress": 0}},
+		}), 200, "record skill")
+	}
+	prefs := h.expect(h.do("GET", "/api/preferences", user, nil), 200, "read preferences")
+	for _, key := range []string{"shortGoal", "longGoal", "career", "financial", "learning", "personal"} {
+		goals := dig(prefs.body, "fields", key).([]any)
+		if str(goals[0], "date") != "2028-02-29" || dig(goals[0], "completed") != true || dig(goals[1], "completed") == true {
+			t.Fatal(goals)
+		}
+	}
+	for _, key := range []string{"skills", "acquire", "courses"} {
+		skills := dig(prefs.body, "fields", key).([]any)
+		if num(skills[0], "progress") != 42 || dig(skills[1], "progress") == nil || num(skills[1], "progress") != 0 {
+			t.Fatal(skills)
+		}
+	}
+	for _, invalid := range []map[string]any{
+		{"career": []map[string]any{{"name": "Goal", "date": "2026-02-29"}}},
+		{"build": []map[string]any{{"name": "Walk", "completed": true}}},
+		{"career": []map[string]any{{"name": "Goal", "progress": 90}}},
+		{"skills": []map[string]any{{"name": "Draw", "progress": 101}}},
+		{"courses": []map[string]any{{"name": "Draw", "progress": -1}}},
+		{"acquire": []map[string]any{{"name": "Draw", "progress": 4.4}}},
+	} {
+		h.expect(h.do("PATCH", "/api/preferences", user, invalid), 400, "invalid item")
+	}
+}

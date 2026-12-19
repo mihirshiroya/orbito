@@ -1,25 +1,35 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { Navigate, useNavigate } from 'react-router-dom'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { ArrowLeft, ArrowRight, Pencil } from 'lucide-react'
+import { ArrowLeft, ArrowRight } from 'lucide-react'
 import AuthLayout, { authOutlineButton, authPrimaryButton } from '../components/Ui/auth-Layout'
 import api from '../api/config'
 import { useAppDispatch, useAppSelector } from '../store'
-import { RobotHead } from '../components/Ui/robot-head'
+import { AppDialog, AppDialogButton } from '../components/Ui/app-dialog'
+import { PreferenceList } from './preferences/PreferenceList'
 import './preferences.css'
 
 import { Fields } from './preferences/Fields'
-import { sections, clean, summary, type Values } from './preferences/model'
+import { sections, clean, type Streaks, type Values } from './preferences/model'
 import { ProductTour } from './preferences/ProductTour'
 import { checkIntervalChanged } from '../store/slices/taskSlice'
 
-type Profile = { fields: Values; onboardingComplete: boolean; firstCompletion?: boolean }
+type Profile = {
+  fields: Values
+  habitStreaks?: Streaks
+  onboardingComplete: boolean
+  firstCompletion?: boolean
+}
+
+function localTimeZone() {
+  return { params: { tz: new Date().getTimezoneOffset() } }
+}
 
 function usePreferences() {
   const id = useAppSelector((s) => s.auth.user?.id)
   return useQuery({
     queryKey: ['preferences', id],
-    queryFn: async () => (await api.get<Profile>('/preferences')).data,
+    queryFn: async () => (await api.get<Profile>('/preferences', localTimeZone())).data,
     staleTime: 60_000,
     retry: 1,
     enabled: !!id,
@@ -63,23 +73,49 @@ export function Preferences({ onboarding = false }: { onboarding?: boolean }) {
   const fields = query.data?.fields ?? {}
   const values = { ...fields, ...draft }
 
+  // Re-evaluate a streak at local midnight even when the page stays open.
+  useEffect(() => {
+    if (onboarding) return
+    let timer: number
+    function schedule() {
+      const midnight = new Date()
+      midnight.setHours(24, 0, 1, 0)
+      timer = window.setTimeout(() => {
+        void cache.invalidateQueries({ queryKey: ['preferences', id] })
+        schedule()
+      }, midnight.getTime() - Date.now())
+    }
+    schedule()
+    return () => window.clearTimeout(timer)
+  }, [cache, id, onboarding])
+
   function jump(index: number) {
     setStep(index)
     setError('')
-    if (!onboarding) document.querySelector('#workspace-content')?.scrollTo?.(0, 0)
   }
 
-  async function save(skip = false) {
+  function cancel() {
+    setDraft({})
+    jump(-1)
+  }
+
+  async function save(skip = false, inline?: Values) {
+    if (saving) return
+    if (inline) setDraft(inline)
     setSaving(true)
     setError('')
     try {
-      const patch = onboarding ? { ...(skip ? {} : clean(draft)), onboardingComplete: true } : clean(draft)
-      const { data } = await api.patch<Profile>('/preferences', patch)
+      const patch = onboarding
+        ? { ...(skip ? {} : clean(inline ?? draft)), onboardingComplete: true }
+        : clean(inline ?? draft)
+      await cache.cancelQueries({ queryKey: ['preferences', id] })
+      const { data } = await api.patch<Profile>('/preferences', patch, localTimeZone())
       cache.setQueryData(['preferences', id], { ...data, firstCompletion: !skip && data.firstCompletion })
       setDraft({})
       if (onboarding) navigate('/overview', { replace: true })
       else jump(-1)
     } catch {
+      if (inline) setDraft({})
       setError('Could not save your preferences. Check your connection and try again.')
     } finally {
       setSaving(false)
@@ -100,141 +136,122 @@ export function Preferences({ onboarding = false }: { onboarding?: boolean }) {
     )
   if (onboarding && query.data.onboardingComplete) return <Navigate replace to="/overview" />
 
-  const content = (
-    <div className="pref-page">
-      {!onboarding && (
-        <header className="workspace-page-heading">
-          <h1>Preferences</h1>
-          {!section && <p>Add as much or as little as you like. You can change any answer here.</p>}
-        </header>
-      )}
-      {onboarding && (
-        <>
-          <div className="pref-steps">
-            <span>Getting started</span>
-            <span aria-live="polite">
-              Step {step + 1} of {sections.length}
-            </span>
-          </div>
-          <div
-            className="pref-progress"
-            role="progressbar"
-            aria-label="Setup progress"
-            aria-valuemin={0}
-            aria-valuenow={step + 1}
-            aria-valuemax={sections.length}
-          >
-            {sections.map((item, index) => (
-              <span key={item.title} data-active={index <= step} />
-            ))}
-          </div>
-        </>
-      )}
-      {section ? (
-        <div className="pref-layout">
-          <form
-            key={step}
-            onSubmit={(e) => {
-              e.preventDefault()
-              if (!saving) {
-                if (onboarding && !last) jump(step + 1)
-                else void save()
-              }
-            }}
-          >
-            <h2>{onboarding && step === 0 ? 'Personal information' : section.title}</h2>
-            <div className="pref-scroll">
-              <fieldset className="pref-grid" disabled={saving}>
-                <Fields
-                  step={step}
-                  values={values}
-                  update={(changes) => setDraft((current) => ({ ...current, ...changes }))}
-                />
-              </fieldset>
-            </div>
-            {error && (
-              <p className="text-red-500" role="alert">
-                {error}
-              </p>
-            )}
-            <footer>
-              {!onboarding ? (
-                <button
-                  type="button"
-                  disabled={saving}
-                  onClick={() => {
-                    setDraft({})
-                    jump(-1)
-                  }}
-                >
-                  Cancel
-                </button>
-              ) : (
-                step > 0 && (
-                  <button
-                    type="button"
-                    className={authOutlineButton}
-                    disabled={saving}
-                    onClick={() => jump(step - 1)}
-                  >
-                    <ArrowLeft size={15} /> Back
-                  </button>
-                )
-              )}
-              <button className={onboarding ? authPrimaryButton : 'pref-next'} disabled={saving}>
-                {saving ? 'Saving…' : !onboarding ? 'Save changes' : last ? 'Finish setup' : 'Continue'}{' '}
-                <ArrowRight size={16} />
-              </button>
-            </footer>
-          </form>
-          {!onboarding && (
-            <aside>
-              <RobotHead size={138} state={last ? 'happy' : 'idle'} followCursor />
-              <p>{section.tip}</p>
-            </aside>
-          )}
-        </div>
-      ) : (
-        <>
-          <div className="pref-list">
-            {sections.map((s, i) => {
-              const filled = s.fields.filter(([key]) => summary(fields, key))
-              return (
-                <section key={s.title}>
-                  <header>
-                    <h2>{s.title}</h2>
-                    <button aria-label={'Edit ' + s.title} onClick={() => jump(i)}>
-                      <Pencil size={14} />
-                      {filled.length ? 'Edit' : 'Add'}
-                    </button>
-                  </header>
-                  {filled.length ? (
-                    <dl>
-                      {filled.map(([key, label]) => (
-                        <div key={key}>
-                          <dt>{label}</dt>
-                          <dd>{summary(fields, key)}</dd>
-                        </div>
-                      ))}
-                    </dl>
-                  ) : (
-                    <p>
-                      {s.fields
-                        .slice(0, 3)
-                        .map((f) => f[1])
-                        .join(' · ')}
-                    </p>
-                  )}
-                </section>
-              )
-            })}
-          </div>
-        </>
-      )}
-    </div>
+  const editor = section && (
+    <fieldset className="pref-grid" disabled={saving}>
+      <Fields
+        step={step}
+        values={values}
+        update={(changes) => setDraft((current) => ({ ...current, ...changes }))}
+      />
+    </fieldset>
+  )
+  const message = error && (
+    <p className="text-red-500" role="alert">
+      {error}
+    </p>
   )
 
-  if (!onboarding) return <div className="dashboard-joined dashboard-preferences">{content}</div>
+  if (!onboarding)
+    return (
+      <div className="dashboard-joined dashboard-preferences">
+        <div className="pref-page">
+          <header className="workspace-page-heading">
+            <h1>Preferences</h1>
+          </header>
+          {!section && message}
+          <PreferenceList
+            values={section ? fields : values}
+            streaks={query.data.habitStreaks ?? {}}
+            edit={jump}
+            saving={saving}
+            commit={(changes) => void save(false, changes)}
+          />
+        </div>
+        {section && (
+          <AppDialog
+            open
+            title={section.title}
+            size="lg"
+            onClose={cancel}
+            dismissible={!saving}
+            className="pref-dialog"
+            onSubmit={(event) => {
+              event.preventDefault()
+              if (event.currentTarget.reportValidity()) void save()
+            }}
+            footer={
+              <>
+                <AppDialogButton variant="secondary" disabled={saving} onClick={cancel}>
+                  Cancel
+                </AppDialogButton>
+                <AppDialogButton type="submit" disabled={saving}>
+                  {saving ? 'Saving…' : 'Save changes'}
+                </AppDialogButton>
+              </>
+            }
+          >
+            <div className="pref-page pref-editor">
+              {editor}
+              {message}
+            </div>
+          </AppDialog>
+        )}
+      </div>
+    )
+
+  const content = (
+    <div className="pref-page">
+      <div className="pref-steps">
+        <span>Getting started</span>
+        <span aria-live="polite">
+          Step {step + 1} of {sections.length}
+        </span>
+      </div>
+      <div
+        className="pref-progress"
+        role="progressbar"
+        aria-label="Setup progress"
+        aria-valuemin={0}
+        aria-valuenow={step + 1}
+        aria-valuemax={sections.length}
+      >
+        {sections.map((item, index) => (
+          <span key={item.title} data-active={index <= step} />
+        ))}
+      </div>
+
+      <div className="pref-layout">
+        <form
+          key={step}
+          onSubmit={(event) => {
+            event.preventDefault()
+            if (saving) return
+            if (last) void save()
+            else jump(step + 1)
+          }}
+        >
+          <h2>{step === 0 ? 'Personal information' : section.title}</h2>
+          <div className="pref-scroll">{editor}</div>
+          {message}
+          <footer>
+            {step > 0 && (
+              <button
+                type="button"
+                className={authOutlineButton}
+                disabled={saving}
+                onClick={() => jump(step - 1)}
+              >
+                <ArrowLeft size={15} /> Back
+              </button>
+            )}
+            <button className={authPrimaryButton} disabled={saving}>
+              {saving ? 'Saving…' : last ? 'Finish setup' : 'Continue'} <ArrowRight size={16} />
+            </button>
+          </footer>
+        </form>
+      </div>
+    </div>
+  )
 
   return (
     <div className="pref-setup">

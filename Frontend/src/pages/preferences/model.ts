@@ -1,8 +1,14 @@
-export type Entry = { name: string; date?: string; resources?: string[] }
+export type Entry = {
+  name: string
+  date?: string
+  completed?: boolean
+  resources?: string[]
+  progress?: number
+}
 export type Values = Record<string, string | Entry[]>
 export type Update = (changes: Values) => void
 type Field = [string, string, string?]
-type Section = { title: string; tip: string; fields: Field[] }
+type Section = { title: string; fields: Field[] }
 
 function routine(day: string, label: string): Field[] {
   return [
@@ -16,7 +22,6 @@ function routine(day: string, label: string): Field[] {
 export const sections: Section[] = [
   {
     title: 'Personal identity',
-    tip: 'What do you like to be called? A nickname is fine.',
     fields: [
       ['name', 'Preferred name'],
       ['occupation', 'Occupation'],
@@ -25,7 +30,6 @@ export const sections: Section[] = [
   },
   {
     title: 'Goals and ambitions',
-    tip: 'Give each goal its own target date or group goals by area.',
     fields: [
       ['shortGoal', 'Short-term goals', 'Finish a book'],
       ['longGoal', 'Long-term goals', 'Publish a book'],
@@ -37,12 +41,10 @@ export const sections: Section[] = [
   },
   {
     title: 'Daily routine',
-    tip: 'Set your usual hours for weekdays and weekends.',
     fields: [...routine('weekday', 'Weekday'), ...routine('weekend', 'Weekend')],
   },
   {
     title: 'Habits and behaviours',
-    tip: 'Small changes count. What would you like to do more often?',
     fields: [
       ['habits', 'Existing habits', 'Morning walk'],
       ['build', 'Habits to develop', 'Read before bed'],
@@ -53,7 +55,6 @@ export const sections: Section[] = [
   },
   {
     title: 'Skills and knowledge',
-    tip: 'Start a course when you’re ready. Your resources move with the skill.',
     fields: [
       ['acquire', 'Skills to acquire', 'Public speaking'],
       ['courses', 'Current courses', 'Introduction to statistics'],
@@ -63,7 +64,6 @@ export const sections: Section[] = [
   },
   {
     title: 'AI companion preferences',
-    tip: 'Choose how you want your companion to support you.',
     fields: [
       ['personality', 'Personality'],
       ['assistance', 'Assistance'],
@@ -107,4 +107,36 @@ export function clean(values: Values): Values {
             })),
     ]),
   )
+}
+
+export type Streaks = Record<string, number[]>
+export const skillColumns = sections[4].fields.filter(([key]) => key !== 'resources')
+export function skillProgress(item: Entry, field: string) {
+  return item.progress ?? (field === 'skills' ? 100 : 0)
+}
+
+// Only the explicit "Mark complete" action changes progress during a move.
+export function moveSkill(
+  values: Values,
+  from: string,
+  index: number,
+  to: string,
+  position?: number,
+  complete = false,
+): Values | null {
+  const source = [...entries(values, from)]
+  const [skill] = source.splice(index, 1)
+  if (!skill?.name.trim()) return null
+  if (from === to) {
+    if (position === index) return null
+    source.splice(position ?? source.length, 0, skill)
+    return { [from]: source }
+  }
+  const target = entries(values, to).filter((item) => item.name || item.resources?.length)
+  if (target.length >= 100) return null
+  target.splice(position ?? target.length, 0, {
+    ...skill,
+    progress: complete ? 100 : skillProgress(skill, from),
+  })
+  return { [from]: source, [to]: target }
 }

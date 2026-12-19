@@ -52,6 +52,13 @@ func TestIntegrationHabitReview(t *testing.T) {
 	for i := 0; i < 2; i++ {
 		h.expect(h.do("POST", "/api/tasks/day/habits", u, body), 200, "check")
 	}
+	for _, method := range []string{"GET", "PATCH"} {
+		prefs := h.expect(h.do(method, "/api/preferences?tz=0", u, map[string]any{}), 200, "read streaks")
+		counts := dig(prefs.body, "habitStreaks", "build").([]any)
+		if len(counts) != 1 || counts[0] != float64(1) || dig(prefs.body, "fields", "_habitReview") != nil {
+			t.Fatal(prefs.body)
+		}
+	}
 	saved := dig(end().body, "habits").([]any)[0]
 	if num(saved, "count") != 1 || dig(saved, "checked") != true {
 		t.Fatal(saved)

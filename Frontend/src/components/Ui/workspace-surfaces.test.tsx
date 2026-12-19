@@ -88,21 +88,21 @@ describe('profile achievements', () => {
   })
 })
 
-describe('dotted progress bars', () => {
-  it('uses the precise fill width and marks exact completion', () => {
-    const { rerender } = render(<Progress value={38.5} label="Daily goal progress" size="lg" />)
+describe('progress bars', () => {
+  it.each(['dotted', 'gradient'] as const)('keeps the %s fill precise and clamps its endpoints', (variant) => {
+    const { rerender } = render(<Progress value={38.5} label="Daily goal progress" size="lg" variant={variant} />)
     const bar = screen.getByRole('progressbar', { name: 'Daily goal progress' })
-    const fill = bar.querySelector<HTMLElement>('.app-progress-value')!
+    const fill = bar.querySelector<HTMLElement>(variant === 'gradient' ? '.app-gradient-fill' : '.app-progress-value')!
     expect(fill.style.inlineSize).toBe('38.5%')
     expect(bar.getAttribute('aria-valuenow')).toBe('39')
     expect(bar.hasAttribute('data-complete')).toBe(false)
 
-    rerender(<Progress value={115} label="Daily goal progress" size="lg" />)
+    rerender(<Progress value={115} label="Daily goal progress" size="lg" variant={variant} />)
     expect(fill.style.inlineSize).toBe('100%')
     expect(bar.getAttribute('aria-valuenow')).toBe('100')
     expect(bar.hasAttribute('data-complete')).toBe(true)
 
-    rerender(<Progress value={-4} label="Daily goal progress" size="lg" />)
+    rerender(<Progress value={-4} label="Daily goal progress" size="lg" variant={variant} />)
     expect(fill.style.inlineSize).toBe('0%')
     expect(bar.hasAttribute('data-complete')).toBe(false)
   })

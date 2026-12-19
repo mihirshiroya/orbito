@@ -2,7 +2,17 @@ import { useId } from 'react'
 import { ArrowRight, Check, Link2, Moon, Plus, Sun, X } from 'lucide-react'
 import { DateTimePicker } from '../../components/Ui/date-time-picker'
 import { Choice, Time } from './Pickers'
-import { entries, sections, type Entry, type Update, type Values } from './model'
+import { MoveSkill, SkillProgress } from './SkillControls'
+import {
+  entries,
+  sections,
+  skillProgress,
+  moveSkill,
+  skillColumns,
+  type Entry,
+  type Update,
+  type Values,
+} from './model'
 
 type Props = { values: Values; update: Update }
 const occupations = [
@@ -111,14 +121,14 @@ function ItemList({
   const id = useId()
   const items = entries(values, field)
   const rows = items.length ? items : [{ name: '' }]
-  const dated = field === 'shortGoal' || field === 'longGoal'
-  const skill = ['skills', 'acquire', 'courses'].includes(field)
+  const dated = sections[1].fields.some(([key]) => key === field)
+  const skill = skillColumns.some(([key]) => key === field)
   const destination = field === 'acquire' ? 'courses' : field === 'courses' ? 'skills' : ''
   const noun = skill
     ? field === 'courses'
       ? 'course'
       : 'skill'
-    : dated || sections[1].fields.some(([key]) => key === field)
+    : dated
       ? 'goal'
       : field === 'commitments'
         ? 'commitment'
@@ -132,10 +142,26 @@ function ItemList({
           save(rows.map((row, i) => (i === index ? { ...row, ...patch } : row)))
         const remaining = rows.filter((_, i) => i !== index)
         const resources = item.resources || []
+        function move(to: string, complete = false) {
+          const patch = moveSkill(values, field, index, to, undefined, complete)
+          if (!patch) return
+          update(patch)
+          focusEntry(to, patch[to].length - 1)
+        }
         const title = label + ' ' + (index + 1)
         return (
           <div key={index} className="pref-item">
             <div className="pref-line">
+              {dated && (
+                <input
+                  type="checkbox"
+                  className="pref-check"
+                  aria-label={'Completed ' + title}
+                  disabled={!item.name.trim()}
+                  checked={!!item.completed}
+                  onChange={(event) => replace({ completed: event.target.checked })}
+                />
+              )}
               <input
                 id={'preference-' + field + '-' + index}
                 aria-label={title}
@@ -167,6 +193,11 @@ function ItemList({
             )}
             {skill && (item.name || resources.length > 0) && (
               <>
+                <SkillProgress
+                  label={title}
+                  value={skillProgress(item, field)}
+                  change={(progress) => replace({ progress })}
+                />
                 {resources.map((resource, r) => (
                   <div className="pref-line" key={r}>
                     <Link2 size={15} />
@@ -198,17 +229,18 @@ function ItemList({
                     <Plus size={14} />
                     Add resource
                   </button>
+                  <MoveSkill
+                    values={values}
+                    field={field}
+                    name={item.name}
+                    disabled={!item.name.trim()}
+                    move={move}
+                  />
                   {destination && (
                     <button
                       type="button"
                       disabled={!item.name.trim() || entries(values, destination).length >= 100}
-                      onClick={() => {
-                        const target = entries(values, destination).filter(
-                          (entry) => entry.name || entry.resources?.length,
-                        )
-                        update({ [field]: remaining, [destination]: [...target, item] })
-                        focusEntry(destination, target.length)
-                      }}
+                      onClick={() => move(destination, destination === 'skills')}
                     >
                       {destination === 'courses' ? (
                         <>
@@ -319,9 +351,7 @@ export function Fields({ step, values, update }: Props & { step: number }) {
         </section>
       )}
       {step === 4 && (
-        <p>
-          Start a course to move a skill into progress. Mark it complete to keep it with your current skills.
-        </p>
+        <p>Move skills between lists at any time. Resources and progress travel with each skill.</p>
       )}
       {sections[step].fields.map(([field, label, hint]) => {
         if (field === 'reminderMinutes') return null

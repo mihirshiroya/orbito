@@ -6,23 +6,27 @@ interface ProgressProps {
   value: number
   label?: string
   size?: "sm" | "md" | "lg"
-  variant?: "dotted" | "segmented"
+  variant?: "dotted" | "segmented" | "gradient"
   replayKey?: number
   accent?: string
   className?: string
 }
 
 const SEGMENT_COUNT = 10
+const progressClasses = {
+  dotted: "app-progress",
+  segmented: "app-segmented-progress",
+  gradient: "app-gradient-progress",
+}
 
 export function Progress({
   value, label, size = "md", variant = "dotted", replayKey = 0, accent, className,
 }: ProgressProps) {
   const percent = Number.isFinite(value) ? Math.min(100, Math.max(0, value)) : 0
-  const segmented = variant === "segmented"
 
   return (
     <div
-      className={cn(segmented ? "app-segmented-progress" : "app-progress", className)}
+      className={cn(progressClasses[variant], className)}
       data-size={size}
       data-complete={percent === 100 || undefined}
       style={accent ? { "--progress-accent": accent } as CSSProperties : undefined}
@@ -34,7 +38,7 @@ export function Progress({
         "aria-valuemax": 100,
       } : { "aria-hidden": true })}
     >
-      {segmented ? Array.from({ length: SEGMENT_COUNT }, (_, index) => {
+      {variant === "segmented" ? Array.from({ length: SEGMENT_COUNT }, (_, index) => {
         const fill = Math.min(100, Math.max(0, percent * SEGMENT_COUNT - index * 100))
         return (
           <span className="app-segmented-progress-segment" key={index} aria-hidden="true">
@@ -46,7 +50,11 @@ export function Progress({
           </span>
         )
       }) : (
-        <span className="app-progress-value" style={{ inlineSize: `${percent}%` }} aria-hidden="true" />
+        <span
+          className={variant === "gradient" ? "app-gradient-fill" : "app-progress-value"}
+          style={{ inlineSize: `${percent}%` }}
+          aria-hidden="true"
+        />
       )}
     </div>
   )

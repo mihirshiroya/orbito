@@ -20,6 +20,8 @@ const preferenceFields = " name occupation interests shortGoal shortDate longGoa
 type preferenceItem struct {
 	Name      string   `json:"name"`
 	Date      string   `json:"date,omitempty"`
+	Completed bool     `json:"completed,omitempty"`
+	Progress  *int     `json:"progress,omitempty"`
 	Resources []string `json:"resources,omitempty"`
 }
 
@@ -29,18 +31,26 @@ func preferenceList(key string, raw []byte) ([]preferenceItem, bool) {
 	if !strings.Contains(lists, " "+key+" ") || strings.Contains(key, " ") || json.Unmarshal(raw, &items) != nil || items == nil || (key != "habits" && len(items) > 100) {
 		return nil, false
 	}
+	goal := strings.Contains(" shortGoal longGoal career financial learning personal ", " "+key+" ")
+	skill := key == "skills" || key == "acquire" || key == "courses"
 	for i := range items {
 		item := &items[i]
 		item.Name = strings.TrimSpace(item.Name)
 		if item.Name == "" || len([]rune(item.Name)) > 1500 || strings.ContainsRune(item.Name, 0) || len(item.Resources) > 100 {
 			return nil, false
 		}
+		if !goal && (item.Completed || item.Date != "") {
+			return nil, false
+		}
 		if item.Date != "" {
-			if _, err := time.Parse(time.DateOnly, item.Date); err != nil || (key != "shortGoal" && key != "longGoal") {
+			if _, err := time.Parse(time.DateOnly, item.Date); err != nil {
 				return nil, false
 			}
 		}
-		if len(item.Resources) > 0 && key != "skills" && key != "acquire" && key != "courses" {
+		if item.Progress != nil && (!skill || *item.Progress < 0 || *item.Progress > 100) {
+			return nil, false
+		}
+		if len(item.Resources) > 0 && !skill {
 			return nil, false
 		}
 		for _, r := range item.Resources {
@@ -96,14 +106,22 @@ func (s *Server) preferences(w http.ResponseWriter, r *http.Request) {
 	} else {
 		row = s.db.QueryRow(ctx, `SELECT preferences,"onboardingComplete",false FROM users WHERE id=$1`, userID)
 	}
-	var fields map[string]any
+	var fields map[string]json.RawMessage
 	var complete, firstCompletion bool
 	if err := row.Scan(&fields, &complete, &firstCompletion); err != nil {
 		s.taskServerError(w, err)
 		return
 	}
+	// Use the same local-day and duplicate-name rules as the daily check-in.
+	// Reading preferences must never advance the review day or write a check-in.
+	day := dayKey(compat.Now(), parseTZ(r.URL.Query().Get("tz")))
+	habits, _ := reviewHabits(fields, day, nil)
+	streaks := map[string][]int{}
+	for _, habit := range habits {
+		streaks[habit.Group] = append(streaks[habit.Group], habit.Count)
+	}
 	delete(fields, "_habitReview")
-	httpx.JSON(w, 200, httpx.M{"fields": fields, "onboardingComplete": complete, "firstCompletion": firstCompletion})
+	httpx.JSON(w, 200, httpx.M{"fields": fields, "habitStreaks": streaks, "onboardingComplete": complete, "firstCompletion": firstCompletion})
 }
 
 func dayActive(ctx context.Context, q database.Querier, userID string) (bool, error) {

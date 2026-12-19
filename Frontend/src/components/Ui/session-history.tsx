@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react"
 import { useSelector } from "react-redux"
-import { ArrowRight, Clock3, ListChecks, RefreshCw, Target, Timer } from "lucide-react"
+import { Clock3, ListChecks, Target, Timer } from "lucide-react"
 import { cn } from "../../lib/utills"
 import { chartColor, sum, useCountUp } from "../../lib/chart-utils"
 import {
@@ -53,7 +53,6 @@ export function SessionHistory() {
   // Load the selected day, and reload when the timer starts/pauses/stops.
   useEffect(() => {
     dispatch(fetchSessions(selectedDate))
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [dispatch, selectedDate, timer.phase, timer.taskId])
 
   // Keep a running session's bar growing while viewing today.
@@ -233,7 +232,7 @@ export function SessionHistory() {
             {formatGoalTime(totalSeconds)} / {formatGoalTime(goalSeconds)}
           </p>
         </header>
-        <Progress size="lg" value={goalPercent} label="Daily goal progress" />
+        <Progress variant="gradient" size="lg" value={goalPercent} label="Daily goal progress" />
       </section>
       <PixelDivider />
 
@@ -336,10 +335,7 @@ export function SessionHistory() {
               {/* Task list */}
               <ul className="flex flex-col gap-4">
                 {byTask.map((task) => {
-                  const percent =
-                    totalSeconds > 0
-                      ? Math.round((task.seconds / totalSeconds) * 100)
-                      : 0
+                  const percent = totalSeconds > 0 ? (task.seconds / totalSeconds) * 100 : 0
 
                   const dimmed = activeTask !== null && activeTask !== task.name
 
@@ -355,15 +351,16 @@ export function SessionHistory() {
                     >
                       <div className="flex items-center justify-between text-sm">
                         <span className="flex items-center font-inter! tracking-wide gap-2 font-semibold text-foreground">
+                          <span className="size-2 shrink-0 rounded-full" style={{ background: task.color }} aria-hidden="true" />
                           {task.name}
                         </span>
                         <span className="font-inter! text-xs tabular-nums font-semibold text-steel">
                           {formatCompact(task.seconds)}
                         </span>
                       </div>
-                      <Progress value={(task.seconds / totalSeconds) * 100} size="sm" accent={task.color} />
+                      <Progress variant="gradient" value={percent} size="sm" />
                       <span className="text-sm text-steel font-semibold font-inter!">
-                        {task.count} {task.count === 1 ? "session" : "sessions"} · {percent}% of total
+                        {task.count} {task.count === 1 ? "session" : "sessions"} · {Math.round(percent)}% of total
                       </span>
                     </li>
                   )

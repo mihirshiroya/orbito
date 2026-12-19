@@ -119,3 +119,54 @@
   .app-segmented-progress-segment { border-color: CanvasText; background: Canvas; }
   .app-segmented-progress-fill { forced-color-adjust: none; background: Highlight; }
 }
+
+/* The rail is inset by half a marker so the endpoints stay inside the bar's layout. */
+.app-gradient-progress {
+  --marker-size: 14px;
+  --rail-size: 9px;
+  --halo: 4px;
+  --fill-direction: to right;
+  position: relative;
+  min-inline-size: 0;
+  margin-inline: calc(var(--marker-size) / 2);
+  block-size: var(--rail-size);
+  border-radius: 999px;
+  background: #eff1f3;
+}
+
+.dark .app-gradient-progress { background: #2a2d31; }
+.pref-setup .app-gradient-progress { background: #eff1f3; }
+.app-gradient-progress:dir(rtl) { --fill-direction: to left; }
+.app-gradient-progress[data-size="lg"] { --marker-size: 18px; --rail-size: 11px; --halo: 5px; margin-block: 8px; }
+.app-gradient-progress[data-size="sm"] { --marker-size: 12px; --rail-size: 7px; --halo: 3px; margin-block: 4px; }
+
+.app-gradient-fill {
+  position: relative;
+  display: block;
+  block-size: 100%;
+  border-radius: inherit;
+  background: linear-gradient(var(--fill-direction), #ff7862, #ffd0b1 25%, #c9ccee 62%, #efb6e4);
+  transition: inline-size 320ms ease-out;
+}
+
+.app-gradient-fill::after {
+  content: "";
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-end: calc(var(--marker-size) / -2);
+  transform: translateY(-50%);
+  inline-size: var(--marker-size);
+  block-size: var(--marker-size);
+  border-radius: 50%;
+  background: linear-gradient(#8bc5ff, #2884ff);
+  box-shadow: 0 0 0 var(--halo) #4c9fff40, 0 0 0 calc(var(--halo) * 2) #4c9fff1c;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app-gradient-fill { transition: none; }
+}
+
+@media (forced-colors: active) {
+  .app-gradient-progress { outline: 1px solid CanvasText; }
+  .app-gradient-fill, .app-gradient-fill::after { forced-color-adjust: none; background: Highlight; }
+}
