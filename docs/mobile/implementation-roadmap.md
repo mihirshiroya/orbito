@@ -34,6 +34,8 @@ Scope follows the supplied plan below. Only existing Orbito features are in scop
 
 - [x] 10.1 — Session-scoped offline snapshots, stale indicators, retry and logout eviction. Cache tests and both exports passed. No persisted private content or offline writes.
 
+- [x] 11.1 — Foreground check-ins use existing timer events and the 5, 10, 15 or 30 minute preference. Interval and event tests passed. No closed-app delivery.
+
 ## Verification log
 
 - Phase 1 complete. Checked route inventory against Go registrations and mapped the React routes and desktop shell in the audit.

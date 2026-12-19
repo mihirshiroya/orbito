@@ -1,4 +1,4 @@
-import { useLiveBoard } from '../../src/live'
+import {useBoardRefresh} from '../../src/monitor'
 import { useState, useEffect } from 'react'
 import { Pressable, ScrollView, View } from 'react-native'
 import type { Board, Task, Review } from '../../src/api'
@@ -75,7 +75,7 @@ function Workspace() {
     'board',
     api!.board,
   )
-  useLiveBoard(reload)
+  useBoardRefresh(reload)
   const { load } = useSession()
   const [review, setReview] = useState<Review>()
   const [summary, setSummary] = useState<Review>()

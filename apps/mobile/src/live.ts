@@ -6,7 +6,7 @@ import { api, useSession } from './session'
 import { ApiError } from './api'
 import { timerFrames } from './events'
 
-export function useLiveBoard(reload: () => Promise<void>) {
+export function useTimerStream(onState: (data: string) => void) {
   const { run } = useSession()
   useFocusEffect(
     useCallback(() => {
@@ -36,11 +36,10 @@ export function useLiveBoard(reload: () => Promise<void>) {
           })
           const reader = response.body?.getReader()
           if (!reader) return
-          let first = true
-          const receive = timerFrames(() => {
-            if (!first || delay > 2000) void reload()
+
+          const receive = timerFrames((data) => {
+            onState(data)
             delay = 2000
-            first = false
           })
           try {
             while (!signal.aborted) {
@@ -69,6 +68,6 @@ export function useLiveBoard(reload: () => Promise<void>) {
         sub.remove()
         stop()
       }
-    }, [run, reload]),
+    }, [run, onState]),
   )
 }
