@@ -1,3 +1,4 @@
+import { timerFrames } from '../src/events.ts'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
@@ -22,16 +23,35 @@ test('workspace, focus session and end-day habit check', async () => {
   assert.equal(ws.name, 'Personal')
   await api.startDay(t)
   const task = await api.newTask(t, ws.id, 'Read', 0)
-  const start=Date.now()
-  await api.schedule(t,task.id,start)
-  assert.equal((await api.board(t)).tasks[0].startDate,start)
+  const stream = await fetch(api.timerUrl, {
+    headers: { Authorization: 'Bearer ' + t },
+    signal: AbortSignal.timeout(8000),
+  })
+  assert.ok(stream.ok)
+  const reader = stream.body.getReader()
+  let states = 0
+  const receive = timerFrames(() => states++)
+  async function nextState() {
+    const before = states
+    while (before === states) {
+      const result = await reader.read()
+      assert.ok(!result.done)
+      receive(result.value)
+    }
+  }
+  await nextState()
+  const start = Date.now()
+  await api.schedule(t, task.id, start)
+  await nextState()
+  await reader.cancel()
+  assert.equal((await api.board(t)).tasks[0].startDate, start)
   assert.equal(
     (await api.taskAction(t, task.id, 'start')).status,
     'IN_PROGRESS',
   )
   assert.equal((await api.board(t)).activeSession.taskId, task.id)
-  const history=await api.sessions(t,"",new Date().getTimezoneOffset())
-  assert.ok(history.sessions.some(s=>s.running))
+  const history = await api.sessions(t, '', new Date().getTimezoneOffset())
+  assert.ok(history.sessions.some((s) => s.running))
   await api.taskAction(t, task.id, 'hold')
   assert.equal(
     (await api.taskAction(t, task.id, 'complete')).status,

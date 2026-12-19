@@ -30,6 +30,8 @@ Scope follows the supplied plan below. Only existing Orbito features are in scop
 
 - [x] 9.1 — Refresh account data on resume and detect stale preference changes. Concurrent sessions and existing Go preference tests passed on local PostgreSQL.
 
+- [x] 9.2 — Foreground Kanban refresh using existing timer SSE. Verified chunk parsing and live state after a local task mutation. Native transport QA pending.
+
 ## Verification log
 
 - Phase 1 complete. Checked route inventory against Go registrations and mapped the React routes and desktop shell in the audit.

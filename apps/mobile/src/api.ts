@@ -131,6 +131,7 @@ export function createApi(origin: string, development = false) {
   }
 
   return {
+    timerUrl: url.origin + '/api/timer/events',
     folders: async (token: string) =>
       (await request<{ data: { folders: Folder[] } }>('/api/notes', token)).data
         .folders,

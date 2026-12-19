@@ -1,3 +1,4 @@
+import { useLiveBoard } from '../../src/live'
 import { useState, useEffect } from 'react'
 import { Pressable, ScrollView, View } from 'react-native'
 import type { Board, Task, Review } from '../../src/api'
@@ -38,7 +39,14 @@ function Time({
   }, [active])
   const seconds =
     task.spentSeconds +
-    (active ? Math.max(0, Math.floor((now - active.startedAt - active.committedSeconds * 1000) / 1000)) : 0)
+    (active
+      ? Math.max(
+          0,
+          Math.floor(
+            (now - active.startedAt - active.committedSeconds * 1000) / 1000,
+          ),
+        )
+      : 0)
   const target = task.plannedDurationSeconds
   return (
     <View style={{ gap: 8 }}>
@@ -64,6 +72,7 @@ function Time({
 
 function Workspace() {
   const { data, error, reload, mutate, pending } = useResource(api!.board)
+  useLiveBoard(reload)
   const { load } = useSession()
   const [review, setReview] = useState<Review>()
   const [summary, setSummary] = useState<Review>()
