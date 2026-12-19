@@ -1,5 +1,21 @@
-import type { Values, Streaks } from '../../../Frontend/src/pages/preferences/model'
+import type {
+  Values,
+  Streaks,
+} from '../../../Frontend/src/pages/preferences/model'
 
+export type User = {
+  id: string
+  firstName: string
+  lastName: string
+  email: string
+}
+export type Tokens = { accessToken: string; refreshToken: string }
+export type Login = {
+  email: string
+  password: string
+  firstName?: string
+  lastName?: string
+}
 export type Preferences = {
   fields: Values
   onboardingComplete: boolean
@@ -17,12 +33,26 @@ export class ApiError extends Error {
 export function createApi(origin: string, development = false) {
   const url = new URL(origin)
   const local = ['localhost', '127.0.0.1', '10.0.2.2'].includes(url.hostname)
-  if (url.username || url.password || url.pathname !== '/' || url.search || url.hash ||
-      (url.protocol !== 'https:' && !(development && local && url.protocol === 'http:'))) {
-    throw new Error('Expected an HTTPS API origin or a local development server')
+  if (
+    url.username ||
+    url.password ||
+    url.pathname !== '/' ||
+    url.search ||
+    url.hash ||
+    (url.protocol !== 'https:' &&
+      !(development && local && url.protocol === 'http:'))
+  ) {
+    throw new Error(
+      'Expected an HTTPS API origin or a local development server',
+    )
   }
 
-  async function request<T>(path: string, token?: string, body?: object, method = 'GET'): Promise<T> {
+  async function request<T>(
+    path: string,
+    token?: string,
+    body?: object,
+    method = 'GET',
+  ): Promise<T> {
     const response = await fetch(url.origin + path, {
       method,
       credentials: 'omit',
@@ -35,15 +65,54 @@ export function createApi(origin: string, development = false) {
     })
     const data = await response.json().catch(() => null)
     if (!response.ok || !data || data.success === false) {
-      throw new ApiError(response.status, data?.message || 'Could not reach Orbito')
+      throw new ApiError(
+        response.status,
+        data?.message || 'Could not reach Orbito',
+      )
     }
     return data
   }
 
   return {
-    ready: () => request<{database: boolean}>('/health/ready'),
-    preferences: (token: string, patch?: Values) =>
-      request<Preferences>('/api/preferences?tz=' + new Date().getTimezoneOffset(),
-        token, patch, patch ? 'PATCH' : 'GET'),
+    login: async (body: Login, register = false) =>
+      (
+        await request<{ data: { tokens: Tokens } }>(
+          '/api/auth/' + (register ? 'register' : 'login'),
+          undefined,
+          body,
+          'POST',
+        )
+      ).data.tokens,
+    refresh: async (refreshToken: string) =>
+      (
+        await request<{ data: { tokens: Tokens } }>(
+          '/api/auth/refresh-token',
+          undefined,
+          { refreshToken },
+          'POST',
+        )
+      ).data.tokens,
+    logout: (refreshToken: string) =>
+      request('/api/auth/logout', undefined, { refreshToken }, 'POST'),
+    recover: (email: string) =>
+      request('/api/auth/forgot-password', undefined, { email }, 'POST'),
+    reset: (token: string, password: string) =>
+      request(
+        '/api/auth/reset-password',
+        undefined,
+        { token, password },
+        'POST',
+      ),
+    profile: async (token: string) =>
+      (await request<{ data: { user: User } }>('/api/auth/profile', token)).data
+        .user,
+    ready: () => request<{ database: boolean }>('/health/ready'),
+    preferences: (token: string, patch?: Values, finish = false) =>
+      request<Preferences>(
+        '/api/preferences?tz=' + new Date().getTimezoneOffset(),
+        token,
+        finish ? { ...patch, onboardingComplete: true } : patch,
+        finish || patch ? 'PATCH' : 'GET',
+      ),
   }
 }

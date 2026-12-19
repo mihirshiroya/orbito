@@ -8,7 +8,7 @@ Scope follows the supplied plan below. Only existing Orbito features are in scop
 - [x] Phase 4 — Local PostgreSQL integration (Neon deferred by owner)
 - [x] Phase 5 — Existing UI design system migration
 - [x] Phase 6 — Mobile navigation and layout
-- [ ] Phase 7 — Authentication and onboarding
+- [x] Phase 7 — Authentication and onboarding
 - [ ] Phase 8 — Feature migration
 - [ ] Phase 9 — Cross-platform synchronization
 - [ ] Phase 10 — Offline functionality
@@ -26,6 +26,7 @@ Scope follows the supplied plan below. Only existing Orbito features are in scop
 - Phase 4 complete. Local PostgreSQL through the existing Go API passed anonymous rejection, account isolation, repeat patch and new-session persistence tests. Neon validation deferred until a development API is supplied.
 - Phase 5 complete. Shared tokens, bundled fonts and native UI primitives passed palette drift, contrast, TypeScript and both platform export checks. Device visual QA pending.
 - Phase 6 complete. Phone tabs, tablet rail, stack and preferences sheet passed route inventory, type and bundle checks. Device navigation QA pending.
+- Phase 7 complete. Email accounts, secure refresh, recovery and onboarding exported for both targets. Local account lifecycle tests passed. Google callback and device validation remain deferred.
 
 ---
 

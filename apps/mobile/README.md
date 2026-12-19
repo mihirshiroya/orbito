@@ -23,3 +23,9 @@ The native adapter uses access tokens and omits browser cookies. For Android emu
 ## Navigation
 
 Expo Router maps orbito://overview, orbito://kanban, orbito://notes and orbito://profile to the existing workspace sections. On phones use bottom tabs. At 768 logical pixels and above they move to the left. Tabs retain back history. The native stack handles Android back and iOS gestures. Preferences uses a draggable form sheet with a profile fallback for direct links. Verify rotation, keyboard resizing, sheet dismissal and Android back on devices before release. Destinations are wired before their feature data migrates.
+
+## Accounts and onboarding
+
+Set EXPO_PUBLIC_API_URL to the Go API origin without /api. In local development the emulator defaults described above are automatic. Release builds require an explicitly configured HTTPS origin. The same email/password endpoints serve web and native users. Access tokens remain in memory and SecureStore holds the rotating refresh token per server. Sign out removes local credentials even if server revocation cannot be reached. Login links with a reset token can use orbito://login?token=… in development. Existing reset emails continue to open the web flow. Google browser redirects currently go to CLIENT_URL, so native Google sign-in remains deferred pending an authorized native callback.
+
+Run node --test scripts/session.test.mjs against a disposable local database to verify account lifecycle and returning-user onboarding. Native builds require the complete repository because Metro consumes the existing pure preferences model. Routine times use 24-hour text and goal dates use YYYY-MM-DD. Test secure storage, keyboard, account recovery and platform links on devices before release.
