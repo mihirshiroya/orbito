@@ -21,3 +21,9 @@ Classification describes migration work, not implemented screens. Source routes 
 | Server delivery of existing reminders to closed apps | Requires backend modification | No push registration routes found. Defer delivery changes |
 
 No separate AI chat, new goal dashboard or new product functionality is planned.
+
+## Mobile scope through Phase 8
+
+The current client supports email sessions, six onboarding sections, preferences, profile names, overview metrics, recent activity, folders and Markdown editing, workspace and task creation, focus transitions, daily review, scheduling and session history. It retains existing server-side permissions and streak rules. Native skill stages use touch selectors and the shared move function. The progress thumb accepts dragging and accessibility increments.
+
+Detailed desktop reports, rich note rendering, board drag reordering, account administration, full task management, third-party login and the guided tour still need parity work. There is no new agent service or mobile-exclusive feature. Phase 8C and optional 8D additions without corresponding Orbito functionality are out of scope. Mobile notifications for existing task reminders remain tracked separately. Installed-device testing is pending.

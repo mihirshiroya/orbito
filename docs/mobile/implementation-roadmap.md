@@ -26,6 +26,8 @@ Scope follows the supplied plan below. Only existing Orbito features are in scop
 
 - [x] 8B.3 — Calendar scheduling and session history. Verified local task schedule and live session readback, strict types and date rules in two time zones.
 
+- [x] 8B.4 — Skill transfers, gradient progress controls, multiple interests and split routine fields. Shared movement test and both exports passed.
+
 ## Verification log
 
 - Phase 1 complete. Checked route inventory against Go registrations and mapped the React routes and desktop shell in the audit.

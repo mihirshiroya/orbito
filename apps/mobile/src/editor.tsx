@@ -6,6 +6,8 @@ import {
   entries,
   sections,
   skillProgress,
+  moveSkill,
+  skillColumns,
   type Values,
   type Entry,
 } from '../../../Frontend/src/pages/preferences/model'
@@ -19,7 +21,38 @@ import {
   Screen,
   useTheme,
 } from './ui'
+import { Progress } from './progress'
 import { useSession } from './session'
+
+const occupations = [
+  'Student',
+  'Developer',
+  'Designer',
+  'Entrepreneur',
+  'Freelancer',
+  'Educator',
+  'Researcher',
+  'Manager',
+  'Healthcare professional',
+  'Writer',
+  'Consultant',
+  'Job seeker',
+]
+const interests = [
+  'Art',
+  'Business',
+  'Design',
+  'Finance',
+  'Fitness',
+  'Languages',
+  'Literature',
+  'Music',
+  'Photography',
+  'Science',
+  'Technology',
+  'Travel',
+  'Writing',
+]
 
 const options: Record<string, string[]> = {
   personality: ['Friendly', 'Professional', 'Strict'],
@@ -95,7 +128,7 @@ export function Editor({ setup = false }: { setup?: boolean }) {
     }
   }
   return (
-    <Screen light={setup}>
+    <Screen light={setup} key={step}>
       <View style={{ gap: 12 }} key={step}>
         <Body>
           {setup ? 'Getting started' : 'Preferences'} · Step {step + 1} of{' '}
@@ -152,7 +185,44 @@ export function Editor({ setup = false }: { setup?: boolean }) {
                 {label} · {value}
               </Body>
             ) : null
-          if (step === 2 || field === 'name' || field === 'occupation')
+          if (field === 'occupation')
+            return (
+              <Card key={field}>
+                <Choices
+                  items={occupations}
+                  label={label}
+                  value={value}
+                  change={set}
+                />
+                <Field
+                  label="Occupation or custom role"
+                  value={value}
+                  onChangeText={set}
+                />
+              </Card>
+            )
+          if (step === 2 && /Work|Study/.test(field)) {
+            const range = value.split('–')
+            return (
+              <Card key={field}>
+                <Body>{label}</Body>
+                {['Start', 'End'].map((side, i) => (
+                  <Field
+                    key={side}
+                    label={side}
+                    placeholder="HH:MM"
+                    value={range[i] || ''}
+                    onChangeText={(v) => {
+                      const start = i === 0 ? v : range[0] || ''
+                      const end = i === 1 ? v : range[1] || ''
+                      set(start || end ? start + '–' + end : '')
+                    }}
+                  />
+                ))}
+              </Card>
+            )
+          }
+          if (step === 2 || field === 'name')
             return (
               <Field
                 key={field}
@@ -173,6 +243,32 @@ export function Editor({ setup = false }: { setup?: boolean }) {
           return (
             <Card key={field}>
               <Body>{label}</Body>
+              {field === 'interests' && (
+                <View style={{ flexDirection: 'row', flexWrap: 'wrap' }}>
+                  {interests.map((name) => {
+                    const checked = rows.some((item) => item.name === name)
+                    return (
+                      <Pressable
+                        key={name}
+                        accessibilityRole="checkbox"
+                        accessibilityState={{ checked }}
+                        style={{ minHeight: 48, padding: 10 }}
+                        onPress={() =>
+                          set(
+                            checked
+                              ? rows.filter((item) => item.name !== name)
+                              : [...rows, { name }],
+                          )
+                        }
+                      >
+                        <Body>
+                          {checked ? '☑' : '☐'} {name}
+                        </Body>
+                      </Pressable>
+                    )
+                  })}
+                </View>
+              )}
               {rows.map((item, i) => {
                 const patch = (data: Partial<Entry>) =>
                   set(
@@ -210,6 +306,31 @@ export function Editor({ setup = false }: { setup?: boolean }) {
                       )}
                     {step === 4 && (
                       <>
+                        <Progress
+                          label={item.name + ' progress'}
+                          value={skillProgress(item, field)}
+                          change={(progress) => patch({ progress })}
+                        />
+                        <Choices
+                          label="Skill stage"
+                          items={skillColumns.map((col) => col[1])}
+                          value={label}
+                          change={(next) => {
+                            const target = skillColumns.find(
+                              (col) => col[1] === next,
+                            )?.[0]
+                            if (!target || target === field) return
+                            const changes = moveSkill(values, field, i, target)
+                            if (changes)
+                              setDraft((old) => ({ ...old, ...changes }))
+                            else
+                              setError(
+                                item.name.trim()
+                                  ? 'Destination is full.'
+                                  : 'Enter a skill name first.',
+                              )
+                          }}
+                        />
                         <Field
                           label="Progress (%)"
                           keyboardType="number-pad"

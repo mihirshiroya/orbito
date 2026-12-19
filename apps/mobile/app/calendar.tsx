@@ -1,3 +1,4 @@
+import { Progress } from '../src/progress'
 import { useCallback, useMemo, useState } from 'react'
 import { Pressable, Text, View } from 'react-native'
 import { router } from 'expo-router'
@@ -25,7 +26,7 @@ function History({ date }: { date: Date }) {
     [date],
   )
   const { data, error, reload } = useResource(get)
-  const colors = useTheme()
+
   if (error)
     return (
       <>
@@ -41,18 +42,10 @@ function History({ date }: { date: Date }) {
       <Body>
         {Math.floor(total / 60)} min of {Math.floor(data.goalSeconds / 60)} min
       </Body>
-      <View
-        style={{ backgroundColor: colors.surface, height: 10, borderRadius: 5 }}
-      >
-        <View
-          style={{
-            backgroundColor: colors.primary,
-            height: 10,
-            borderRadius: 5,
-            width: `${Math.min(100, (100 * total) / Math.max(1, data.goalSeconds))}%`,
-          }}
-        />
-      </View>
+      <Progress
+        label="Daily focus goal"
+        value={(100 * total) / Math.max(1, data.goalSeconds)}
+      />
       {!data.sessions.length && <Body>No sessions recorded</Body>}
       {data.sessions.map((s) => (
         <View key={s.id}>
