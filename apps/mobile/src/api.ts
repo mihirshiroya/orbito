@@ -3,6 +3,17 @@ import type {
   Streaks,
 } from '../../../Frontend/src/pages/preferences/model'
 
+export type Dashboard = {
+  metrics: {
+    key: string
+    label: string
+    unit: string
+    today: number
+    weekTotal: number
+  }[]
+  activity: { id: string; text: string; meta: string; ago: string }[]
+  weekSeries: { label: string; current: number; previous: number }[]
+}
 export type User = {
   id: string
   firstName: string
@@ -74,6 +85,13 @@ export function createApi(origin: string, development = false) {
   }
 
   return {
+    dashboard: async (token: string) =>
+      (
+        await request<{ data: Dashboard }>(
+          '/api/analytics/overview?tz=' + new Date().getTimezoneOffset(),
+          token,
+        )
+      ).data,
     login: async (body: Login, register = false) =>
       (
         await request<{ data: { tokens: Tokens } }>(
@@ -103,6 +121,8 @@ export function createApi(origin: string, development = false) {
         { token, password },
         'POST',
       ),
+    updateName: (token: string, firstName: string, lastName: string) =>
+      request('/api/auth/profile', token, { firstName, lastName }, 'PUT'),
     profile: async (token: string) =>
       (await request<{ data: { user: User } }>('/api/auth/profile', token)).data
         .user,

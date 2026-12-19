@@ -18,6 +18,8 @@ Scope follows the supplied plan below. Only existing Orbito features are in scop
 - [ ] Phase 14 — Testing
 - [ ] Phase 15 — Deployment
 
+- [x] 8A — Dashboard, activity, weekly focus chart and profile editing. Verified against local PostgreSQL and both bundle targets.
+
 ## Verification log
 
 - Phase 1 complete. Checked route inventory against Go registrations and mapped the React routes and desktop shell in the audit.
