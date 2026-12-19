@@ -48,6 +48,8 @@ Scope follows the supplied plan below. Only existing Orbito features are in scop
 
 - [x] 8B.5 — Edit workspace details, task priority, deadlines, descriptions, planned time and workspace assignment. Verified deletion confirmation, edits and local database cleanup.
 
+- [x] 8A.2 — One-time native product tour. Verified skip, dismissal and first-completion behavior with native component and local API tests.
+
 ## Verification log
 
 - Phase 1 complete. Checked route inventory against Go registrations and mapped the React routes and desktop shell in the audit.

@@ -77,6 +77,7 @@ export type Login = {
   lastName?: string
 }
 export type Preferences = {
+  firstCompletion?: boolean
   conditionalUpdates?: boolean
   fields: Values
   onboardingComplete: boolean

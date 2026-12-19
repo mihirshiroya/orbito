@@ -50,13 +50,11 @@ beforeEach(() => {
     stored = null
   })
   jest.spyOn(api!, 'profile').mockResolvedValue(user)
-  jest
-    .spyOn(api!, 'preferences')
-    .mockResolvedValue({
-      fields: {},
-      habitStreaks: {},
-      onboardingComplete: true,
-    })
+  jest.spyOn(api!, 'preferences').mockResolvedValue({
+    fields: {},
+    habitStreaks: {},
+    onboardingComplete: true,
+  })
   jest.spyOn(api!, 'refresh').mockResolvedValue(tokens)
   jest.spyOn(api!, 'logout').mockResolvedValue({})
 })
@@ -99,4 +97,38 @@ test('concurrent expired access requests share a single refresh operation', asyn
   expect(api!.refresh).toHaveBeenCalledTimes(2)
   expect(api!.preferences).toHaveBeenCalledTimes(2)
   expect(api!.profile).toHaveBeenCalledTimes(2)
+})
+
+test('first setup launches a dismissible native tour', async () => {
+  function Complete() {
+    const { save } = useSession()
+    return (
+      <Pressable onPress={() => save({}, true)}>
+        <Text>Finish</Text>
+      </Pressable>
+    )
+  }
+  jest
+    .mocked(api!.preferences)
+    .mockResolvedValueOnce({
+      fields: {},
+      habitStreaks: {},
+      onboardingComplete: false,
+    })
+    .mockResolvedValueOnce({
+      fields: {},
+      habitStreaks: {},
+      onboardingComplete: true,
+      firstCompletion: true,
+    })
+  render(
+    <SessionProvider>
+      <Complete />
+    </SessionProvider>,
+  )
+  fireEvent.press(await screen.findByText('Finish'))
+  fireEvent.press(await screen.findByText('Next'))
+  expect(screen.getByText('Start your day')).toBeTruthy()
+  fireEvent.press(screen.getByText('Skip tour'))
+  expect(screen.queryByText('Skip tour')).toBeNull()
 })

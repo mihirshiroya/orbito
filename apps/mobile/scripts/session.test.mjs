@@ -32,6 +32,11 @@ test('registration, onboarding, refresh, returning user and logout', async () =>
     true,
   )
   assert.equal(done.onboardingComplete, true)
+  assert.equal(done.firstCompletion, true)
+  assert.equal(
+    (await api.preferences(first.accessToken, {}, true)).firstCompletion,
+    false,
+  )
   const next = await api.refresh(first.refreshToken)
   assert.equal((await api.profile(next.accessToken)).id, profile.id)
   await assert.rejects(api.refresh(first.refreshToken))

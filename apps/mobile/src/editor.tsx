@@ -120,7 +120,7 @@ export function Editor({ setup = false }: { setup?: boolean }) {
     setBusy(true)
     setError('')
     try {
-      await save(skip ? {} : clean(draft), setup, baseline)
+      await save(skip ? {} : clean(draft), setup, baseline, skip)
       if (!setup) close()
     } catch (e) {
       void load().catch(() => {})

@@ -82,6 +82,7 @@ test('six sections keep dated goals, ranges, reminders and skill details', async
       }),
       true,
       mockSession.account.preferences,
+      false,
     ),
   )
 }, 30000)
@@ -91,4 +92,17 @@ test('cancel does not save local preference edits', () => {
   fireEvent.press(screen.getByText('Designer'))
   button('Cancel')
   expect(mockSave).not.toHaveBeenCalled()
+})
+
+test('skip completes onboarding without triggering the tour', async () => {
+  render(<Editor setup />)
+  button('Skip setup')
+  await waitFor(() =>
+    expect(mockSave).toHaveBeenCalledWith(
+      {},
+      true,
+      mockSession.account.preferences,
+      true,
+    ),
+  )
 })
