@@ -22,6 +22,8 @@ Scope follows the supplied plan below. Only existing Orbito features are in scop
 
 - [x] 8B.1 — Workspace creation, Kanban task creation, server focus transitions, day summary and habit review. Local integration and strict type checks passed.
 
+- [x] 8B.2 — Notes folders, topics, sections and Markdown block editing. Local round trip preserved IDs and content. Both platform exports passed.
+
 ## Verification log
 
 - Phase 1 complete. Checked route inventory against Go registrations and mapped the React routes and desktop shell in the audit.

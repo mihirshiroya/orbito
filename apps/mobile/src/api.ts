@@ -3,6 +3,18 @@ import type {
   Streaks,
 } from '../../../Frontend/src/pages/preferences/model'
 
+type Named = { id: string; title: string }
+type Folder = Named & { items: number }
+type Block = {
+  id: string
+  content: string
+  type: string
+  language?: string
+  title?: string
+}
+type Section = Named & { content: Block[] }
+type Topic = Named & { subtopics: Section[] }
+type Note = { folder: Folder; doc: { topics: Topic[] } }
 export type Task = {
   id: string
   title: string
@@ -16,7 +28,11 @@ export type Board = {
   tasks: Task[]
   workspaces: { id: string; name: string }[]
   dayActive: boolean
-  activeSession: { taskId: string; startedAt: number; committedSeconds: number } | null
+  activeSession: {
+    taskId: string
+    startedAt: number
+    committedSeconds: number
+  } | null
 }
 export type Review = {
   day: string
@@ -113,6 +129,53 @@ export function createApi(origin: string, development = false) {
   }
 
   return {
+    folders: async (token: string) =>
+      (await request<{ data: { folders: Folder[] } }>('/api/notes', token)).data
+        .folders,
+    folder: async (token: string, id: string) =>
+      (
+        await request<{ data: Note }>(
+          '/api/notes/' + encodeURIComponent(id),
+          token,
+        )
+      ).data,
+    newFolder: async (token: string, title: string) =>
+      (await request<{ data: Note }>('/api/notes', token, { title }, 'POST'))
+        .data,
+    topic: async (token: string, id: string, title: string) =>
+      (
+        await request<{ data: { topic: Named } }>(
+          '/api/notes/' + encodeURIComponent(id) + '/topics',
+          token,
+          { title },
+          'POST',
+        )
+      ).data.topic,
+    section: async (token: string, id: string, title: string) =>
+      (
+        await request<{ data: { subtopic: Named } }>(
+          '/api/notes/topics/' + encodeURIComponent(id) + '/subtopics',
+          token,
+          { title },
+          'POST',
+        )
+      ).data.subtopic,
+    addMarkdown: async (token: string, id: string, content: string) =>
+      (
+        await request<{ data: { content: Block } }>(
+          '/api/notes/subtopics/' + encodeURIComponent(id) + '/content',
+          token,
+          { type: 'text', language: 'markdown', content },
+          'POST',
+        )
+      ).data.content,
+    updateBlock: (token: string, id: string, content: string) =>
+      request(
+        '/api/notes/content/' + encodeURIComponent(id),
+        token,
+        { content },
+        'PATCH',
+      ),
     board: (token: string) => request<Board>('/api/tasks', token),
     newWorkspace: (token: string, name: string) =>
       request('/api/workspaces', token, { name }, 'POST'),
