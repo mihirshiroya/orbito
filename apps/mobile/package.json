@@ -5,8 +5,9 @@
   "main": "expo-router/entry",
   "scripts": {
     "start": "expo start",
-    "check": "tsc --noEmit",
-    "bundle": "expo export --platform android --platform ios --max-workers 2"
+    "check": "node scripts/sync-brand.mjs --check && tsc --noEmit",
+    "bundle": "expo export --platform android --platform ios --max-workers 2",
+    "sync-brand": "node scripts/sync-brand.mjs"
   },
   "dependencies": {
     "expo": "~55.0.32",

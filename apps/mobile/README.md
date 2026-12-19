@@ -7,3 +7,9 @@ Work from apps/mobile with Node 24 and npm 11. Run npm ci, npm run check and npm
 Expo SDK 55 pins React Native 0.83 and React 19.2 independently of Frontend. Expo Router uses native stacks and safe areas. TypeScript strict mode covers application code. Use StyleSheet with Orbito tokens and react-native-svg for the existing brand mark. The first screen is a launch surface only.
 
 Add libraries when their existing Orbito features migrate. Use SecureStore for rotating tokens, TanStack Query for remote state and Gesture Handler and Reanimated for gesture controls. Defer SQLite, notifications and EAS signing until their respective validations. No WebView, database drivers or server keys belong in the native client.
+
+## Repository boundaries
+
+Keep routes in app, native modules in src and build tools in scripts. Frontend, Frontend/src-tauri and Backend retain their existing build roots. Use the mobile lockfile in this directory. The repository root has a separate dependency graph.
+
+Frontend owns the brand. Run npm run sync-brand after changing its CSS palette or SVG mark. Commit src/brand.json with those edits. Checking the snapshot from the full checkout catches drift while native bundling requires neither a web build nor a CSS loader. Add shared domain code only as consumers migrate.
