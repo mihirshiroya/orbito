@@ -22,11 +22,16 @@ test('workspace, focus session and end-day habit check', async () => {
   assert.equal(ws.name, 'Personal')
   await api.startDay(t)
   const task = await api.newTask(t, ws.id, 'Read', 0)
+  const start=Date.now()
+  await api.schedule(t,task.id,start)
+  assert.equal((await api.board(t)).tasks[0].startDate,start)
   assert.equal(
     (await api.taskAction(t, task.id, 'start')).status,
     'IN_PROGRESS',
   )
   assert.equal((await api.board(t)).activeSession.taskId, task.id)
+  const history=await api.sessions(t,"",new Date().getTimezoneOffset())
+  assert.ok(history.sessions.some(s=>s.running))
   await api.taskAction(t, task.id, 'hold')
   assert.equal(
     (await api.taskAction(t, task.id, 'complete')).status,

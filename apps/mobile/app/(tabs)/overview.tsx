@@ -1,3 +1,4 @@
+import {router} from 'expo-router'
 import { View, Text } from 'react-native'
 import { api, useSession } from '../../src/session'
 import { useResource } from '../../src/resource'
@@ -29,6 +30,7 @@ function Dashboard() {
         })}
       </Body>
       <Heading>Welcome, {account?.user.firstName}</Heading>
+      <Action title="Calendar and sessions" onPress={()=>router.push('/calendar')}/>
       {error ? (
         <>
           <Feedback kind="error" message={error} />

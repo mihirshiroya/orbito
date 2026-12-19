@@ -22,6 +22,7 @@ export type Task = {
   status: string
   spentSeconds: number
   plannedDurationSeconds: number
+  startDate: number | null
   deadlineDate: number | null
 }
 export type Board = {
@@ -174,6 +175,36 @@ export function createApi(origin: string, development = false) {
         '/api/notes/content/' + encodeURIComponent(id),
         token,
         { content },
+        'PATCH',
+      ),
+    sessions: async (token: string, date: string, tz: number) =>
+      (
+        await request<{
+          data: {
+            goalSeconds: number
+            sessions: {
+              id: string
+              taskName: string
+              workspaceName: string | null
+              start: string
+              end: string
+              durationSeconds: number
+              running: boolean
+            }[]
+          }
+        }>(
+          '/api/analytics/sessions?date=' +
+            encodeURIComponent(date) +
+            '&tz=' +
+            tz,
+          token,
+        )
+      ).data,
+    schedule: (token: string, id: string, startDate: number | null) =>
+      request(
+        '/api/tasks/' + encodeURIComponent(id),
+        token,
+        { startDate },
         'PATCH',
       ),
     board: (token: string) => request<Board>('/api/tasks', token),
