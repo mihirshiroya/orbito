@@ -104,7 +104,29 @@ export function createApi(origin: string, development = false) {
     )
   }
 
-  async function request<T>(
+  // Scope concurrent reads by credential. Never coalesce writes or reuse
+  // an in-flight read across a mutation boundary.
+  const reads = new Map<string, Promise<unknown>>()
+  function request<T>(
+    path: string,
+    token?: string,
+    body?: object,
+    method = 'GET',
+  ): Promise<T> {
+    if (method !== 'GET') {
+      reads.clear()
+      return send<T>(path, token, body, method).finally(() => reads.clear())
+    }
+    const key = JSON.stringify([token, path])
+    const existing = reads.get(key)
+    if (existing) return existing as Promise<T>
+    const flight = send<T>(path, token).finally(() => {
+      if (reads.get(key) === flight) reads.delete(key)
+    })
+    reads.set(key, flight)
+    return flight
+  }
+  async function send<T>(
     path: string,
     token?: string,
     body?: object,

@@ -36,6 +36,8 @@ Scope follows the supplied plan below. Only existing Orbito features are in scop
 
 - [x] 11.1 — Foreground check-ins use existing timer events and the 5, 10, 15 or 30 minute preference. Interval and event tests passed. No closed-app delivery.
 
+- [x] 12.1 — Virtualized note folders and shared concurrent reads scoped by credential. Request-count tests and TypeScript passed.
+
 ## Verification log
 
 - Phase 1 complete. Checked route inventory against Go registrations and mapped the React routes and desktop shell in the audit.
