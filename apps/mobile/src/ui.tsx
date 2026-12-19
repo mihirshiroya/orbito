@@ -119,3 +119,13 @@ const styles = StyleSheet.create({
   field: { fontFamily: 'Inter', padding: space.medium, minHeight: 48, borderRadius: radius.control, borderWidth: 1 },
   action: { minHeight: 48, alignItems: 'center', justifyContent: 'center', borderRadius: radius.control },
 })
+
+export function Heading({ children }: { children: ReactNode }) {
+  const theme = useTheme()
+  return <Text accessibilityRole="header" style={{ fontFamily: 'Outfit', fontSize: 28, color: theme['text-primary'] }}>{children}</Text>
+}
+
+export function Body({ children }: { children: ReactNode }) {
+  const theme = useTheme()
+  return <Text style={{ fontFamily: 'Inter', lineHeight: 22, color: theme['text-secondary'] }}>{children}</Text>
+}

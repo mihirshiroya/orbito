@@ -1,5 +1,4 @@
-import { Screen, Wordmark } from '../src/ui'
-
-export default function Welcome() {
-  return <Screen><Wordmark /></Screen>
+import { Redirect } from 'expo-router'
+export default function Index() {
+  return <Redirect href="/overview" />
 }

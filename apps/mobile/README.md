@@ -19,3 +19,7 @@ Frontend owns the brand. Run npm run sync-brand after changing its CSS palette o
 Run Orbito's existing Go API on port 5000 with a disposable local PostgreSQL database and test mail configuration. Run npm run test:local with Node 24. Each run creates two local accounts and uses three rate-limited auth requests. The script uses loopback only and never deletes records. Do not run it against a production-backed local proxy.
 
 The native adapter uses access tokens and omits browser cookies. For Android emulators the host alias is 10.0.2.2. For iOS simulators use 127.0.0.1. Local HTTP is limited to development mode. Hosted integration requires an HTTPS API origin. Never put DATABASE_URL or keys in an Expo environment. Native transport and cookie behavior still need device testing.
+
+## Navigation
+
+Expo Router maps orbito://overview, orbito://kanban, orbito://notes and orbito://profile to the existing workspace sections. On phones use bottom tabs. At 768 logical pixels and above they move to the left. Tabs retain back history. The native stack handles Android back and iOS gestures. Preferences uses a draggable form sheet with a profile fallback for direct links. Verify rotation, keyboard resizing, sheet dismissal and Android back on devices before release. Destinations are wired before their feature data migrates.

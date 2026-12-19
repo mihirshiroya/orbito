@@ -10,5 +10,7 @@ export default function RootLayout() {
     Inter: Inter_400Regular, InterMedium: Inter_500Medium, Outfit: Outfit_600SemiBold,
   })
   if (!ready && !error) return <Screen><Feedback kind="loading" message="Loading Orbito…" /></Screen>
-  return <Stack screenOptions={{ headerShown: false }} />
+  return <Stack screenOptions={{ headerShown: false, gestureEnabled: true }}>
+    <Stack.Screen name="preferences" options={{ presentation: "formSheet", sheetAllowedDetents: [0.6, 1], sheetGrabberVisible: true }} />
+  </Stack>
 }
