@@ -4,7 +4,7 @@ import { randomUUID } from 'node:crypto'
 import { createApi } from '../src/api.ts'
 
 // Deliberately fixed to the local server. Never point this at a shared database.
-const origin = 'http://127.0.0.1:5000'
+const origin = 'http://127.0.0.1:' + Number(process.env.TEST_API_PORT || 5000)
 const api = createApi(origin, true)
 test('reject insecure or credential-bearing origins', () => {
   assert.throws(() => createApi(origin))

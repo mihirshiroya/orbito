@@ -40,6 +40,8 @@ Scope follows the supplied plan below. Only existing Orbito features are in scop
 
 - [x] 13.1 — Credential isolation, reset token validation, refresh rejection handling and dependency review. Three security tests passed. Dependency and device checks remain open.
 
+- [x] 14.1 — 13 unit tests and 5 client integration suites against disposable local PostgreSQL passed. 104 web tests and the desktop web build passed. Native device checks remain.
+
 ## Verification log
 
 - Phase 1 complete. Checked route inventory against Go registrations and mapped the React routes and desktop shell in the audit.

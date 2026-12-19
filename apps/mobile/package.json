@@ -8,7 +8,9 @@
     "check": "node scripts/sync-brand.mjs --check && tsc --noEmit",
     "bundle": "expo export --platform android --platform ios --max-workers 2",
     "sync-brand": "node scripts/sync-brand.mjs",
-    "test:local": "node --test scripts/local-api.test.mjs"
+    "test:local": "node --test scripts/local-api.test.mjs",
+    "test": "node --test scripts/cache.test.mjs scripts/calendar.test.mjs scripts/checkin.test.mjs scripts/events.test.mjs scripts/requests.test.mjs scripts/routes.test.mjs scripts/security.test.mjs scripts/skills.test.mjs scripts/theme.test.mjs",
+    "test:integration": "cd ../../Backend && go test -tags mobileintegration -run TestMobileClient -count=1 ./internal/api"
   },
   "dependencies": {
     "@expo-google-fonts/inter": "^0.4.3",
