@@ -1,12 +1,45 @@
 // @vitest-environment jsdom
 import { afterEach, expect, it, vi } from 'vitest'
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
+import type { DragDropContextProps } from '@hello-pangea/dnd'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { moveSkill, type Values, type Streaks } from './preferences/model'
 import { OnboardingGate, Preferences } from './Preferences'
 
 const api = vi.hoisted(() => ({ get: vi.fn(), patch: vi.fn() }))
+// jsdom has no drop geometry. Deliver a completed drag through the board's
+// real responder while keeping the library's handles and drop zones mounted.
+vi.mock('@hello-pangea/dnd', async (importOriginal) => {
+  const dnd = await importOriginal<typeof import('@hello-pangea/dnd')>()
+  return {
+    ...dnd,
+    DragDropContext: (props: DragDropContextProps) => (
+      <>
+        <dnd.DragDropContext {...props} />
+        <button
+          type="button"
+          onClick={() =>
+            props.onDragEnd(
+              {
+                draggableId: 'skills-0',
+                type: 'DEFAULT',
+                reason: 'DROP',
+                mode: 'FLUID',
+                combine: null,
+                source: { droppableId: 'skills', index: 0 },
+                destination: { droppableId: 'acquire', index: 0 },
+              },
+              { announce: vi.fn() },
+            )
+          }
+        >
+          Simulate skill drop
+        </button>
+      </>
+    ),
+  }
+})
 vi.mock('../api/config', () => ({ default: api }))
 vi.mock('../store', () => ({ useAppSelector: () => 'user', useAppDispatch: () => vi.fn() }))
 vi.mock('../components/Ui/robot-head', () => ({ RobotHead: () => <span>Companion</span> }))
@@ -196,21 +229,44 @@ it('moves skills in every direction and reorders within a list', () => {
   }
 })
 
-it('persists the edited percentage with the skill and restores its column after a failed move', async () => {
+it('drags whole cards and rolls back an unsuccessful automatic save', async () => {
+  const drawing = { name: 'Drawing', resources: ['Book'], progress: 78 }
+  await mount(true, { skills: [drawing] })
+  const card = screen.getByLabelText('Drag Drawing')
+  expect(card.matches('article[data-rfd-drag-handle-draggable-id]')).toBe(true)
+  expect(screen.queryByLabelText('Move Drawing to')).toBeNull()
+  api.patch.mockRejectedValueOnce(new Error('offline'))
+  fireEvent.click(screen.getByText('Simulate skill drop'))
+  await screen.findByRole('alert')
+  expect(screen.getByText('Drawing').closest('[data-stage]')?.getAttribute('data-stage')).toBe('skills')
+  fireEvent.click(screen.getByText('Simulate skill drop'))
+  await waitFor(() => expect(api.patch).toHaveBeenCalledTimes(2))
+  expect(api.patch).toHaveBeenCalledWith('/preferences', { skills: [], acquire: [drawing] }, timezone)
+  await waitFor(() =>
+    expect(screen.getByText('Drawing').closest('[data-stage]')?.getAttribute('data-stage')).toBe('acquire'),
+  )
+})
+
+it('keeps dialog drops in the draft and moves edited progress and resources together on save', async () => {
   await mount(true, { skills: [{ name: 'Drawing', resources: ['Book'] }] })
-  fireEvent.click(await screen.findByLabelText('Edit Skills and knowledge'))
-  const editor = within(screen.getByRole('dialog'))
-  fireEvent.change(editor.getByLabelText('Current skills 1 progress'), { target: { value: '78' } })
-  fireEvent.change(editor.getByLabelText('Move Drawing to'), { target: { value: 'acquire' } })
-  fireEvent.click(editor.getByText('Save changes'))
+  for (const action of ['Cancel', 'Save changes']) {
+    fireEvent.click(screen.getByLabelText('Edit Skills and knowledge'))
+    const editor = within(screen.getByRole('dialog'))
+    expect(editor.queryByLabelText('Move Drawing to')).toBeNull()
+    fireEvent.change(editor.getByLabelText('Current skills 1 progress'), { target: { value: '78' } })
+    fireEvent.click(editor.getByText('Simulate skill drop'))
+    expect(editor.getByLabelText<HTMLInputElement>('Skills to acquire 1 percentage').value).toBe('78')
+    expect(editor.getByLabelText<HTMLInputElement>('Skills to acquire 1 resource 1').value).toBe('Book')
+    expect(api.patch).not.toHaveBeenCalled()
+    fireEvent.click(editor.getByText(action))
+  }
   await screen.findByText('78%')
   expect(api.patch).toHaveBeenCalledWith(
     '/preferences',
-    { skills: [], acquire: [{ name: 'Drawing', resources: ['Book'], progress: 78 }] },
+    {
+      skills: [],
+      acquire: [{ name: 'Drawing', resources: ['Book'], progress: 78 }],
+    },
     timezone,
   )
-  api.patch.mockRejectedValueOnce(new Error('offline'))
-  fireEvent.change(screen.getByLabelText('Move Drawing to'), { target: { value: 'courses' } })
-  await screen.findByRole('alert')
-  expect(screen.getByText('Drawing').closest('[data-stage]')?.getAttribute('data-stage')).toBe('acquire')
 })

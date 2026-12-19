@@ -1,6 +1,7 @@
-import { ChevronDown } from 'lucide-react'
+import type { ReactNode } from 'react'
+import { Link2, Plus, X, ChevronDown } from 'lucide-react'
 import { Progress } from '../../components/Ui/progress'
-import { entries, skillColumns, type Values } from './model'
+import { entries, skillColumns, skillProgress, type Entry, type Values } from './model'
 
 export function MoveSkill({
   values,
@@ -39,7 +40,7 @@ export function MoveSkill({
   )
 }
 
-export function SkillProgress({
+function SkillProgress({
   label,
   value,
   change,
@@ -76,5 +77,62 @@ export function SkillProgress({
         %
       </label>
     </div>
+  )
+}
+
+export function SkillDetails({
+  title,
+  field,
+  item,
+  replace,
+  children,
+}: {
+  title: string
+  field: string
+  item: Entry
+  replace: (changes: Partial<Entry>) => void
+  children?: ReactNode
+}) {
+  const resources = item.resources ?? []
+  return (
+    <>
+      <SkillProgress
+        label={title}
+        value={skillProgress(item, field)}
+        change={(progress) => replace({ progress })}
+      />
+      {resources.map((resource, r) => (
+        <div className="pref-line" key={r}>
+          <Link2 size={15} />
+          <input
+            autoFocus={!resource}
+            aria-label={title + ' resource ' + (r + 1)}
+            value={resource}
+            maxLength={1500}
+            placeholder="Book, course or link"
+            onChange={(e) => replace({ resources: resources.map((v, j) => (j === r ? e.target.value : v)) })}
+          />
+          <button
+            type="button"
+            aria-label={'Remove resource ' + (r + 1)}
+            onClick={() => replace({ resources: resources.filter((_, j) => j !== r) })}
+          >
+            <X size={15} />
+          </button>
+        </div>
+      ))}
+      <div className="pref-actions">
+        <button
+          type="button"
+          disabled={resources.length >= 100}
+          onClick={() => replace({ resources: [...resources, ''] })}
+        >
+          <Plus size={14} />
+          Add resource
+        </button>
+
+        {children}
+      </div>
+    </>
   )
 }

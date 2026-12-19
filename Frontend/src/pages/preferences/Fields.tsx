@@ -1,18 +1,9 @@
 import { useId } from 'react'
-import { ArrowRight, Check, Link2, Moon, Plus, Sun, X } from 'lucide-react'
+import { ArrowRight, Check, Moon, Plus, Sun, X } from 'lucide-react'
 import { DateTimePicker } from '../../components/Ui/date-time-picker'
 import { Choice, Time } from './Pickers'
-import { MoveSkill, SkillProgress } from './SkillControls'
-import {
-  entries,
-  sections,
-  skillProgress,
-  moveSkill,
-  skillColumns,
-  type Entry,
-  type Update,
-  type Values,
-} from './model'
+import { MoveSkill, SkillDetails } from './SkillControls'
+import { entries, sections, moveSkill, skillColumns, type Entry, type Update, type Values } from './model'
 
 type Props = { values: Values; update: Update }
 const occupations = [
@@ -192,70 +183,33 @@ function ItemList({
               </div>
             )}
             {skill && (item.name || resources.length > 0) && (
-              <>
-                <SkillProgress
-                  label={title}
-                  value={skillProgress(item, field)}
-                  change={(progress) => replace({ progress })}
+              <SkillDetails title={title} item={item} field={field} replace={replace}>
+                <MoveSkill
+                  values={values}
+                  field={field}
+                  name={item.name}
+                  disabled={!item.name.trim()}
+                  move={move}
                 />
-                {resources.map((resource, r) => (
-                  <div className="pref-line" key={r}>
-                    <Link2 size={15} />
-                    <input
-                      autoFocus={!resource}
-                      aria-label={title + ' resource ' + (r + 1)}
-                      value={resource}
-                      maxLength={1500}
-                      placeholder="Book, course or link"
-                      onChange={(e) =>
-                        replace({ resources: resources.map((v, j) => (j === r ? e.target.value : v)) })
-                      }
-                    />
-                    <button
-                      type="button"
-                      aria-label={'Remove resource ' + (r + 1)}
-                      onClick={() => replace({ resources: resources.filter((_, j) => j !== r) })}
-                    >
-                      <X size={15} />
-                    </button>
-                  </div>
-                ))}
-                <div className="pref-actions">
+                {destination && (
                   <button
                     type="button"
-                    disabled={resources.length >= 100}
-                    onClick={() => replace({ resources: [...resources, ''] })}
+                    disabled={!item.name.trim() || entries(values, destination).length >= 100}
+                    onClick={() => move(destination, destination === 'skills')}
                   >
-                    <Plus size={14} />
-                    Add resource
+                    {destination === 'courses' ? (
+                      <>
+                        Start course <ArrowRight size={14} />
+                      </>
+                    ) : (
+                      <>
+                        <Check size={14} />
+                        Mark complete
+                      </>
+                    )}
                   </button>
-                  <MoveSkill
-                    values={values}
-                    field={field}
-                    name={item.name}
-                    disabled={!item.name.trim()}
-                    move={move}
-                  />
-                  {destination && (
-                    <button
-                      type="button"
-                      disabled={!item.name.trim() || entries(values, destination).length >= 100}
-                      onClick={() => move(destination, destination === 'skills')}
-                    >
-                      {destination === 'courses' ? (
-                        <>
-                          Start course <ArrowRight size={14} />
-                        </>
-                      ) : (
-                        <>
-                          <Check size={14} />
-                          Mark complete
-                        </>
-                      )}
-                    </button>
-                  )}
-                </div>
-              </>
+                )}
+              </SkillDetails>
             )}
           </div>
         )

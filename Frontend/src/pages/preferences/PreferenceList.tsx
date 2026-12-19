@@ -1,127 +1,13 @@
-import { DragDropContext, Draggable, Droppable, type DropResult } from '@hello-pangea/dnd'
-import { CalendarDays, Flame, GripVertical, Link2, Pencil, Plus } from 'lucide-react'
+import { CalendarDays, Flame, Pencil, Plus } from 'lucide-react'
 import { format, isValid, parseISO } from 'date-fns'
 import { PixelDivider } from '../../components/Ui/pixel-divider'
-import { Progress } from '../../components/Ui/progress'
-import {
-  entries,
-  moveSkill,
-  sections,
-  skillColumns,
-  skillProgress,
-  summary,
-  type Streaks,
-  type Values,
-} from './model'
-import { MoveSkill } from './SkillControls'
+import { entries, sections, summary, type Streaks, type Values } from './model'
+import { SkillBoard } from './SkillBoard'
 
 type Props = {
   values: Values
   saving: boolean
   commit: (changes: Values) => void
-}
-
-function SkillBoard({ values, saving, commit }: Props) {
-  function move(from: string, index: number, to: string, position?: number) {
-    const changes = moveSkill(values, from, index, to, position)
-    if (changes && !saving) commit(changes)
-  }
-  function drop({ source, destination }: DropResult) {
-    if (destination) move(source.droppableId, source.index, destination.droppableId, destination.index)
-  }
-  return (
-    <>
-      <p>Drag a skill between lists or use Move to. Edit to update progress and resources.</p>
-      <DragDropContext onDragEnd={drop}>
-        <div className="pref-board">
-          {skillColumns.map(([key, label]) => {
-            const items = entries(values, key)
-            const occurrences = new Map<string, number>()
-            // Droppable renders again while hovering. Calculate IDs outside that callback.
-            const ids = items.map(({ name }) => {
-              const occurrence = (occurrences.get(name) ?? 0) + 1
-              occurrences.set(name, occurrence)
-              return key + ':' + occurrence + ':' + encodeURIComponent(name)
-            })
-            return (
-              <div key={key} className="pref-column" data-stage={key}>
-                <h3>
-                  {label}
-                  <span>{items.length}</span>
-                </h3>
-                <Droppable droppableId={key} isDropDisabled={saving}>
-                  {(zone, state) => (
-                    <div
-                      className="pref-drop"
-                      ref={zone.innerRef}
-                      {...zone.droppableProps}
-                      data-over={state.isDraggingOver}
-                    >
-                      {items.map((item, index) => {
-                        const id = ids[index]
-                        const percent = skillProgress(item, key)
-                        return (
-                          <Draggable key={id} draggableId={id} index={index} isDragDisabled={saving}>
-                            {(drag, snapshot) => (
-                              <article
-                                ref={drag.innerRef}
-                                {...drag.draggableProps}
-                                className="pref-skill"
-                                data-dragging={snapshot.isDragging}
-                              >
-                                <div
-                                  className="pref-skill-name"
-                                  {...drag.dragHandleProps}
-                                  aria-label={'Drag ' + item.name}
-                                >
-                                  <GripVertical size={16} />
-                                  {item.name}
-                                </div>
-                                <div className="pref-meter">
-                                  <Progress
-                                    variant="gradient"
-                                    label={item.name + ' progress'}
-                                    value={percent}
-                                  />
-                                  <span>{percent}%</span>
-                                </div>
-                                {!!item.resources?.length && (
-                                  <ul>
-                                    {item.resources.map((resource, i) => (
-                                      <li key={i}>
-                                        <Link2 size={13} />
-                                        {resource}
-                                      </li>
-                                    ))}
-                                  </ul>
-                                )}
-                                <MoveSkill
-                                  field={key}
-                                  name={item.name}
-                                  values={values}
-                                  disabled={saving}
-                                  move={(to) => move(key, index, to)}
-                                />
-                              </article>
-                            )}
-                          </Draggable>
-                        )
-                      })}
-                      {zone.placeholder}
-                      {!items.length && !state.isDraggingOver && (
-                        <span className="pref-drop-empty">Drop a skill here</span>
-                      )}
-                    </div>
-                  )}
-                </Droppable>
-              </div>
-            )
-          })}
-        </div>
-      </DragDropContext>
-      {values.resources && <p>Previous learning resources · {summary(values, 'resources')}</p>}
-    </>
-  )
 }
 
 function Goals({ values, field, saving, commit }: Props & { field: string }) {

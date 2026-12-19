@@ -60,15 +60,28 @@
 .pref-skill { border:1px solid var(--color-border); border-radius:9px; background:var(--color-canvas); padding:12px 14px; margin-bottom:10px; overflow-wrap:anywhere; box-shadow:0 1px 2px #00000008; }
 .pref-skill:last-of-type { margin-bottom:0; }
 .pref-skill[data-dragging=true] { box-shadow:0 6px 20px #0002; border-color:var(--stage); }
-.pref-skill-name { font-weight:550; cursor:grab; margin-left:-4px; }
+.pref-skill-name { font-weight:550; margin-left:-4px; }
+.pref-skill[data-rfd-drag-handle-draggable-id] { cursor:grab; }
+.pref-skill[data-rfd-drag-handle-draggable-id]:hover { border-color:color-mix(in srgb,var(--stage) 65%,var(--color-border)); }
+.pref-skill[data-dragging=true] { cursor:grabbing; }
+.pref-board[data-dragging=true] .pref-drop[data-over=false][data-disabled=false] { background:color-mix(in srgb,var(--stage) 5%,transparent); }
+.pref-dialog.pref-board-dialog { max-width:1080px; }
+.pref-board-dialog .pref-skill { display:grid; grid-template-columns:minmax(0,1fr); gap:8px; padding:12px; }
+.pref-board-dialog .pref-column > .pref-add { align-self:start; margin-top:10px; }
+.pref-board-dialog .pref-grid .pref-skill-progress { gap:6px; }
+.pref-board-dialog .pref-skill .pref-line input { height:36px; padding:0 8px; }
+.pref-board-dialog .pref-skill > .pref-line:first-child > svg { color:var(--color-text-secondary); }
+.pref-board-dialog .pref-editor { max-width:none; }
+.pref-board-dialog .pref-drop { min-height:0; }
+.pref-board-dialog .pref-drop-empty { min-height:130px; }
 .pref-skill-name svg,.pref-skill li svg { flex:none; color:var(--color-text-secondary); }
 .pref-meter,.pref-skill li { font-size:12px; color:var(--color-text-secondary); margin-top:8px; font-variant-numeric:tabular-nums; }
 .pref-meter { gap:16px; margin-block:14px; }
 .pref-meter .app-gradient-progress { flex:1; }
+.pref-meter:last-child { margin-bottom:4px; }
 .pref-move { position:relative; width:fit-content; min-height:28px; gap:4px; font-size:12px; color:var(--color-primary); font-weight:550; }
-.pref-skill .pref-move { margin:6px 0 -4px auto; }
 .pref-move select { position:absolute; inset:0; width:100%; opacity:0; cursor:pointer; }
-.pref-move:focus-within,.pref-skill-name:focus-visible { outline:2px solid var(--color-primary); outline-offset:2px; border-radius:4px; }
+.pref-move:focus-within,.pref-skill:focus-visible { outline:2px solid var(--color-primary); outline-offset:2px; }
 .pref-move:hover { text-decoration:underline; }
 .pref-grid .pref-skill-progress { color:var(--color-text-secondary); font-size:12px; gap:12px; }
 /* Overlay the native slider so dragging, keyboard navigation and touch all share the display bar. */

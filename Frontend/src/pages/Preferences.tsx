@@ -6,6 +6,7 @@ import AuthLayout, { authOutlineButton, authPrimaryButton } from '../components/
 import api from '../api/config'
 import { useAppDispatch, useAppSelector } from '../store'
 import { AppDialog, AppDialogButton } from '../components/Ui/app-dialog'
+import { SkillBoard } from './preferences/SkillBoard'
 import { PreferenceList } from './preferences/PreferenceList'
 import './preferences.css'
 
@@ -136,13 +137,17 @@ export function Preferences({ onboarding = false }: { onboarding?: boolean }) {
     )
   if (onboarding && query.data.onboardingComplete) return <Navigate replace to="/overview" />
 
+  const editingSkills = !onboarding && step === 4
+  function updateDraft(changes: Values) {
+    setDraft((current) => ({ ...current, ...changes }))
+  }
   const editor = section && (
     <fieldset className="pref-grid" disabled={saving}>
-      <Fields
-        step={step}
-        values={values}
-        update={(changes) => setDraft((current) => ({ ...current, ...changes }))}
-      />
+      {editingSkills ? (
+        <SkillBoard values={values} saving={saving} commit={updateDraft} editing />
+      ) : (
+        <Fields step={step} values={values} update={updateDraft} />
+      )}
     </fieldset>
   )
   const message = error && (
@@ -174,7 +179,7 @@ export function Preferences({ onboarding = false }: { onboarding?: boolean }) {
             size="lg"
             onClose={cancel}
             dismissible={!saving}
-            className="pref-dialog"
+            className={editingSkills ? 'pref-dialog pref-board-dialog' : 'pref-dialog'}
             onSubmit={(event) => {
               event.preventDefault()
               if (event.currentTarget.reportValidity()) void save()
