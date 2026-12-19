@@ -101,13 +101,14 @@ function Choices({
   )
 }
 export function Editor({ setup = false }: { setup?: boolean }) {
-  const { account, save } = useSession()
+  const { account, save, load } = useSession()
+  const [baseline] = useState(account?.preferences)
   const [draft, setDraft] = useState<Values>({})
   const [step, jump] = useState(0)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
-  if (!account) return null
-  const { preferences } = account
+  if (!account || !baseline) return null
+  const preferences = baseline
   const values = { ...preferences.fields, ...draft }
   const current = sections[step]
   const last = step === sections.length - 1
@@ -119,9 +120,10 @@ export function Editor({ setup = false }: { setup?: boolean }) {
     setBusy(true)
     setError('')
     try {
-      await save(skip ? {} : clean(draft), setup)
+      await save(skip ? {} : clean(draft), setup, baseline)
       if (!setup) close()
     } catch (e) {
+      void load().catch(() => {})
       setError(e instanceof Error ? e.message : 'Unable to save')
     } finally {
       setBusy(false)

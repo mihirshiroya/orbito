@@ -71,7 +71,16 @@ func (s *Server) preferences(w http.ResponseWriter, r *http.Request) {
 		patch := map[string]any{}
 		finish := false
 		body := httpx.BodyFrom(r)
+		// Older clients omit the precondition and retain the original PATCH semantics.
+		expected := map[string]json.RawMessage{}
 		for k, raw := range body {
+			if k == "_expected" {
+				if json.Unmarshal(raw, &expected) != nil || expected == nil {
+					httpx.Fail(w, 400, "Invalid preference precondition")
+					return
+				}
+				continue
+			}
 			if k == "onboardingComplete" && string(raw) == "true" {
 				finish = true
 				continue
@@ -96,19 +105,32 @@ func (s *Server) preferences(w http.ResponseWriter, r *http.Request) {
 			}
 			patch[k] = strings.TrimSpace(v)
 		}
+		for key := range expected {
+			if _, ok := patch[key]; !ok {
+				httpx.Fail(w, 400, "Expected values must refer to changed preferences")
+				return
+			}
+		}
 		// Lock before reading the old flag so only one completion can launch the tour.
 		row = s.db.QueryRow(ctx, `WITH prior AS (
-    SELECT id, "onboardingComplete" AS done FROM users WHERE id=$1 FOR UPDATE
+    SELECT id, preferences, "onboardingComplete" AS done FROM users WHERE id=$1 FOR UPDATE
   ) UPDATE users u SET preferences=u.preferences || $2::jsonb,
     "onboardingComplete"=prior.done OR $3
-    FROM prior WHERE u.id=prior.id
-    RETURNING u.preferences,u."onboardingComplete",($3 AND NOT prior.done)`, userID, patch, finish)
+    FROM prior WHERE u.id=prior.id AND NOT EXISTS (
+      SELECT 1 FROM jsonb_each($4::jsonb) AS e
+      WHERE coalesce(prior.preferences->e.key, 'null'::jsonb) IS DISTINCT FROM e.value
+    )
+    RETURNING u.preferences,u."onboardingComplete",($3 AND NOT prior.done)`, userID, patch, finish, expected)
 	} else {
 		row = s.db.QueryRow(ctx, `SELECT preferences,"onboardingComplete",false FROM users WHERE id=$1`, userID)
 	}
 	var fields map[string]json.RawMessage
 	var complete, firstCompletion bool
 	if err := row.Scan(&fields, &complete, &firstCompletion); err != nil {
+		if err == pgx.ErrNoRows && r.Method == http.MethodPatch {
+			httpx.Fail(w, http.StatusConflict, "Preferences changed on another device. Reopen preferences and try again.")
+			return
+		}
 		s.taskServerError(w, err)
 		return
 	}
@@ -121,7 +143,7 @@ func (s *Server) preferences(w http.ResponseWriter, r *http.Request) {
 		streaks[habit.Group] = append(streaks[habit.Group], habit.Count)
 	}
 	delete(fields, "_habitReview")
-	httpx.JSON(w, 200, httpx.M{"fields": fields, "habitStreaks": streaks, "onboardingComplete": complete, "firstCompletion": firstCompletion})
+	httpx.JSON(w, 200, httpx.M{"conditionalUpdates": true, "fields": fields, "habitStreaks": streaks, "onboardingComplete": complete, "firstCompletion": firstCompletion})
 }
 
 func dayActive(ctx context.Context, q database.Querier, userID string) (bool, error) {

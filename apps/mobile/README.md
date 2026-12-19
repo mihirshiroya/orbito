@@ -33,3 +33,7 @@ Run node --test scripts/session.test.mjs against a disposable local database to 
 ## Workspace testing
 
 Use TEST_API_PORT for the session and board tests when running a dedicated local Go API. Run node --test scripts/board.test.mjs with disposable test data. The server enforces day activation, completion thresholds, session exclusivity and habit streak rules. Mobile counts only uncommitted seconds since the active session started and reloads board data on app resume.
+
+## Sync and concurrency
+
+The mobile preference editor snapshots fields on open. A server advertising conditionalUpdates checks the original values of changed fields under the existing PostgreSQL row lock. An unrelated edit can merge. A stale edit receives HTTP 409 and preserves the local draft while the latest server data reloads. Older servers and existing clients can still use plain PATCH. Upgrade the Go API to enable this guard. No schema changes are needed. Validate with TEST_API_PORT and scripts/conflict.test.mjs against the rebuilt local server.

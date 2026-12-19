@@ -89,3 +89,20 @@ func TestIntegrationGoalsAndSkills(t *testing.T) {
 		h.expect(h.do("PATCH", "/api/preferences", user, invalid), 400, "invalid item")
 	}
 }
+
+func TestIntegrationPreferenceConflict(t *testing.T) {
+	h := newHarness(t)
+	user := h.register("conflict")
+	patch := func(body map[string]any, status int) resp {
+		return h.expect(h.do("PATCH", "/api/preferences", user, body), status, "conditional preference edit")
+	}
+	patch(map[string]any{"occupation": "Designer", "_expected": map[string]any{"occupation": nil}}, 200)
+	patch(map[string]any{"personality": "Friendly"}, 200)
+	patch(map[string]any{"occupation": "Student", "_expected": map[string]any{"occupation": "Designer"}}, 200)
+	patch(map[string]any{"occupation": "Writer", "personality": "Strict", "_expected": map[string]any{"occupation": "Designer"}}, 409)
+	patch(map[string]any{"_expected": map[string]any{"_habitReview": nil}}, 400)
+	got := h.expect(h.do("GET", "/api/preferences", user, nil), 200, "read")
+	if str(got.body, "fields", "occupation") != "Student" || str(got.body, "fields", "personality") != "Friendly" {
+		t.Fatal("stale edit was partially applied")
+	}
+}

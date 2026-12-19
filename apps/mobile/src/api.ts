@@ -73,6 +73,7 @@ export type Login = {
   lastName?: string
 }
 export type Preferences = {
+  conditionalUpdates?: boolean
   fields: Values
   onboardingComplete: boolean
   habitStreaks: Streaks
@@ -291,11 +292,29 @@ export function createApi(origin: string, development = false) {
       (await request<{ data: { user: User } }>('/api/auth/profile', token)).data
         .user,
     ready: () => request<{ database: boolean }>('/health/ready'),
-    preferences: (token: string, patch?: Values, finish = false) =>
+    preferences: (
+      token: string,
+      patch?: Values,
+      finish = false,
+      baseline?: Preferences,
+    ) =>
       request<Preferences>(
         '/api/preferences?tz=' + new Date().getTimezoneOffset(),
         token,
-        finish ? { ...patch, onboardingComplete: true } : patch,
+        patch || finish
+          ? {
+              ...patch,
+              ...(finish && { onboardingComplete: true }),
+              ...(baseline?.conditionalUpdates && {
+                _expected: Object.fromEntries(
+                  Object.keys(patch ?? {}).map((k) => [
+                    k,
+                    baseline.fields[k] ?? null,
+                  ]),
+                ),
+              }),
+            }
+          : undefined,
         finish || patch ? 'PATCH' : 'GET',
       ),
   }

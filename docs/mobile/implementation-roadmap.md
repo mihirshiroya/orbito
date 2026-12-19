@@ -28,6 +28,8 @@ Scope follows the supplied plan below. Only existing Orbito features are in scop
 
 - [x] 8B.4 — Skill transfers, gradient progress controls, multiple interests and split routine fields. Shared movement test and both exports passed.
 
+- [x] 9.1 — Refresh account data on resume and detect stale preference changes. Concurrent sessions and existing Go preference tests passed on local PostgreSQL.
+
 ## Verification log
 
 - Phase 1 complete. Checked route inventory against Go registrations and mapped the React routes and desktop shell in the audit.

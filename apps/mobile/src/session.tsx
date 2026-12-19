@@ -5,7 +5,7 @@ import {
   useState,
   type ReactNode,
 } from 'react'
-import { Platform } from 'react-native'
+import { AppState, Platform } from 'react-native'
 import * as SecureStore from 'expo-secure-store'
 import {
   createApi,
@@ -31,6 +31,7 @@ function useSessionState() {
   const [session] = useState<{
     access?: string
     flight?: Promise<string>
+    revision?: number
     generation: number
   }>({ generation: 0 })
   async function store(tokens: Tokens) {
@@ -67,20 +68,31 @@ function useSessionState() {
     try {
       return await operation(current)
     } catch (e) {
-      if (!(e instanceof ApiError) || e.status !== 401 || !session.access || generation !== session.generation)
+      if (
+        !(e instanceof ApiError) ||
+        e.status !== 401 ||
+        !session.access ||
+        generation !== session.generation
+      )
         throw e
       return operation(
         current === session.access ? await refresh() : session.access,
       )
     }
   }
+  function revision() {
+    session.revision = (session.revision ?? 0) + 1
+    return session.revision
+  }
   async function load() {
+    const id = revision()
     const generation = session.generation
     const [user, preferences] = await Promise.all([
       run(api!.profile),
       run(api!.preferences),
     ])
-    if (generation === session.generation) setAccount({ user, preferences })
+    if (generation === session.generation && id === session.revision)
+      setAccount({ user, preferences })
   }
   async function restore() {
     setLoading(true)
@@ -117,12 +129,25 @@ function useSessionState() {
     setAccount(undefined)
     if (token) void api!.logout(token).catch(() => {})
   }
-  async function save(patch: Preferences['fields'], finish = false) {
+  useEffect(() => {
+    if (!account) return
+    const sub = AppState.addEventListener('change', (state) => {
+      if (state === 'active') void load().catch(() => {})
+    })
+    return () => sub.remove()
+  }, [account])
+  async function save(
+    patch: Preferences['fields'],
+    finish = false,
+    baseline?: Preferences,
+  ) {
     const generation = session.generation
     const preferences = await run((token) =>
-      api!.preferences(token, patch, finish),
+      api!.preferences(token, patch, finish, baseline),
     )
-    if (generation === session.generation) setAccount((prev) => prev && { ...prev, preferences })
+    revision()
+    if (generation === session.generation)
+      setAccount((prev) => prev && { ...prev, preferences })
   }
   return { account, run, save, login, logout, load, loading, error, restore }
 }
