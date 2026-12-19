@@ -1,0 +1,10 @@
+{
+  "expo": {
+    "name": "Orbito",
+    "slug": "orbito",
+    "platforms": ["android", "ios"],
+    "plugins": ["expo-router"],
+    "scheme": "orbito",
+    "ios": { "supportsTablet": true }
+  }
+}
