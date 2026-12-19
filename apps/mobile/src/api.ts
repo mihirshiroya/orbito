@@ -110,24 +110,31 @@ export function createApi(origin: string, development = false) {
     body?: object,
     method = 'GET',
   ): Promise<T> {
-    const response = await fetch(url.origin + path, {
-      method,
-      credentials: 'omit',
-      headers: {
-        Accept: 'application/json',
-        ...(body && { 'Content-Type': 'application/json' }),
-        ...(token && { Authorization: 'Bearer ' + token }),
-      },
-      body: body && JSON.stringify(body),
-    })
-    const data = await response.json().catch(() => null)
-    if (!response.ok || !data || data.success === false) {
-      throw new ApiError(
-        response.status,
-        data?.message || 'Could not reach Orbito',
-      )
+    const controller = new AbortController()
+    const timeout = setTimeout(() => controller.abort(), 20000)
+    try {
+      const response = await fetch(url.origin + path, {
+        signal: controller.signal,
+        method,
+        credentials: 'omit',
+        headers: {
+          Accept: 'application/json',
+          ...(body && { 'Content-Type': 'application/json' }),
+          ...(token && { Authorization: 'Bearer ' + token }),
+        },
+        body: body && JSON.stringify(body),
+      })
+      const data = await response.json().catch(() => null)
+      if (!response.ok || !data || data.success === false) {
+        throw new ApiError(
+          response.status,
+          data?.message || 'Could not reach Orbito',
+        )
+      }
+      return data
+    } finally {
+      clearTimeout(timeout)
     }
-    return data
   }
 
   return {

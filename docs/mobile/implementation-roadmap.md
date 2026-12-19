@@ -32,6 +32,8 @@ Scope follows the supplied plan below. Only existing Orbito features are in scop
 
 - [x] 9.2 — Foreground Kanban refresh using existing timer SSE. Verified chunk parsing and live state after a local task mutation. Native transport QA pending.
 
+- [x] 10.1 — Session-scoped offline snapshots, stale indicators, retry and logout eviction. Cache tests and both exports passed. No persisted private content or offline writes.
+
 ## Verification log
 
 - Phase 1 complete. Checked route inventory against Go registrations and mapped the React routes and desktop shell in the audit.

@@ -63,7 +63,10 @@ function Compose({
 export default function Folder() {
   const { id } = useLocalSearchParams<{ id: string }>()
   const get = useCallback((t: string) => api!.folder(t, id), [id])
-  const { data, error, mutate, reload, pending } = useResource(get)
+  const { data, error, mutate, reload, pending, offline } = useResource(
+    'folder:' + id,
+    get,
+  )
   return (
     <Screen>
       <Action
@@ -84,7 +87,7 @@ export default function Folder() {
           <Heading>{data.folder.title}</Heading>
           <Compose
             label="Add topic"
-            disabled={pending}
+            disabled={pending || offline}
             save={(v) => mutate((t) => api!.topic(t, data.folder.id, v))}
           />
           {data.doc.topics.map((topic) => (
@@ -101,7 +104,7 @@ export default function Folder() {
                           label="Edit text"
                           initial={block.content}
                           multiline
-                          disabled={pending}
+                          disabled={pending || offline}
                           save={(v) =>
                             mutate((t) => api!.updateBlock(t, block.id, v))
                           }
@@ -113,7 +116,7 @@ export default function Folder() {
                     <Compose
                       label="Add Markdown"
                       multiline
-                      disabled={pending}
+                      disabled={pending || offline}
                       save={(v) =>
                         mutate((t) => api!.addMarkdown(t, section.id, v))
                       }
@@ -123,7 +126,7 @@ export default function Folder() {
               ))}
               <Compose
                 label="Add section"
-                disabled={pending}
+                disabled={pending || offline}
                 save={(v) => mutate((t) => api!.section(t, topic.id, v))}
               />
             </Card>

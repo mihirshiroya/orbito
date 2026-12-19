@@ -37,3 +37,7 @@ Use TEST_API_PORT for the session and board tests when running a dedicated local
 ## Sync and concurrency
 
 The mobile preference editor snapshots fields on open. A server advertising conditionalUpdates checks the original values of changed fields under the existing PostgreSQL row lock. An unrelated edit can merge. A stale edit receives HTTP 409 and preserves the local draft while the latest server data reloads. Older servers and existing clients can still use plain PATCH. Upgrade the Go API to enable this guard. No schema changes are needed. Validate with TEST_API_PORT and scripts/conflict.test.mjs against the rebuilt local server.
+
+## Connectivity
+
+Signed-in screens keep up to 32 recently fetched responses in session memory. A failed read shows the last refresh time and prevents resource mutations until a successful refresh. Reads retry while the screen is active. No offline restart or persisted private notes are supported. Ambiguous writes require a refresh and are never automatically replayed. A server response of 401, 403 or 404 evicts inaccessible content. Closing the app or signing out clears snapshots. Account and preference changes still require live API access.

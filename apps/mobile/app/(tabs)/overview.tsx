@@ -1,4 +1,4 @@
-import {router} from 'expo-router'
+import { router } from 'expo-router'
 import { View, Text } from 'react-native'
 import { api, useSession } from '../../src/session'
 import { useResource } from '../../src/resource'
@@ -15,7 +15,7 @@ import {
 function Dashboard() {
   const { account } = useSession()
   const c = useTheme()
-  const { data, error, reload } = useResource(api!.dashboard)
+  const { data, error, reload } = useResource('dashboard', api!.dashboard)
   const peak = Math.max(
     1,
     ...(data?.weekSeries ?? []).map((day) => day.current),
@@ -30,7 +30,10 @@ function Dashboard() {
         })}
       </Body>
       <Heading>Welcome, {account?.user.firstName}</Heading>
-      <Action title="Calendar and sessions" onPress={()=>router.push('/calendar')}/>
+      <Action
+        title="Calendar and sessions"
+        onPress={() => router.push('/calendar')}
+      />
       {error ? (
         <>
           <Feedback kind="error" message={error} />

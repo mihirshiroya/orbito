@@ -13,7 +13,10 @@ import { api } from '../../src/session'
 import { useResource } from '../../src/resource'
 
 export default function Notes() {
-  const { data, error, mutate, reload, pending } = useResource(api!.folders)
+  const { data, error, mutate, reload, pending, offline } = useResource(
+    'folders',
+    api!.folders,
+  )
   const [search, filter] = useState('')
   const [title, rename] = useState('')
   const folders = data?.filter((folder) =>
@@ -26,8 +29,8 @@ export default function Notes() {
         <Field label="Folder name" value={title} onChangeText={rename} />
         <Action
           title="Create folder"
-          disabled={!title.trim()}
           busy={pending}
+          disabled={offline || !title.trim()}
           onPress={async () => {
             if (await mutate((t) => api!.newFolder(t, title.trim()))) rename('')
           }}

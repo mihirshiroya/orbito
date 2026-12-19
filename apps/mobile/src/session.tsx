@@ -1,3 +1,4 @@
+import { SessionCache } from './cache'
 import {
   createContext,
   useContext,
@@ -25,6 +26,7 @@ export const api = origin ? createApi(origin, __DEV__) : null
 const key = 'orbito.refresh.' + origin.replace(/[^a-zA-Z0-9]/g, '-')
 type Account = { user: User; preferences: Preferences }
 function useSessionState() {
+  const [cache] = useState(() => new SessionCache())
   const [account, setAccount] = useState<Account>()
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
@@ -51,6 +53,7 @@ function useSessionState() {
         } catch (e) {
           if (e instanceof ApiError && [400, 401, 403].includes(e.status)) {
             session.access = undefined
+            cache.clear()
             setAccount(undefined)
             await SecureStore.deleteItemAsync(key)
           }
@@ -120,6 +123,7 @@ function useSessionState() {
     await load()
   }
   async function logout() {
+    cache.clear()
     session.generation++
     session.access = undefined
     await session.flight?.catch(() => {})
@@ -149,7 +153,18 @@ function useSessionState() {
     if (generation === session.generation)
       setAccount((prev) => prev && { ...prev, preferences })
   }
-  return { account, run, save, login, logout, load, loading, error, restore }
+  return {
+    cache,
+    account,
+    run,
+    save,
+    login,
+    logout,
+    load,
+    loading,
+    error,
+    restore,
+  }
 }
 const Context = createContext<ReturnType<typeof useSessionState> | null>(null)
 export function useSession() {

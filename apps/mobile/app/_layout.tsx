@@ -39,7 +39,7 @@ function Routes() {
       <Stack.Protected guard={!!account?.preferences.onboardingComplete}>
         <Stack.Screen name="index" />
         <Stack.Screen name="(tabs)" />
-        <Stack.Screen name="calendar"/>
+        <Stack.Screen name="calendar" />
         <Stack.Screen name="folder" />
         <Stack.Screen
           name="preferences"

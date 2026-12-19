@@ -71,7 +71,10 @@ function Time({
 }
 
 function Workspace() {
-  const { data, error, reload, mutate, pending } = useResource(api!.board)
+  const { data, error, reload, mutate, pending, offline } = useResource(
+    'board',
+    api!.board,
+  )
   useLiveBoard(reload)
   const { load } = useSession()
   const [review, setReview] = useState<Review>()
@@ -99,9 +102,10 @@ function Workspace() {
     return (
       <Card>
         <Heading>Daily habits</Heading>
+        {offline && <Action title="Refresh" onPress={reload} />}
         {review.habits.map((h) => (
           <Pressable
-            disabled={pending}
+            disabled={pending || offline}
             key={h.id}
             accessibilityRole="checkbox"
             accessibilityState={{ checked: h.checked }}
@@ -125,6 +129,7 @@ function Workspace() {
         <Action
           title="Save and view summary"
           busy={pending}
+          disabled={offline}
           onPress={async () => {
             if (
               await mutate((token) =>
@@ -169,7 +174,7 @@ function Workspace() {
       ) : null}
       <Action
         title={data.dayActive ? 'End day' : 'Start day'}
-        disabled={pending}
+        disabled={pending || offline}
         onPress={() =>
           mutate(async (token) => {
             if (!data.dayActive) return api!.startDay(token)
@@ -209,7 +214,7 @@ function Workspace() {
           <Field label="Workspace name" value={name} onChangeText={setName} />
           <Action
             title="Create workspace"
-            disabled={pending || !name.trim()}
+            disabled={pending || offline || !name.trim()}
             onPress={async () => {
               if (
                 await mutate((token) => api!.newWorkspace(token, name.trim()))
@@ -239,7 +244,7 @@ function Workspace() {
               />
               <Action
                 title="Create task"
-                disabled={pending || !title.trim()}
+                disabled={pending || offline || !title.trim()}
                 onPress={async () => {
                   if (
                     await mutate((token) =>
@@ -284,7 +289,9 @@ function Workspace() {
                         <>
                           <Action
                             title={active ? 'Pause' : 'Start focus'}
-                            disabled={pending || (!active && !data.dayActive)}
+                            disabled={
+                              pending || offline || (!active && !data.dayActive)
+                            }
                             onPress={() =>
                               mutate((token) =>
                                 api!.taskAction(
@@ -297,7 +304,7 @@ function Workspace() {
                           />
                           <Action
                             title="Complete"
-                            disabled={pending}
+                            disabled={pending || offline}
                             onPress={() =>
                               mutate((token) =>
                                 api!.taskAction(token, task.id, 'complete'),

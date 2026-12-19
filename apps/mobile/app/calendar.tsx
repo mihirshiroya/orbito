@@ -25,9 +25,9 @@ function History({ date }: { date: Date }) {
       api!.sessions(token, dayKey(date), date.getTimezoneOffset()),
     [date],
   )
-  const { data, error, reload } = useResource(get)
+  const { data, error, reload } = useResource('sessions:' + dayKey(date), get)
 
-  if (error)
+  if (error && !data)
     return (
       <>
         <Feedback kind="error" message={error} />
@@ -39,6 +39,7 @@ function History({ date }: { date: Date }) {
   return (
     <Card>
       <Heading>Session history</Heading>
+      {error ? <Body>{error}</Body> : null}
       <Body>
         {Math.floor(total / 60)} min of {Math.floor(data.goalSeconds / 60)} min
       </Body>
@@ -68,7 +69,10 @@ function CalendarView() {
   const [date, choose] = useState(() => new Date())
   const [task, select] = useState('')
   const [clock, setTime] = useState('09:00')
-  const { data, error, pending, mutate, reload } = useResource(api!.board)
+  const { data, error, pending, mutate, reload, offline } = useResource(
+    'board',
+    api!.board,
+  )
   const days = monthGrid(date)
   const key = dayKey(date)
   const marked = useMemo(
@@ -210,7 +214,7 @@ function CalendarView() {
           />
           <Action
             title="Save schedule"
-            disabled={!valid}
+            disabled={!valid || offline}
             busy={pending}
             onPress={async () => {
               if (
