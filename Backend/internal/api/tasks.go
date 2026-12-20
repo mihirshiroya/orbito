@@ -931,6 +931,12 @@ func (s *Server) reorderTasks(w http.ResponseWriter, r *http.Request) {
 		if err != nil {
 			return err
 		}
+		if b.Has("expectedIds") {
+			var expected []string
+			if json.Unmarshal(b.Raw("expectedIds"), &expected) != nil || !slices.Equal(current, expected) {
+				return reject(http.StatusConflict, "Task order changed elsewhere. Review the new order and try again.")
+			}
+		}
 		valid := map[string]bool{}
 		for _, id := range current {
 			valid[id] = true

@@ -29,7 +29,11 @@ test('workspace, focus session and end-day habit check', async () => {
   const disposable = await api.newTask(t, ws.id, 'Temporary', 5)
   const sibling = await api.newTask(t, ws.id, 'Sibling', 5)
   const order = [sibling.id, disposable.id]
-  await api.reorderTasks(t, ws.id, 'TODO', order)
+  const prior = [disposable.id, sibling.id]
+  await api.reorderTasks(t, ws.id, 'TODO', order, prior)
+  await assert.rejects(api.reorderTasks(t, ws.id, 'TODO', prior, prior), {
+    status: 409,
+  })
   assert.deepEqual(
     (await api.board(t)).tasks.map((item) => item.id),
     order,

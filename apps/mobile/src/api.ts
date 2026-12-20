@@ -379,11 +379,12 @@ export function createApi(origin: string, development = false) {
       workspaceId: string,
       status: string,
       ids: string[],
+      expectedIds?: string[],
     ) =>
       request<Task[]>(
         '/api/tasks/reorder',
         token,
-        { workspaceId, status, ids },
+        { workspaceId, status, ids, expectedIds },
         'PATCH',
       ),
     editTask: (

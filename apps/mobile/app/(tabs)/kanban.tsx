@@ -1,3 +1,4 @@
+import { OrderList } from '../../src/reorder'
 import { router } from 'expo-router'
 import { useBoardRefresh } from '../../src/monitor'
 import { useState, useEffect } from 'react'
@@ -279,19 +280,36 @@ function Workspace() {
           )}
           {groups.map(([status, label]) => {
             const list = tasks.filter((t) => t.status === status)
+            const order = list.map((t) => t.id)
+            const saveOrder = (ids: string[]) =>
+              mutate((token) =>
+                api!.reorderTasks(
+                  token,
+                  list[0].workspaceId,
+                  status,
+                  ids,
+                  order,
+                ),
+              )
             return (
               <View key={status} style={{ gap: 12 }}>
                 <Body>
                   {label} · {list.length}
                 </Body>
+                {list.length > 1 && (
+                  <OrderList
+                    key={JSON.stringify(order)}
+                    tasks={list}
+                    disabled={pending || offline}
+                    save={saveOrder}
+                  />
+                )}
                 {list.map((task, index) => {
                   function move(to: number) {
                     const ids = list.map((item) => item.id)
                     ids.splice(index, 1)
                     ids.splice(to, 0, task.id)
-                    return mutate((token) =>
-                      api!.reorderTasks(token, task.workspaceId, status, ids),
-                    )
+                    return saveOrder(ids)
                   }
                   const active =
                     data.activeSession?.taskId === task.id
