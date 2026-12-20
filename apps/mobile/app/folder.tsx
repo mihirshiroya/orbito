@@ -1,3 +1,4 @@
+import { Markdown } from '../src/markdown'
 import { router, useLocalSearchParams } from 'expo-router'
 import { useState, useCallback } from 'react'
 import { Screen, Card, Action, Field, Heading, Feedback, Body } from '../src/ui'
@@ -8,15 +9,18 @@ function Compose({
   label,
   initial = '',
   multiline = false,
+  markdown = false,
   save,
   disabled,
 }: {
   label: string
   initial?: string
   multiline?: boolean
+  markdown?: boolean
   disabled: boolean
   save: (v: string) => Promise<boolean>
 }) {
+  const [preview, showPreview] = useState(false)
   const [editing, edit] = useState(false)
   const [value, change] = useState(initial)
   const [base, start] = useState(initial)
@@ -26,6 +30,7 @@ function Compose({
         title={label}
         disabled={disabled}
         onPress={() => {
+          showPreview(false)
           start(initial)
           change(initial)
           edit(true)
@@ -34,16 +39,26 @@ function Compose({
     )
   return (
     <>
-      <Field
-        label={label}
-        value={value}
-        editable={!disabled}
-        multiline={multiline}
-        onChangeText={change}
-        style={
-          multiline ? { minHeight: 150, textAlignVertical: 'top' } : undefined
-        }
-      />
+      {markdown && (
+        <Action
+          title={preview ? 'Continue editing' : 'Preview Markdown'}
+          onPress={() => showPreview(!preview)}
+        />
+      )}
+      {preview ? (
+        <Markdown source={value} />
+      ) : (
+        <Field
+          label={label}
+          value={value}
+          editable={!disabled}
+          multiline={multiline}
+          onChangeText={change}
+          style={
+            multiline ? { minHeight: 150, textAlignVertical: 'top' } : undefined
+          }
+        />
+      )}
       {base !== initial && (
         <Body>
           This content changed elsewhere. Copy your draft before reopening it.
@@ -98,10 +113,15 @@ export default function Folder() {
                   <Heading>{section.title}</Heading>
                   {section.content.map((block) => (
                     <Card key={block.id}>
-                      <Body>{block.content}</Body>
+                      {block.language === 'markdown' ? (
+                        <Markdown source={block.content} />
+                      ) : (
+                        <Body>{block.content}</Body>
+                      )}
                       {block.type === 'text' && (
                         <Compose
                           label="Edit text"
+                          markdown={block.language === 'markdown'}
                           initial={block.content}
                           multiline
                           disabled={pending || offline}
@@ -115,6 +135,7 @@ export default function Folder() {
                   {!section.content.some((b) => b.language === 'markdown') && (
                     <Compose
                       label="Add Markdown"
+                      markdown
                       multiline
                       disabled={pending || offline}
                       save={(v) =>
