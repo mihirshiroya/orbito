@@ -6,10 +6,12 @@ Set TEST_DATABASE_URL exclusively to a disposable local PostgreSQL URL. Leave TE
 
 ## Automated baseline
 
-- 15 mobile unit tests cover calendar dates, reminder intervals, server event chunks, read deduplication, cache isolation, route files, credential boundaries, skills, build configuration and color contrast.
-- Ten React Native tests cover email login, all six onboarding sections, tour dismissal and skipping, canceling preference edits, restoring a session, transient and rejected refreshes, priority and workspace edits, delete confirmation and concurrent session refresh. Run npm run test:ui. The test doubles replace secure storage, network transport and icons. Device integration still needs separate checks.
+- 17 mobile unit tests cover calendar dates, reminder intervals, server event chunks, read deduplication, cache isolation, route files, credential boundaries, skills, build configuration and color contrast.
+- 17 React Native tests cover email login, all six onboarding sections, tour dismissal and skipping, canceling preference edits, restoring a session, transient and rejected refreshes, priority and workspace edits, delete confirmation and concurrent session refresh. Run npm run test:ui. The test doubles replace secure storage, network transport and icons. Device integration still needs separate checks.
 - Five local client integration suites cover access denial and isolation, registration and returning sessions, task scheduling and timer events, daily habit review, Markdown edits and stale preference conflicts.
-- 104 existing web tests passed. The desktop Vite build succeeded with a large-chunk warning. This did not package or launch Tauri.
+- 107 web tests passed. The desktop Vite build succeeded with a large-chunk warning. This did not package or launch Tauri.
+
+The local API tests also cover conflict rejection for task edits, column ordering and Markdown, note hierarchy updates and deletion, a leap-year monthly report, session revocation, password rotation and global sign-out. React Native tests exercise drag termination and release, reports, password confirmation and note drafts during search. Run the web suite with npx vitest run from Frontend. Its separate TypeScript build still reports 44 errors in files outside these changes.
 
 ## Android and iOS checks still required
 

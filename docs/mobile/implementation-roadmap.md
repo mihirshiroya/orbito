@@ -56,6 +56,14 @@ Scope follows the supplied plan below. Only existing Orbito features are in scop
 
 - [x] 14.3 — Verified 16 unit tests, 13 React Native tests, five mobile API suites, strict types and Android and iOS JavaScript exports. Installed-device checks remain open.
 
+- [x] 8A.3 — Password change, session listing, revocation and global sign-out. Verified on local PostgreSQL.
+- [x] 8B.8 — Monthly productivity and daily focus reports, comparisons, streaks, achievements and project totals. Verified leap-year response and month selection.
+- [x] 8B.9 — Rename and delete notes and sections, edit code, search section content and invoke the native Markdown share sheet. Verified hierarchy mutations and draft preservation. Sharing still needs device QA.
+- [x] 8B.10 — Drag within a board column. Tested cancellation, release and server rejection of obsolete ordering.
+- [x] 9.3 — Refresh visible data, invalidate dependent mobile reads and reject stale note text, board order and task edits. Verified with local API and component tests.
+- [x] 9.4 — Refresh web and desktop windows on visibility and reconnect. Ignore obsolete board and document replies. Verified web tests and desktop web bundle.
+- [ ] 8 and 9 release checks — Verify physical device gestures, sharing, sign-in and simultaneous edits across installed clients. Complete OAuth configuration and remaining parity items in feature-parity.md.
+
 ## Verification log
 
 - Phase 1 complete. Checked route inventory against Go registrations and mapped the React routes and desktop shell in the audit.
