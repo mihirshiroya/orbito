@@ -1,3 +1,4 @@
+import { chooseGoogle, googleEnabled } from '../src/google'
 import { resetToken } from '../src/security'
 import { useState } from 'react'
 import { useLocalSearchParams } from 'expo-router'
@@ -23,7 +24,7 @@ export default function Login() {
   const [message, setMessage] = useState('')
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
-  const { login } = useSession()
+  const { login, googleLogin } = useSession()
   const register = mode === 'register'
   const title = register
     ? 'Create account'
@@ -106,6 +107,26 @@ export default function Login() {
         {message ? <Body>{message}</Body> : null}
         {error ? <Feedback kind="error" message={error} /> : null}
         <Action title={title} busy={busy} onPress={submit} />
+        {googleEnabled && (register || mode === 'login') && (
+          <Action
+            title="Continue with Google"
+            disabled={busy}
+            onPress={async () => {
+              setBusy(true)
+              setError('')
+              try {
+                const identity = await chooseGoogle()
+                if (identity) await googleLogin(identity)
+              } catch {
+                setError(
+                  'Google sign-in failed. Check your connection or use email.',
+                )
+              } finally {
+                setBusy(false)
+              }
+            }}
+          />
+        )}
         <Action
           disabled={busy}
           title={mode === 'login' ? 'Create account' : 'Back to sign in'}

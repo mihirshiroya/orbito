@@ -84,7 +84,7 @@ export const authApi = {
     return response.data;
   },
 
-  async linkGoogle(data: { googleId: string; googleEmail: string }): Promise<ApiResponse<{ user: User }>> {
+  async linkGoogle(data: { googleId: string; googleEmail: string; googleToken: string }): Promise<ApiResponse<{ user: User }>> {
     const response = await api.post('/auth/google/link', data);
     return response.data;
   },

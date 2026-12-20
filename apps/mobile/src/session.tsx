@@ -14,6 +14,7 @@ import {
   createApi,
   ApiError,
   type Login,
+  type GoogleIdentity,
   type Tokens,
   type Preferences,
   type User,
@@ -170,6 +171,10 @@ function useSessionState() {
       )
   }
   return {
+    googleLogin: async (identity: GoogleIdentity) => {
+      await store(await api!.googleLogin(identity))
+      await load()
+    },
     dismissTour: () => setAccount((prev) => prev && { ...prev, tour: false }),
     cache,
     account,

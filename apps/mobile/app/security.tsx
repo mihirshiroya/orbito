@@ -5,6 +5,76 @@ import { api, useSession } from '../src/session'
 import { useResource } from '../src/resource'
 import { Action, Body, Card, Feedback, Field, Heading, Screen } from '../src/ui'
 
+import { chooseGoogle, googleEnabled } from '../src/google'
+
+function GoogleAccount() {
+  const { data, mutate, pending, offline, reload, error } = useResource(
+    'google',
+    api!.googleStatus,
+  )
+  const [problem, setProblem] = useState('')
+  const [choosing, setChoosing] = useState(false)
+  return (
+    <Card>
+      <Heading>Google account</Heading>
+      {error && (
+        <>
+          <Feedback kind="error" message={error} />
+          <Action title="Retry" onPress={reload} />
+        </>
+      )}
+      {!!problem && <Feedback kind="error" message={problem} />}
+      {data?.isLinked ? (
+        <>
+          <Body>Connected</Body>
+          {data.canUnlink ? (
+            <Action
+              disabled={pending || offline}
+              title="Disconnect Google"
+              onPress={() =>
+                Alert.alert(
+                  'Disconnect Google?',
+                  'Use your Orbito password next time.',
+                  [
+                    { text: 'Cancel', style: 'cancel' },
+                    {
+                      text: 'Disconnect',
+                      onPress: () => {
+                        void mutate(api!.unlinkGoogle)
+                      },
+                    },
+                  ],
+                )
+              }
+            />
+          ) : (
+            <Body>Set a password before disconnecting.</Body>
+          )}
+        </>
+      ) : (
+        data && (
+          <Action
+            title="Connect Google"
+            disabled={pending || offline || choosing}
+            onPress={async () => {
+              setProblem('')
+              setChoosing(true)
+              try {
+                const identity = await chooseGoogle()
+                if (identity)
+                  await mutate((token) => api!.linkGoogle(token, identity))
+              } catch {
+                setProblem('Could not connect to Google.')
+              } finally {
+                setChoosing(false)
+              }
+            }}
+          />
+        )
+      )}
+    </Card>
+  )
+}
 export default function Security() {
   const { run, logout } = useSession()
   const { data, error, reload, mutate, pending, offline } = useResource(
@@ -58,6 +128,7 @@ export default function Security() {
         }
       />
       <Heading>Password and sessions</Heading>
+      {googleEnabled && <GoogleAccount />}
       {problem && <Feedback kind="error" message={problem} />}
       {error && (
         <>

@@ -89,7 +89,7 @@ func (g *googleHTTPClient) VerifyToken(ctx context.Context, token string) (*Goog
 		if err := g.getJSON(ctx, g.http, "https://oauth2.googleapis.com/tokeninfo?id_token="+url.QueryEscape(token), &info); err != nil {
 			return nil, err
 		}
-		if g.clientID != "" && info.Aud != g.clientID {
+		if g.clientID == "" || info.Aud != g.clientID {
 			return nil, errors.New("google token audience mismatch")
 		}
 		if info.EmailVerified != "true" {
@@ -238,7 +238,7 @@ func (s *Server) googleRegisterLogin(w http.ResponseWriter, r *http.Request) {
 	profile, err := s.googleClient.VerifyToken(ctx, googleToken)
 	if err != nil || profile.Sub != googleID || !strings.EqualFold(profile.Email, email) {
 		if err != nil {
-			s.log.Warn("google token verification failed", "error", err)
+			s.log.Warn("google token verification failed")
 		}
 		httpx.Fail(w, http.StatusUnauthorized, "Invalid Google credentials")
 		return
@@ -326,6 +326,16 @@ func (s *Server) linkGoogle(w http.ResponseWriter, r *http.Request) {
 	}
 	ctx := r.Context()
 	me := reqctx.User(ctx)
+	token, _ := body.String("googleToken")
+	if strings.Count(token, ".") != 2 {
+		httpx.Fail(w, http.StatusBadRequest, "Google ID token required")
+		return
+	}
+	identity, err := s.googleClient.VerifyToken(ctx, token)
+	if err != nil || identity.Sub != googleID || !strings.EqualFold(identity.Email, googleEmail) {
+		httpx.Fail(w, http.StatusForbidden, "Google identity could not be verified")
+		return
+	}
 
 	existing, err := findUser(ctx, s.db, byGoogleID, googleID)
 	if err != nil {

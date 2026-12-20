@@ -107,7 +107,7 @@ export const useAuth = () => {
   });
 
   const linkGoogle = useMutation({
-    mutationFn: (data: { googleId: string; googleEmail: string }) => authApi.linkGoogle(data),
+    mutationFn: (data: { googleId: string; googleEmail: string; googleToken: string }) => authApi.linkGoogle(data),
     onSuccess: (response:any) => {
       dispatch(updateUser(response.data.user));
       queryClient.invalidateQueries({ queryKey: ['googleAuthStatus'] });

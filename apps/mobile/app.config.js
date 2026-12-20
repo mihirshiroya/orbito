@@ -6,5 +6,11 @@ module.exports = ({config}) => {
       throw new Error('Configure EXPO_PUBLIC_API_URL with the HTTPS Orbito API origin before building.')
     }
   }
+  const ios = process.env.EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID
+  if (ios) {
+    if (!/^[a-zA-Z0-9-]+\.apps\.googleusercontent\.com$/.test(ios)) throw new Error('Invalid Google iOS client ID')
+    const iosUrlScheme = ios.split('.').reverse().join('.')
+    return {...config, plugins: [...config.plugins, ['@react-native-google-signin/google-signin', {iosUrlScheme}]]}
+  }
   return config
 }

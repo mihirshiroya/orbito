@@ -96,6 +96,7 @@ export type Review = {
   completed: string[]
 }
 export type Dashboard = {
+  hourlyHeatmap: { date: string; hour: number; minutes: number }[]
   metrics: {
     key: string
     label: string
@@ -111,6 +112,14 @@ export type User = {
   firstName: string
   lastName: string
   email: string
+}
+export type GoogleIdentity = {
+  googleToken: string
+  googleId: string
+  email: string
+  firstName: string
+  lastName: string
+  avatar: string
 }
 export type Tokens = { accessToken: string; refreshToken: string }
 export type Login = {
@@ -461,6 +470,34 @@ export function createApi(origin: string, development = false) {
           token,
         )
       ).data,
+    googleLogin: async (identity: GoogleIdentity) =>
+      (
+        await request<{ data: { tokens: Tokens } }>(
+          '/api/auth/google/register-login',
+          undefined,
+          identity,
+          'POST',
+        )
+      ).data.tokens,
+    googleStatus: async (token: string) =>
+      (
+        await request<{
+          data: { isLinked: boolean; canUnlink: boolean; hasPassword: boolean }
+        }>('/api/auth/google/status', token)
+      ).data,
+    linkGoogle: (token: string, identity: GoogleIdentity) =>
+      request(
+        '/api/auth/google/link',
+        token,
+        {
+          googleToken: identity.googleToken,
+          googleId: identity.googleId,
+          googleEmail: identity.email,
+        },
+        'POST',
+      ),
+    unlinkGoogle: (token: string) =>
+      request('/api/auth/google/unlink', token, undefined, 'DELETE'),
     login: async (body: Login, register = false) =>
       (
         await request<{ data: { tokens: Tokens } }>(
