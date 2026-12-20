@@ -27,6 +27,11 @@ test('workspace, focus session and end-day habit check', async () => {
     description: 'Books',
   })
   const disposable = await api.newTask(t, ws.id, 'Temporary', 5)
+  const sibling = await api.newTask(t, ws.id, 'Sibling', 5)
+  const order = [sibling.id, disposable.id]
+  await api.reorderTasks(t, ws.id, 'TODO', order)
+  assert.deepEqual((await api.board(t)).tasks.map((item) => item.id), order)
+  await api.removeTask(t, sibling.id)
   const changed = await api.editTask(t, disposable.id, {
     title: 'Another',
     priority: 'HIGH',

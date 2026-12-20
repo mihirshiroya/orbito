@@ -270,6 +270,18 @@ export function createApi(origin: string, development = false) {
         undefined,
         'DELETE',
       ),
+    reorderTasks: (
+      token: string,
+      workspaceId: string,
+      status: string,
+      ids: string[],
+    ) =>
+      request<Task[]>(
+        '/api/tasks/reorder',
+        token,
+        { workspaceId, status, ids },
+        'PATCH',
+      ),
     editTask: (
       token: string,
       id: string,

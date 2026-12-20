@@ -284,7 +284,15 @@ function Workspace() {
                 <Body>
                   {label} · {list.length}
                 </Body>
-                {list.map((task) => {
+                {list.map((task, index) => {
+                  function move(to: number) {
+                    const ids = list.map((item) => item.id)
+                    ids.splice(index, 1)
+                    ids.splice(to, 0, task.id)
+                    return mutate((token) =>
+                      api!.reorderTasks(token, task.workspaceId, status, ids),
+                    )
+                  }
                   const active =
                     data.activeSession?.taskId === task.id
                       ? data.activeSession
@@ -292,6 +300,38 @@ function Workspace() {
                   return (
                     <Card key={task.id}>
                       <Heading>{task.title}</Heading>
+                      {list.length > 1 && (
+                        <View
+                          style={{
+                            flexDirection: 'row',
+                            gap: 16,
+                            flexWrap: 'wrap',
+                          }}
+                        >
+                          {[-1, 1].map((offset) => {
+                            const to = index + offset
+                            const label = offset < 0 ? 'Move up' : 'Move down'
+                            const disabled = pending || offline || !list[to]
+                            return (
+                              <Pressable
+                                key={offset}
+                                accessibilityRole="button"
+                                accessibilityLabel={label + ': ' + task.title}
+                                accessibilityState={{ disabled }}
+                                disabled={disabled}
+                                onPress={() => move(to)}
+                                style={{
+                                  minHeight: 44,
+                                  justifyContent: 'center',
+                                  opacity: disabled ? 0.4 : 1,
+                                }}
+                              >
+                                <Body>{label}</Body>
+                              </Pressable>
+                            )
+                          })}
+                        </View>
+                      )}
                       {task.deadlineDate && (
                         <Body>
                           Due {new Date(task.deadlineDate).toLocaleDateString()}
