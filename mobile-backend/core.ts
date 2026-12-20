@@ -1,10 +1,7 @@
 import { Client } from '@neondatabase/serverless'
 import type { Context, Hono } from 'hono'
 export type Row = Record<string, any>
-export type Env = {
-  DATABASE_URL: string
-  JWT_SECRET: string
-  JWT_REFRESH_SECRET: string
+export type Env = Cloudflare.Env & {
   JWT_EXPIRE?: string
   JWT_REFRESH_EXPIRE?: string
   CORS_ORIGINS?: string
@@ -15,7 +12,6 @@ export type Env = {
   EMAIL_FROM?: string
   RESEND_API_KEY?: string
   BCRYPT_ROUNDS?: string
-  NODE_ENV?: string
   TIMERS?: DurableObjectNamespace
   LIMITS?: DurableObjectNamespace
 }

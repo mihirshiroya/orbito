@@ -11,7 +11,7 @@ The web and desktop apps keep their existing configuration.
    ```sh
    cd mobile-backend
    npm ci
-   npm run check
+   npm run typecheck
    npm run dry-run
    npx wrangler login
    ```
@@ -59,12 +59,12 @@ The web and desktop apps keep their existing configuration.
    especially on registration, login and password changes. The local integration
    tests use cost 4 for speed.
 
-4. Deploy. Wrangler creates the Durable Object bindings for per-IP rate limits
-   and per-user timer streams. Use the actual URL printed by Wrangler.
+4. Deploy. The Cloudflare CLI creates the Durable Object bindings for per-IP rate limits
+   and per-user timer streams. Use the actual URL printed by the CLI.
 
    ```sh
    npm run deploy
-   curl -fsS https://orbito-mobile.YOUR-SUBDOMAIN.workers.dev/health/ready
+   curl -fsS https://orbito-mobile-api.YOUR-SUBDOMAIN.workers.dev/health/ready
    ```
 
    Expect `database: true`. The Worker reads PostgreSQL directly, so
@@ -83,7 +83,7 @@ ends in `_test`. The integration tests insert test accounts and other data.
 Use Node 24 and Go 1.26 for the cross-language tests.
 
 ```sh
-npm run check
+npm run typecheck
 npm run contracts
 npm test
 npm run dry-run
