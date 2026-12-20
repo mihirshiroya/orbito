@@ -1,3 +1,4 @@
+import { Heatmaps } from '../src/heatmaps'
 import { useCallback, useState } from 'react'
 import { Pressable, View } from 'react-native'
 import { router } from 'expo-router'
@@ -135,6 +136,7 @@ export default function Reports() {
       </Card>
       {data && (
         <>
+          <Heatmaps days={data.heatmap ?? []} />
           <Card>
             <Heading>Last 30 days</Heading>
             <Body>
