@@ -62,6 +62,9 @@ Scope follows the supplied plan below. Only existing Orbito features are in scop
 - [x] 8B.10 — Drag within a board column. Tested cancellation, release and server rejection of obsolete ordering.
 - [x] 9.3 — Refresh visible data, invalidate dependent mobile reads and reject stale note text, board order and task edits. Verified with local API and component tests.
 - [x] 9.4 — Refresh web and desktop windows on visibility and reconnect. Ignore obsolete board and document replies. Verified web tests and desktop web bundle.
+- [x] 8A.4 — Implement native Google sign-in and account connection. Tested SDK responses and Go identity verification with doubles. Generated Android and iOS projects using test client IDs.
+- [x] 8B.11 — Import UTF-8 Markdown drafts and offer user-initiated HTTPS image and video loading. Tested selection, cancellation, URL handling and file cleanup.
+- [x] 8B.12 — Add interactive yearly activity and weekly hourly focus grids. Checked the analytics API against local PostgreSQL and tested cell selection.
 - [ ] 8 and 9 release checks — Verify physical device gestures, sharing, sign-in and simultaneous edits across installed clients. Complete OAuth configuration and remaining parity items in feature-parity.md.
 
 ## Verification log

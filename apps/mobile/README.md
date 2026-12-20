@@ -41,3 +41,19 @@ The mobile preference editor snapshots fields on open. A server advertising cond
 ## Connectivity
 
 Signed-in screens keep up to 32 recently fetched responses in session memory. A failed read shows the last refresh time and prevents resource mutations until a successful refresh. Reads retry while the screen is active. No offline restart or persisted private notes are supported. Ambiguous writes require a refresh and are never automatically replayed. A server response of 401, 403 or 404 evicts inaccessible content. Closing the app or signing out clears snapshots. Account and preference changes still require live API access.
+
+## Optional native Google sign-in
+
+Use a development or release build with the Google Sign-In SDK. Expo Go does not include this module. Create the OAuth clients in the same Google Cloud project.
+
+- Set EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID to the web client ID accepted by the API's GOOGLE_CLIENT_ID. Keep the client secret on the server.
+- Register Android package com.mihirshiroya.orbito with the SHA-1 fingerprint for each signing certificate used for testing or distribution.
+- Register the same bundle identifier on iOS and set EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID to its iOS client ID. Expo derives the reversed URL scheme at prebuild time. Rebuild after changing it.
+
+Sign-in and registration use the existing register-login route. Profile → Password and sessions supports connecting and disconnecting. Deploy the matching API before enabling sign-in. POST /api/auth/google/link now requires googleToken containing a verified ID token alongside googleId and googleEmail. Older callers sending only an ID and email must upgrade. Access tokens and refresh tokens use the existing session provider.
+
+## Mobile notes and activity
+
+Open Add Markdown or Edit text on a Markdown block and choose Import Markdown file. UTF-8 .md, .markdown and .mdown files up to 1 MB open as drafts. Saving still requires an online connection. A confirmation protects non-empty drafts. Previews over 50,000 characters fall back to source. Tap a media button to contact its displayed host. HTTPS images, direct MP4/WebM/OGG links and approved YouTube and Vimeo video blocks use the platform's supported codecs and provider embed permissions.
+
+Open Overview → Focus and productivity reports. Scroll horizontally and select cells for local day totals or this week's hourly focus. The yearly grid covers January 1 through today, independent of the monthly selector.

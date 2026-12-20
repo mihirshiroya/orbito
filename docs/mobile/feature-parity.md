@@ -7,7 +7,7 @@ Classification describes migration work, not implemented screens. Source routes 
 | Task, workspace, note, timer, analytics and account contracts | Directly reusable | Existing authenticated Go routes |
 | Goal, skill and preference normalization | Directly reusable | Pure model functions |
 | Login, registration, verification, recovery and password reset | Requires mobile adaptation | Keyboard-aware forms and verified links |
-| Google sign-in, linking and unlinking | Requires mobile adaptation | Check existing Google token flow and browser return |
+| Google sign-in, linking and unlinking | Requires mobile adaptation | Use the Google native SDK with a verified ID token |
 | Onboarding, tour, profile and preferences | Requires mobile adaptation | Native steps, modal edits and focus management |
 | Goals, routine, habits, check-ins, streaks, skills, resources and companion settings | Requires mobile adaptation | Retain six sections, server transitions and gesture reordering |
 | Overview, activity, analytics and notifications | Requires mobile adaptation | Responsive charts and lists |
@@ -26,13 +26,13 @@ No separate AI chat, new goal dashboard or new product functionality is planned.
 
 The current client supports email sessions, six onboarding sections, preferences, profile names, overview metrics, recent activity, folders and Markdown editing, workspace and task editing, first-run tour, focus transitions, daily review, scheduling and session history. It retains existing server-side permissions and streak rules. Native skill stages use touch selectors and the shared move function. The progress thumb accepts dragging and accessibility increments.
 
-Remaining gaps include embedded media, Markdown file import, Google sign-in and linking, and the desktop hourly and yearly heatmap layouts. Administration is still classified as future mobile functionality. There is no new agent service or mobile-exclusive feature. Phase 8C and optional 8D additions without corresponding Orbito functionality are out of scope. Mobile notifications for existing task reminders remain tracked separately. Installed-device testing is pending.
+Native Google identity, Markdown import and media, weekly hourly focus and year-to-date activity grids are implemented. Live Google and device testing are outstanding. Administration is still classified as future mobile functionality. There is no new agent service or mobile-exclusive feature. Phase 8C and optional 8D additions without corresponding Orbito functionality are out of scope. Mobile notifications for existing task reminders remain tracked separately. Installed-device testing is pending.
 
 ## Mobile task ordering and notes
 
 Move up and Move down send the ordered IDs of the selected workspace and status to the existing task reorder route. The server remains authoritative. Controls are disabled at column boundaries, during writes and while offline. The compact drag list uses the same route. Mobile submits the previous order for conflict detection.
 
-Markdown blocks and unsaved drafts use the same native text preview. Headings, emphasis, lists, checkboxes, quotes and code use text styles. Links show their destinations and images show alternative text. No WebView, external requests or HTML execution are needed. Unsupported syntax and notes over 50,000 characters remain readable as source. Preview never changes saved Markdown.
+Markdown blocks and unsaved drafts use the same native text preview. Headings, emphasis, lists, checkboxes, quotes and code use text styles. Links show their destinations. Media controls appear below the text. Loading an HTTPS image or approved video requires a tap. Direct video uses Expo Video. Only approved YouTube and Vimeo embed URLs use an isolated WebView. Imported HTML remains text. Web and native clients share the file size limit and video URL parser in packages/notes/media.ts. Unsupported syntax and notes over 50,000 characters remain readable as source. Preview never changes saved Markdown.
 
 ## Reports, account management and synchronization
 
