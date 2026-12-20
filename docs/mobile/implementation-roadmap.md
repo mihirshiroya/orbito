@@ -50,6 +50,12 @@ Scope follows the supplied plan below. Only existing Orbito features are in scop
 
 - [x] 8A.2 — One-time native product tour. Verified skip, dismissal and first-completion behavior with native component and local API tests.
 
+- [x] 8B.6 — Reorder tasks within a workspace column using accessible buttons. Boundary tests and local PostgreSQL order readback passed.
+
+- [x] 8B.7 — Render Markdown notes and preview unsaved drafts. Native rendering and draft preservation tests passed.
+
+- [x] 14.3 — Verified 16 unit tests, 13 React Native tests, five mobile API suites, strict types and Android and iOS JavaScript exports. Installed-device checks remain open.
+
 ## Verification log
 
 - Phase 1 complete. Checked route inventory against Go registrations and mapped the React routes and desktop shell in the audit.

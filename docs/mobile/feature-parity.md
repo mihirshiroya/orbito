@@ -26,4 +26,10 @@ No separate AI chat, new goal dashboard or new product functionality is planned.
 
 The current client supports email sessions, six onboarding sections, preferences, profile names, overview metrics, recent activity, folders and Markdown editing, workspace and task editing, first-run tour, focus transitions, daily review, scheduling and session history. It retains existing server-side permissions and streak rules. Native skill stages use touch selectors and the shared move function. The progress thumb accepts dragging and accessibility increments.
 
-Detailed desktop reports, rich note rendering, board drag reordering, account administration, third-party login and advanced reporting still need parity work. There is no new agent service or mobile-exclusive feature. Phase 8C and optional 8D additions without corresponding Orbito functionality are out of scope. Mobile notifications for existing task reminders remain tracked separately. Installed-device testing is pending.
+Detailed desktop reports, embedded note media, board drag reordering, account administration, third-party login and advanced reporting still need parity work. There is no new agent service or mobile-exclusive feature. Phase 8C and optional 8D additions without corresponding Orbito functionality are out of scope. Mobile notifications for existing task reminders remain tracked separately. Installed-device testing is pending.
+
+## Mobile task ordering and notes
+
+Move up and Move down send the ordered IDs of the selected workspace and status to the existing task reorder route. The server remains authoritative. Controls are disabled at column boundaries, during writes and while offline. Concurrent reorders still follow the server's last-write behavior.
+
+Markdown blocks and unsaved drafts use the same native text preview. Headings, emphasis, lists, checkboxes, quotes and code use text styles. Links show their destinations and images show alternative text. No WebView, external requests or HTML execution are needed. Unsupported syntax and notes over 50,000 characters remain readable as source. Preview never changes saved Markdown.
