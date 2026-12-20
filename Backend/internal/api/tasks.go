@@ -434,7 +434,14 @@ func (s *Server) updateTask(w http.ResponseWriter, r *http.Request) {
 			return reject(http.StatusBadRequest, "Cannot update a completed task")
 		}
 
-		in, errs := buildTaskInput(httpx.BodyFrom(r), true)
+		body := httpx.BodyFrom(r)
+		if body.Has("expectedUpdatedAt") {
+			var version int64
+			if json.Unmarshal(body.Raw("expectedUpdatedAt"), &version) != nil || version != ms(task.UpdatedAt) {
+				return reject(http.StatusConflict, "Task changed elsewhere. Reopen it before saving.")
+			}
+		}
+		in, errs := buildTaskInput(body, true)
 		in.status = nil
 		in.keys = slices.DeleteFunc(in.keys, func(k string) bool { return k == "status" })
 

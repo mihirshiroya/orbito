@@ -59,6 +59,7 @@ test('edit moves a task and changes priority without altering untouched dates', 
   fireEvent.press(screen.getByText('Save changes'))
   await waitFor(() => expect(mockBack).toHaveBeenCalled())
   expect(mockEdit).toHaveBeenCalledWith('session', 'task', {
+    expectedUpdatedAt: 1,
     title: 'Read chapter',
     description: '',
     priority: 'HIGH',

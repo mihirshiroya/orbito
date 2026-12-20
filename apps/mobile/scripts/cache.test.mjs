@@ -26,3 +26,23 @@ test('bounded snapshots', () => {
   assert.equal(cache.read('0'), undefined)
   assert.equal(cache.read('34').value, 34)
 })
+test('a board write invalidates dependent reads and refreshes visible history', () => {
+  const cache = new SessionCache()
+  const refreshes = []
+  const unsubscribe = cache.subscribe('sessions:today', () =>
+    refreshes.push('today'),
+  )
+  const pending = cache.begin('report:month')
+  for (const key of ['board', 'dashboard', 'sessions:today', 'folders'])
+    cache.commit(key, cache.begin(key), 1)
+  cache.invalidateAfterWrite('board')
+  assert.equal(cache.commit('report:month', pending, 2), undefined)
+  assert.equal(cache.read('dashboard'), undefined)
+  assert.equal(cache.read('sessions:today'), undefined)
+  assert.equal(cache.read('folders').value, 1)
+  unsubscribe()
+  cache.invalidateAfterWrite('board')
+  assert.deepEqual(refreshes, ['today'])
+  cache.invalidateAfterWrite('folder:1')
+  assert.equal(cache.read('folders'), undefined)
+})

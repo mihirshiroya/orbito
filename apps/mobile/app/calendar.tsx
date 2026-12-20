@@ -67,7 +67,7 @@ function History({ date }: { date: Date }) {
 function CalendarView() {
   const c = useTheme()
   const [date, choose] = useState(() => new Date())
-  const [task, select] = useState('')
+  const [task, select] = useState<{ id: string; updatedAt: number }>()
   const [clock, setTime] = useState('09:00')
   const { data, error, pending, mutate, reload, offline } = useResource(
     'board',
@@ -189,7 +189,7 @@ function CalendarView() {
             {time(new Date(t.startDate! + t.plannedDurationSeconds * 1000))}
           </Body>
           {t.status === 'TODO' && (
-            <Action title="Reschedule" onPress={() => select(t.id)} />
+            <Action title="Reschedule" onPress={() => select(t)} />
           )}
         </Card>
       ))}
@@ -199,13 +199,13 @@ function CalendarView() {
           <Action
             key={t.id}
             title={'Schedule ' + t.title}
-            onPress={() => select(t.id)}
+            onPress={() => select(t)}
           />
         ))}
       {!!task && (
         <Card>
           <Body>
-            {data?.tasks.find((t) => t.id === task)?.title} · {key}
+            {data?.tasks.find((t) => t.id === task.id)?.title} · {key}
           </Body>
           <Field
             label="Start time (24-hour)"
@@ -219,13 +219,13 @@ function CalendarView() {
             onPress={async () => {
               if (
                 await mutate((token) =>
-                  api!.schedule(token, task, when.getTime()),
+                  api!.schedule(token, task.id, when.getTime(), task.updatedAt),
                 )
               )
-                select('')
+                select(undefined)
             }}
           />
-          <Action title="Cancel" onPress={() => select('')} />
+          <Action title="Cancel" onPress={() => select(undefined)} />
         </Card>
       )}
       <History key={key} date={date} />

@@ -24,6 +24,32 @@ export class SessionCache {
     this.rows.delete(key)
     this.versions.delete(key)
   }
+  private listeners = new Map<string, Set<() => void>>()
+  subscribe(key: string, refresh: () => void) {
+    const group = this.listeners.get(key) ?? new Set<() => void>()
+    group.add(refresh)
+    this.listeners.set(key, group)
+    return () => {
+      group.delete(refresh)
+      if (!group.size) this.listeners.delete(key)
+    }
+  }
+  invalidateAfterWrite(key: string) {
+    const affected = new Set([key])
+    if (key.startsWith('folder:')) affected.add('folders')
+    if (key === 'board') {
+      affected.add('dashboard')
+      for (const other of [...this.versions.keys(), ...this.listeners.keys()]) {
+        if (other.startsWith('sessions:') || other.startsWith('report:'))
+          affected.add(other)
+      }
+    }
+    for (const other of affected) {
+      this.drop(other)
+      if (other !== key)
+        this.listeners.get(other)?.forEach((refresh) => refresh())
+    }
+  }
   clear() {
     this.rows.clear()
     this.versions.clear()

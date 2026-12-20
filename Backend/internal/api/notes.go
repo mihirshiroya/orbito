@@ -790,6 +790,15 @@ func (s *Server) updateContent(w http.ResponseWriter, r *http.Request) {
 		httpx.Fail(w, http.StatusBadRequest, err.Error())
 		return
 	}
+	var expected *string
+	if b.Has("expectedContent") {
+		value, ok := b.String("expectedContent")
+		if !ok {
+			httpx.Fail(w, http.StatusBadRequest, "Expected content must be text")
+			return
+		}
+		expected = &value
+	}
 	var updated contentJSON
 	err = database.InTx(ctx, s.db, func(tx pgx.Tx) error {
 		if content.Type == "text" && content.Language == "markdown" && (current.Type != "text" || current.Language != "markdown") {
@@ -802,10 +811,14 @@ func (s *Server) updateContent(w http.ResponseWriter, r *http.Request) {
 			}
 		}
 		var err error
-		updated, err = scanContent(tx.QueryRow(ctx, `UPDATE contents SET title = $2, type = $3::text::"ContentType", content = $4, language = $5, "updatedAt" = $6 WHERE id = $1`+contentReturning,
-			contentID, content.Title, content.Type, content.Content, nullIfEmpty(content.Language), compat.Now()))
+		updated, err = scanContent(tx.QueryRow(ctx, `UPDATE contents SET title = $2, type = $3::text::"ContentType", content = $4, language = $5, "updatedAt" = $6 WHERE id = $1 AND ($7::text IS NULL OR content = $7)`+contentReturning,
+			contentID, content.Title, content.Type, content.Content, nullIfEmpty(content.Language), compat.Now(), expected))
 		return err
 	})
+	if err == pgx.ErrNoRows {
+		httpx.Fail(w, http.StatusConflict, "Note changed elsewhere. Copy your draft and reopen it.")
+		return
+	}
 	if err != nil {
 		if err == errMarkdownExists {
 			httpx.Fail(w, http.StatusConflict, err.Error())

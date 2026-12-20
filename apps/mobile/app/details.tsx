@@ -94,6 +94,7 @@ function Editor({
     const ok = await mutate((t) =>
       task
         ? api!.editTask(t, task.id, {
+            expectedUpdatedAt: original,
             title: title.trim(),
             description,
             priority,

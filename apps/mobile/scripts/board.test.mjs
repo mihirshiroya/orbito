@@ -30,7 +30,10 @@ test('workspace, focus session and end-day habit check', async () => {
   const sibling = await api.newTask(t, ws.id, 'Sibling', 5)
   const order = [sibling.id, disposable.id]
   await api.reorderTasks(t, ws.id, 'TODO', order)
-  assert.deepEqual((await api.board(t)).tasks.map((item) => item.id), order)
+  assert.deepEqual(
+    (await api.board(t)).tasks.map((item) => item.id),
+    order,
+  )
   await api.removeTask(t, sibling.id)
   const changed = await api.editTask(t, disposable.id, {
     title: 'Another',
@@ -39,6 +42,14 @@ test('workspace, focus session and end-day habit check', async () => {
     plannedDurationSeconds: 600,
     description: 'Content',
   })
+  await assert.rejects(
+    api.editTask(t, disposable.id, {
+      title: 'Stale',
+      expectedUpdatedAt: disposable.updatedAt,
+    }),
+    { status: 409 },
+  )
+  assert.equal((await api.board(t)).tasks[0].title, 'Another')
   assert.equal(changed.priority, 'HIGH')
   assert.equal(changed.workspaceId, second.id)
   assert.equal(changed.plannedDurationSeconds, 600)

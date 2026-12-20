@@ -126,7 +126,9 @@ export default function Folder() {
                           multiline
                           disabled={pending || offline}
                           save={(v) =>
-                            mutate((t) => api!.updateBlock(t, block.id, v))
+                            mutate((t) =>
+                              api!.updateBlock(t, block.id, v, block.content),
+                            )
                           }
                         />
                       )}

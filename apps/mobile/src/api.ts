@@ -207,11 +207,16 @@ export function createApi(origin: string, development = false) {
           'POST',
         )
       ).data.content,
-    updateBlock: (token: string, id: string, content: string) =>
+    updateBlock: (
+      token: string,
+      id: string,
+      content: string,
+      expectedContent?: string,
+    ) =>
       request(
         '/api/notes/content/' + encodeURIComponent(id),
         token,
-        { content },
+        { content, expectedContent },
         'PATCH',
       ),
     sessions: async (token: string, date: string, tz: number) =>
@@ -237,11 +242,16 @@ export function createApi(origin: string, development = false) {
           token,
         )
       ).data,
-    schedule: (token: string, id: string, startDate: number | null) =>
+    schedule: (
+      token: string,
+      id: string,
+      startDate: number | null,
+      expectedUpdatedAt?: number,
+    ) =>
       request(
         '/api/tasks/' + encodeURIComponent(id),
         token,
-        { startDate },
+        { startDate, expectedUpdatedAt },
         'PATCH',
       ),
     board: (token: string) => request<Board>('/api/tasks', token),
@@ -285,7 +295,7 @@ export function createApi(origin: string, development = false) {
     editTask: (
       token: string,
       id: string,
-      patch: Partial<
+      patch: { expectedUpdatedAt?: number } & Partial<
         Pick<
           Task,
           | 'title'

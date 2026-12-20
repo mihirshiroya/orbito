@@ -18,12 +18,14 @@ export function useResource<T>(
   const [pending, setPending] = useState(false)
   const sequence = useRef(0)
   const locked = useRef(false)
+  const reading = useRef(false)
   const focused = useRef(false)
   const retry = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
   const reload = useCallback(
     async function refresh() {
       clearTimeout(retry.current)
       const request = ++sequence.current
+      reading.current = true
       const revision = cache.begin(key)
       try {
         const next = await run(fetcher)
@@ -52,6 +54,8 @@ export function useResource<T>(
         )
         if (focused.current && (!(e instanceof ApiError) || e.status >= 500))
           retry.current = setTimeout(refresh, 15000)
+      } finally {
+        if (request === sequence.current) reading.current = false
       }
     },
     [key, cache, fetcher, run],
@@ -60,6 +64,13 @@ export function useResource<T>(
     useCallback(() => {
       focused.current = true
       void reload()
+      const unsubscribe = cache.subscribe(key, () => {
+        if (focused.current) void reload()
+      })
+      const poll = setInterval(() => {
+        if (focused.current && !reading.current && !locked.current)
+          void reload()
+      }, 30000)
       const sub = AppState.addEventListener('change', (state) => {
         focused.current = state === 'active'
         if (focused.current) void reload()
@@ -67,11 +78,13 @@ export function useResource<T>(
       })
       return () => {
         focused.current = false
+        clearInterval(poll)
+        unsubscribe()
         sub.remove()
         clearTimeout(retry.current)
         sequence.current++
       }
-    }, [reload]),
+    }, [reload, key, cache]),
   )
   async function mutate(action: (token: string) => Promise<unknown>) {
     if (locked.current || offline) return false
@@ -80,9 +93,14 @@ export function useResource<T>(
     setError('')
     try {
       await run(action)
+      cache.invalidateAfterWrite(key)
       await reload()
       return true
     } catch (e) {
+      if (e instanceof ApiError && [404, 409].includes(e.status)) {
+        cache.invalidateAfterWrite(key)
+        await reload()
+      }
       setError(
         e instanceof ApiError
           ? e.message
