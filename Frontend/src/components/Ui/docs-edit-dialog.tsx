@@ -38,7 +38,7 @@ export function DocsEditDialog({ folderId, target, onClose, onSelect }: { folder
         else { const result = await dispatch(addSubtopic({ folderId, topicId, title: title.trim(), description: description.trim() })).unwrap(); onSelect(result.subtopic.id) }
       } else {
         const block = { title: title.trim(), content: type === 'code' ? content : content.trim(), type, ...(type === 'code' ? { language: language.trim() || 'text' } : {}) }
-        if (target.action === 'edit' && target.content) await dispatch(updateContent({ folderId, topicId, subtopicId, contentId: target.content.id, changes: block })).unwrap()
+        if (target.action === 'edit' && target.content) await dispatch(updateContent({ folderId, topicId, subtopicId, contentId: target.content.id, changes: { ...block, expectedContent: target.content.content } })).unwrap()
         else { const result = await dispatch(addContent({ folderId, topicId, subtopicId, content: block })).unwrap(); onSelect(`content-${result.content.id}`) }
       }
       toast.success(deleting ? 'Deleted successfully' : 'Changes saved')

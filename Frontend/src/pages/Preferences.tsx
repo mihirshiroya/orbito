@@ -32,6 +32,8 @@ function usePreferences() {
     queryKey: ['preferences', id],
     queryFn: async () => (await api.get<Profile>('/preferences', localTimeZone())).data,
     staleTime: 60_000,
+    refetchOnWindowFocus: 'always',
+    refetchInterval: 60_000,
     retry: 1,
     enabled: !!id,
   })

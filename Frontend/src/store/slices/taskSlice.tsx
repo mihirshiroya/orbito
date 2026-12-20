@@ -40,6 +40,7 @@ export interface WorkspaceInput {
 export type WorkspacePatch = Partial<WorkspaceInput>
 
 export interface Task {
+  updatedAt?: number
   id: string
   workspaceId: string
   title: string
@@ -382,6 +383,7 @@ function toTask(raw: ApiTask, prev?: Task): Task {
   return {
     id: raw.id,
     workspaceId: raw.workspaceId,
+    updatedAt: raw.updatedAt ?? prev?.updatedAt,
     title: raw.title,
     description: raw.description ?? "",
     status: raw.status,
@@ -421,7 +423,7 @@ export interface TaskInput {
   deadlineDate: number | null
 }
 
-export type TaskPatch = Partial<
+export type TaskPatch = { expectedUpdatedAt?: number } & Partial<
   Pick<
     Task,
     | "title"
@@ -441,6 +443,7 @@ export type TaskPatch = Partial<
 export type LoadStatus = "idle" | "loading" | "succeeded" | "failed"
 
 export interface TaskSliceState {
+  latestRead?: string
   checkIntervalMs?: number
   dayActive: boolean
   tasks: Task[]
@@ -782,6 +785,7 @@ const taskSlice = createSlice({
     },
 
     pendingAdd: (state, action: PayloadAction<string>) => {
+      if (state.status === "succeeded") delete state.latestRead
       if (!Array.isArray(state.pendingIds)) {
         state.pendingIds = []
       }
@@ -807,13 +811,16 @@ const taskSlice = createSlice({
 
   extraReducers: (builder) => {
     builder
-      .addCase(fetchTasks.pending, (state) => {
+      .addCase(fetchTasks.pending, (state, action) => {
+        state.latestRead = action.meta.requestId
         if (state.status === "idle") {
           state.status = "loading"
         }
       })
 
       .addCase(fetchTasks.fulfilled, (state, action) => {
+        if (state.latestRead !== action.meta.requestId) return
+        delete state.latestRead
         state.dayActive = action.payload.dayActive
         const { tasks, workspaces, activeSession, activeAccumulatedSeconds } =
           action.payload
@@ -855,7 +862,9 @@ const taskSlice = createSlice({
 
       .addCase(fetchTasks.rejected, (state, action) => {
         // A skipped run (condition returned false) is not a failure.
-        if (action.meta.condition) return
+        if (action.meta.condition || state.latestRead !== action.meta.requestId) return
+        delete state.latestRead
+        if (state.status === "succeeded") return
 
         state.status = "failed"
 

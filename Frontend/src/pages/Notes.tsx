@@ -1,7 +1,9 @@
 'use client'
 
+import { useVisibleRefresh } from '../hooks/use-visible-refresh'
 import { useEffect, useMemo, useState } from 'react'
-import { useDispatch, useSelector } from 'react-redux'
+import { useAppDispatch } from '../store'
+import { useSelector } from 'react-redux'
 import { Plus, Search } from 'lucide-react'
 import { ThemedSvg } from '../lib/svg-theme'
 import journalRaw from '../assets/10-journal.svg?raw'
@@ -27,7 +29,7 @@ import {
 import { DeleteFolderDialog } from '../components/Ui/delete-folder-dialog'
 
 export function Notes() {
-  const dispatch = useDispatch()
+  const dispatch = useAppDispatch()
 
   const folders = useSelector(selectFolders) as StoredFolder[]
 
@@ -65,6 +67,8 @@ export function Notes() {
   // ---------------------------------------------------------------------------
   // Search
   // ---------------------------------------------------------------------------
+
+  useVisibleRefresh(() => dialogMode || deletingFolder ? undefined : dispatch(fetchFolders()))
 
   const filtered = useMemo(() => {
     const normalizedQuery = query.trim().toLowerCase()

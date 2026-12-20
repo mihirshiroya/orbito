@@ -9,7 +9,7 @@ export function NoteContentComposer({ folderId, topicId, subtopicId, initial, on
   const dispatch = useAppDispatch()
   return <NoteMarkdownEditor initialMarkdown={contentToMarkdown(initial)} editing={Boolean(initial)} onClose={onClose} onDirtyChange={onDirtyChange} onBusyChange={onBusyChange} onSave={async markdown => {
     const content = { type: 'text' as const, language: 'markdown', title: '', content: markdown }
-    if (initial) await dispatch(updateContent({ folderId, topicId, subtopicId, contentId: initial.id, changes: content })).unwrap()
+    if (initial) await dispatch(updateContent({ folderId, topicId, subtopicId, contentId: initial.id, changes: { ...content, expectedContent: initial.content } })).unwrap()
     else await dispatch(addContent({ folderId, topicId, subtopicId, content })).unwrap()
     toast.success(initial ? 'Content updated' : 'Content saved')
     onClose()

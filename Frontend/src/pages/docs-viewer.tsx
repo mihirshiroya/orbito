@@ -1,3 +1,4 @@
+import { useVisibleRefresh } from '../hooks/use-visible-refresh'
 import { useMemo, useState, useEffect, useRef } from 'react'
 import { useSelector } from 'react-redux'
 import { useAppDispatch } from '../store'
@@ -62,6 +63,8 @@ function DocsViewerContent({ folderId }: { folderId: string }) {
   // ---------------------------------------------------------------------------
   // REFS
   // ---------------------------------------------------------------------------
+
+  useVisibleRefresh(() => docStatus === 'loading' ? undefined : dispatch(fetchDoc(folderId)))
 
   const mainScrollRef = useRef<HTMLElement | null>(null)
 

@@ -20,6 +20,8 @@ type Status = "idle" | "loading" | "succeeded" | "failed"
 export type StoredFolder = Folder & { description?: string }
 
 export interface NotesState {
+  folderRequest?: string
+  docRequests?: Record<string,string>
   folders: StoredFolder[]
   docs: Record<string, Doc>
   status: Status // folder list
@@ -47,6 +49,10 @@ const thunk = <Ret, Arg = void>(type: string, fn: (arg: Arg) => Promise<Ret>) =>
     try {
       return await fn(arg)
     } catch (e) {
+      const status = (e as {response?: {status?:number}})?.response?.status
+      if (type === "notes/fetchDoc" && (status === 403 || status === 404)) {
+        return rejectWithValue("Document no longer available")
+      }
       return rejectWithValue(errMsg(e))
     }
   })
@@ -178,7 +184,7 @@ export const updateContent = thunk<
     topicId: string
     subtopicId: string
     contentId: string
-    changes: Partial<Omit<Content, "id">>
+    changes: Partial<Omit<Content, "id">> & { expectedContent?: string }
   }
 >("notes/updateContent", async ({ folderId, topicId, subtopicId, contentId, changes }) => {
   const { data } = await api.patch(`/notes/content/${contentId}`, changes)
@@ -226,29 +232,45 @@ export const notesSlice = createSlice({
   extraReducers: (builder) => {
     builder
       // ---- folder list ----
-      .addCase(fetchFolders.pending, (state) => {
+      .addCase(fetchFolders.pending, (state, action) => {
+        state.folderRequest = action.meta.requestId
         state.status = "loading"
         state.error = null
       })
       .addCase(fetchFolders.fulfilled, (state, action) => {
+        if (state.folderRequest !== action.meta.requestId) return
+        delete state.folderRequest
         state.folders = action.payload
         state.status = "succeeded"
       })
-      .addCase(fetchFolders.rejected, (state) => {
+      .addCase(fetchFolders.rejected, (state, action) => {
+        if (state.folderRequest !== action.meta.requestId) return
+        delete state.folderRequest
         state.status = "failed"
       })
 
       // ---- single doc ----
       .addCase(fetchDoc.pending, (state, action) => {
+        state.docRequests ??= {}
+        state.docRequests[action.meta.arg] = action.meta.requestId
         state.docStatus[action.meta.arg] = "loading"
       })
       .addCase(fetchDoc.fulfilled, (state, action) => {
+        if (state.docRequests?.[action.meta.arg] !== action.meta.requestId) return
+        delete state.docRequests[action.meta.arg]
         const { folderId, doc, folder } = action.payload
         state.docs[folderId] = doc
         state.docStatus[folderId] = "succeeded"
         upsertFolder(state, folder)
       })
       .addCase(fetchDoc.rejected, (state, action) => {
+        const id = action.meta.arg
+        if (state.docRequests?.[id] !== action.meta.requestId) return
+        delete state.docRequests[id]
+        if (action.payload === "Document no longer available") {
+          delete state.docs[id]
+          state.folders = state.folders.filter(folder => folder.id !== id)
+        }
         state.docStatus[action.meta.arg] = "failed"
       })
 
@@ -334,6 +356,23 @@ export const notesSlice = createSlice({
         upsertFolder(state, folder)
       })
 
+      .addMatcher(
+        action => action.type === "auth/clearAuth" || action.type === "auth/logout/fulfilled",
+        () => initialState
+      )
+      .addMatcher(
+        action => action.type.startsWith("notes/") && action.type.endsWith("/pending") &&
+          !action.type.startsWith("notes/fetch"),
+        (state, action: any) => {
+          delete state.folderRequest
+          if (state.status === "loading") state.status = "idle"
+          const id = action.meta.arg?.folderId ?? action.meta.arg
+          if (typeof id === "string" && state.docRequests?.[id]) {
+            delete state.docRequests[id]
+            state.docStatus[id] = state.docs[id] ? "succeeded" : "idle"
+          }
+        }
+      )
       // ---- any rejected notes/* thunk -> store the error message ----
       .addMatcher(
         (action: { type: string }) =>

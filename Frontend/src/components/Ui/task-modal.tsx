@@ -18,8 +18,6 @@ interface TaskModalProps {
 
 // ── Match Prisma enum casing exactly ──────────────────────────────────────
 const PRIORITIES: TaskPriority[] = ["LOW", "MEDIUM", "HIGH", "URGENT"]
-const STATUSES: TaskStatus[]     = ["TODO", "IN_PROGRESS", "ON_HOLD", "COMPLETED"]
-
 const PRIORITY_LABELS: Record<TaskPriority, string> = {
   LOW: "Low", MEDIUM: "Medium", HIGH: "High", URGENT: "Urgent",
 }
@@ -29,10 +27,6 @@ const PRIORITY_OPTIONS: SelectOption<TaskPriority>[] = PRIORITIES.map((p) => ({
   color: PRIORITY_META[p].color,
   bg: PRIORITY_META[p].bg,
 }))
-
-const STATUS_LABELS: Record<TaskStatus, string> = {
-  TODO: "To Do", IN_PROGRESS: "In Progress", ON_HOLD: "On Hold", COMPLETED: "Completed",
-}
 
 function toInputDate(value: number | null): string {
   if (value == null) return ""
@@ -45,14 +39,14 @@ function fromInputDate(value: string): number | null {
 }
 
 export function TaskModal({ task, createInStatus, createInWorkspaceId, onClose }: TaskModalProps) {
-  const { dayActive, addTask, updateTask, workspaces } = useTaskStore()
+  const { dayActive, addTask, updateTask, error, workspaces } = useTaskStore()
   const titleRef = useRef<HTMLInputElement>(null)
 
   const [title, setTitle]           = useState(task?.title ?? "")
   const [description, setDescription] = useState(task?.description ?? "")
   const [priority, setPriority]     = useState<TaskPriority>(task?.priority ?? "MEDIUM")
-  const [status, setStatus]         = useState<TaskStatus>(task?.status ?? createInStatus)
-  const [workspaceId, setWorkspaceId] = useState<string>(
+  const [status]         = useState<TaskStatus>(task?.status ?? createInStatus)
+  const [workspaceId] = useState<string>(
     task?.workspaceId ?? createInWorkspaceId ?? workspaces[0]?.id ?? ""
   )
   const [startDate, setStartDate]       = useState(toInputDate(task?.startDate ?? null))
@@ -63,17 +57,27 @@ export function TaskModal({ task, createInStatus, createInWorkspaceId, onClose }
 
   useEffect(() => { titleRef.current?.focus() }, [])
 
-  const submit = () => {
+  const [expectedUpdatedAt] = useState(task?.updatedAt)
+  const [saving, setSaving] = useState(false)
+  const [failed, setFailed] = useState(false)
+  const submit = async () => {
+    if (saving) return
     if (!title.trim() || !workspaceId) return
     const plannedDurationSeconds = Math.max(1, Number.parseInt(minutes, 10) || 1) * 60
     const dates = { startDate: fromInputDate(startDate), deadlineDate: fromInputDate(deadlineDate) }
 
-    if (task) {
-      updateTask(task.id, { title: title.trim(), description: description.trim(), workspaceId, priority, plannedDurationSeconds, ...dates })
-    } else {
-      addTask({ title: title.trim(), description: description.trim(), priority, plannedDurationSeconds, status: !dayActive && status === "IN_PROGRESS" ? "TODO" : status, workspaceId, ...dates })
+    setSaving(true)
+    setFailed(false)
+    const fields = { title: title.trim(), description: description.trim(), workspaceId, priority, plannedDurationSeconds, ...dates }
+    try {
+      const saved = task
+        ? await updateTask(task.id, { ...fields, expectedUpdatedAt })
+        : await addTask({ ...fields, status: !dayActive && status === "IN_PROGRESS" ? "TODO" : status })
+      if (saved) onClose()
+      else setFailed(true)
+    } finally {
+      setSaving(false)
     }
-    onClose()
   }
 
   const fieldClass = appDialogInputClass
@@ -88,11 +92,12 @@ export function TaskModal({ task, createInStatus, createInWorkspaceId, onClose }
       size="lg"
       footer={<>
         <AppDialogButton variant="secondary" onClick={onClose}>Cancel</AppDialogButton>
-        <AppDialogButton type="submit" disabled={!title.trim() || !workspaceId}>
+        <AppDialogButton type="submit" disabled={saving || !title.trim() || !workspaceId}>
           {task ? 'Save changes' : 'Create task'}
         </AppDialogButton>
       </>}
     >
+          {failed && <p role="alert">{error || 'Could not save task. Review your changes and try again.'}</p>}
           <div className="flex flex-col gap-5">
 
             {!task && !dayActive && status === "IN_PROGRESS" && (

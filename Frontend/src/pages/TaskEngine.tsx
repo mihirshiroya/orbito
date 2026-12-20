@@ -1,6 +1,8 @@
 "use client"
 
-import { useTaskTimerEngine } from "../store/slices/taskSlice.tsx"
+import { useVisibleRefresh } from '../hooks/use-visible-refresh'
+import { useAppDispatch, useAppSelector } from "../store"
+import { fetchTasks, useTaskTimerEngine } from "../store/slices/taskSlice.tsx"
 
 /**
  * Runs the Redux timer engine (check-in transitions, timeouts,
@@ -9,6 +11,11 @@ import { useTaskTimerEngine } from "../store/slices/taskSlice.tsx"
  * from any other component, or you'll get duplicate intervals.
  */
 export default function TaskTimerEngine() {
+  const dispatch = useAppDispatch()
+  const ready = useAppSelector(state => state.auth.isAuthenticated &&
+    state.tasks.status === 'succeeded' && !state.tasks.pendingIds.length)
+  useVisibleRefresh(() => ready ? dispatch(fetchTasks()) : undefined)
+
   useTaskTimerEngine()
   return null
 }

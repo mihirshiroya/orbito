@@ -1,3 +1,4 @@
+import { useVisibleRefresh } from '../hooks/use-visible-refresh'
 import React, { useEffect, useMemo, useRef, useState } from 'react'
 import { DocsSearchDialog } from '../components/Ui/docs-search-dialog'
 import { useDocsToc } from '../hooks/use-docs-toc'
@@ -209,6 +210,9 @@ function DocsWorkspaceContent({ folderId }: { folderId: string }) {
   const [draftDirty, setDraftDirty] = useState(false)
   const [draftBusy, setDraftBusy] = useState(false)
   const [structureBusy, setStructureBusy] = useState(false)
+  useVisibleRefresh(() => composer || draftDirty || draftBusy || structureBusy || modal || deleteModal
+    ? undefined : dispatch(fetchDoc(folderId)))
+
   const [copiedId, setCopiedId] = useState<string | null>(null)
   const [searchOpen, setSearchOpen] = useState(false)
   const [pendingSearch, setPendingSearch] = useState<SearchResult | null>(null)
