@@ -1,4 +1,4 @@
-import { Alert } from 'react-native'
+import { Alert, Share, View } from 'react-native'
 import type { NoteKind } from '../src/api'
 import { Markdown } from '../src/markdown'
 import { router, useLocalSearchParams } from 'expo-router'
@@ -84,6 +84,27 @@ export default function Folder() {
     'folder:' + id,
     get,
   )
+  const [search, setSearch] = useState('')
+  const query = search.trim().toLocaleLowerCase()
+  const matches = (value: string) => value.toLocaleLowerCase().includes(query)
+  const results = query
+    ? data?.doc.topics.flatMap((topic) =>
+        topic.subtopics.flatMap((section) => {
+          const path = topic.title + ' / ' + section.title
+          const blocks = section.content.filter(
+            (block) => matches(block.content) || matches(block.title || ''),
+          )
+          if (!matches(path) && !blocks.length) return []
+          return [
+            {
+              id: section.id,
+              path,
+              blocks: matches(path) ? section.content : blocks,
+            },
+          ]
+        }),
+      )
+    : []
   function controls(
     kind: NoteKind,
     item: { id: string; title?: string },
@@ -150,64 +171,100 @@ export default function Folder() {
       {data && (
         <>
           <Heading>{data.folder.title}</Heading>
-          {controls('folder', data.folder, 'folder')}
-          <Compose
-            label="Add topic"
-            disabled={pending || offline}
-            save={(v) => mutate((t) => api!.topic(t, data.folder.id, v))}
+          <Field
+            label="Search this folder"
+            value={search}
+            onChangeText={setSearch}
+            autoCapitalize="none"
           />
-          {data.doc.topics.map((topic) => (
-            <Card key={topic.id}>
-              <Heading>{topic.title}</Heading>
-              {controls('topics', topic, 'topic')}
-              {topic.subtopics.map((section) => (
-                <Card key={section.id}>
-                  <Heading>{section.title}</Heading>
-                  {controls('subtopics', section, 'section')}
-                  {section.content.map((block) => (
-                    <Card key={block.id}>
-                      {block.language === 'markdown' ? (
-                        <Markdown source={block.content} />
-                      ) : (
-                        <Body>{block.content}</Body>
-                      )}
-                      {block.type === 'text' && (
-                        <Compose
-                          label="Edit text"
-                          markdown={block.language === 'markdown'}
-                          initial={block.content}
-                          multiline
-                          disabled={pending || offline}
-                          save={(v) =>
-                            mutate((t) =>
-                              api!.updateBlock(t, block.id, v, block.content),
-                            )
-                          }
-                        />
-                      )}
-                      {controls('content', block, 'block')}
-                    </Card>
+          {!!query && (
+            <>
+              <Action title="Clear search" onPress={() => setSearch('')} />
+              {!results?.length && <Body>No matching sections</Body>}
+              {results?.map((result) => (
+                <Card key={result.id}>
+                  <Heading>{result.path}</Heading>
+                  {result.blocks.map((block) => (
+                    <Body key={block.id}>{block.content}</Body>
                   ))}
-                  {!section.content.some((b) => b.language === 'markdown') && (
-                    <Compose
-                      label="Add Markdown"
-                      markdown
-                      multiline
-                      disabled={pending || offline}
-                      save={(v) =>
-                        mutate((t) => api!.addMarkdown(t, section.id, v))
-                      }
-                    />
-                  )}
                 </Card>
               ))}
-              <Compose
-                label="Add section"
-                disabled={pending || offline}
-                save={(v) => mutate((t) => api!.section(t, topic.id, v))}
-              />
-            </Card>
-          ))}
+            </>
+          )}
+          <View style={{ gap: 16, display: query ? 'none' : 'flex' }}>
+            {controls('folder', data.folder, 'folder')}
+            <Compose
+              label="Add topic"
+              disabled={pending || offline}
+              save={(v) => mutate((t) => api!.topic(t, data.folder.id, v))}
+            />
+            {data.doc.topics.map((topic) => (
+              <Card key={topic.id}>
+                <Heading>{topic.title}</Heading>
+                {controls('topics', topic, 'topic')}
+                {topic.subtopics.map((section) => (
+                  <Card key={section.id}>
+                    <Heading>{section.title}</Heading>
+                    {controls('subtopics', section, 'section')}
+                    {section.content.map((block) => (
+                      <Card key={block.id}>
+                        {block.language === 'markdown' ? (
+                          <Markdown source={block.content} />
+                        ) : (
+                          <Body>{block.content}</Body>
+                        )}
+                        {block.language === 'markdown' && (
+                          <Action
+                            title="Share Markdown"
+                            onPress={() =>
+                              Share.share({ message: block.content }).catch(
+                                () => Alert.alert('Could not share this note'),
+                              )
+                            }
+                          />
+                        )}
+                        {(block.type === 'text' || block.type === 'code') && (
+                          <Compose
+                            label={
+                              block.type === 'code' ? 'Edit code' : 'Edit text'
+                            }
+                            markdown={block.language === 'markdown'}
+                            initial={block.content}
+                            multiline
+                            disabled={pending || offline}
+                            save={(v) =>
+                              mutate((t) =>
+                                api!.updateBlock(t, block.id, v, block.content),
+                              )
+                            }
+                          />
+                        )}
+                        {controls('content', block, 'block')}
+                      </Card>
+                    ))}
+                    {!section.content.some(
+                      (b) => b.language === 'markdown',
+                    ) && (
+                      <Compose
+                        label="Add Markdown"
+                        markdown
+                        multiline
+                        disabled={pending || offline}
+                        save={(v) =>
+                          mutate((t) => api!.addMarkdown(t, section.id, v))
+                        }
+                      />
+                    )}
+                  </Card>
+                ))}
+                <Compose
+                  label="Add section"
+                  disabled={pending || offline}
+                  save={(v) => mutate((t) => api!.section(t, topic.id, v))}
+                />
+              </Card>
+            ))}
+          </View>
         </>
       )}
     </Screen>

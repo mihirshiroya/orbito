@@ -34,7 +34,15 @@ jest.mock('../src/resource', () => ({
           {
             id: 't',
             title: 'Topic',
-            subtopics: [{ id: 's', title: 'Section', content: [] }],
+            subtopics: [
+              {
+                id: 's',
+                title: 'Section',
+                content: [
+                  { id: 'code', type: 'code', content: 'console.log(42)' },
+                ],
+              },
+            ],
           },
         ],
       },
@@ -49,4 +57,17 @@ test('preview preserves the unsaved Markdown source', () => {
   expect(screen.getByText('Draft')).toBeTruthy()
   fireEvent.press(screen.getByText('Continue editing'))
   expect(screen.getByDisplayValue('**Draft**')).toBeTruthy()
+})
+
+test('search finds code inside a section without discarding an open draft', () => {
+  render(<Folder />)
+  fireEvent.press(screen.getByText('Add Markdown'))
+  fireEvent.changeText(
+    screen.getByLabelText('Add Markdown'),
+    'Work in progress',
+  )
+  fireEvent.changeText(screen.getByLabelText('Search this folder'), 'CONSOLE')
+  expect(screen.getByText('Topic / Section')).toBeTruthy()
+  fireEvent.press(screen.getByText('Clear search'))
+  expect(screen.getByDisplayValue('Work in progress')).toBeTruthy()
 })
