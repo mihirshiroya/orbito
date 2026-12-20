@@ -3,6 +3,49 @@ import type {
   Streaks,
 } from '../../../Frontend/src/pages/preferences/model'
 
+type Report = {
+  stats: {
+    totalCompleted: number
+    longestSessionSeconds: number
+    currentStreak: number
+    longestStreak: number
+  }
+  monthly: {
+    totalCompleted: number
+    avgTasksPerDay: number
+    days: { date: string; completed: number; focusMinutes: number }[]
+  }
+  focusMonth: {
+    totalMinutes: number
+    prevTotalMinutes: number
+    avgMinutesPerDay: number
+  }
+  focus30: { totalMinutes: number; prevTotalMinutes: number }
+  heatmap: { date: string; minutes: number; completed: number; value: number }[]
+  projects: {
+    id: string
+    name: string
+    done: number
+    total: number
+    status: string
+  }[]
+  achievements: {
+    id: string
+    title: string
+    unlocked: boolean
+    progress: number
+    requiredHours: number
+  }[]
+  totalFocusHours: number
+}
+export type NoteKind = 'folder' | 'topics' | 'subtopics' | 'content'
+function notePath(kind: NoteKind, id: string) {
+  return (
+    '/api/notes/' +
+    (kind === 'folder' ? '' : kind + '/') +
+    encodeURIComponent(id)
+  )
+}
 type Named = { id: string; title: string }
 type Folder = Named & { items: number }
 type Block = {
@@ -167,6 +210,57 @@ export function createApi(origin: string, development = false) {
 
   return {
     timerUrl: url.origin + '/api/timer/events',
+    report: async (token: string, month: string) =>
+      (
+        await request<{ data: Report }>(
+          '/api/analytics/profile?month=' +
+            encodeURIComponent(month) +
+            '&tz=' +
+            new Date().getTimezoneOffset(),
+          token,
+        )
+      ).data,
+    devices: async (token: string) =>
+      (
+        await request<{
+          data: {
+            sessions: {
+              id: string
+              createdAt: string
+              expiresAt: string
+              isExpired: boolean
+            }[]
+          }
+        }>('/api/users/me/sessions', token)
+      ).data.sessions,
+    revoke: (token: string, id: string) =>
+      request(
+        '/api/users/me/sessions/' + encodeURIComponent(id),
+        token,
+        undefined,
+        'DELETE',
+      ),
+    changePassword: (
+      token: string,
+      currentPassword: string,
+      newPassword: string,
+    ) =>
+      request(
+        '/api/auth/change-password',
+        token,
+        { currentPassword, newPassword },
+        'POST',
+      ),
+    logoutAll: (token: string) =>
+      request('/api/auth/logout-all', token, {}, 'POST'),
+    renameNote: (
+      token: string,
+      kind: Exclude<NoteKind, 'content'>,
+      id: string,
+      title: string,
+    ) => request(notePath(kind, id), token, { title }, 'PATCH'),
+    deleteNote: (token: string, kind: NoteKind, id: string) =>
+      request(notePath(kind, id), token, undefined, 'DELETE'),
     folders: async (token: string) =>
       (await request<{ data: { folders: Folder[] } }>('/api/notes', token)).data
         .folders,

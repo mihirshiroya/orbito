@@ -34,6 +34,10 @@ function Dashboard() {
         title="Calendar and sessions"
         onPress={() => router.push('/calendar')}
       />
+      <Action
+        title="Focus and productivity reports"
+        onPress={() => router.push('/reports')}
+      />
       {error ? (
         <>
           <Feedback kind="error" message={error} />

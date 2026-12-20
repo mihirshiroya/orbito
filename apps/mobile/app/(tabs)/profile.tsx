@@ -71,6 +71,10 @@ export default function Profile() {
           title="Preferences"
           onPress={() => router.push('/preferences')}
         />
+        <Action
+          title="Password and sessions"
+          onPress={() => router.push('/security')}
+        />
         {error && (
           <Feedback
             kind="error"

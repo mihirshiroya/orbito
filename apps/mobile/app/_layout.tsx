@@ -40,6 +40,8 @@ function Routes() {
         <Stack.Screen name="index" />
         <Stack.Screen name="(tabs)" />
         <Stack.Screen name="calendar" />
+        <Stack.Screen name="reports" />
+        <Stack.Screen name="security" />
         <Stack.Screen name="folder" />
         <Stack.Screen name="details" options={{ presentation: 'modal' }} />
         <Stack.Screen

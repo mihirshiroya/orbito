@@ -1,3 +1,5 @@
+import { Alert } from 'react-native'
+import type { NoteKind } from '../src/api'
 import { Markdown } from '../src/markdown'
 import { router, useLocalSearchParams } from 'expo-router'
 import { useState, useCallback } from 'react'
@@ -82,6 +84,54 @@ export default function Folder() {
     'folder:' + id,
     get,
   )
+  function controls(
+    kind: NoteKind,
+    item: { id: string; title?: string },
+    label: string,
+  ) {
+    const title = item.title || label
+    const disabled = pending || offline
+    return (
+      <>
+        {kind !== 'content' && (
+          <Compose
+            label={'Rename ' + label}
+            initial={title}
+            disabled={disabled}
+            save={(value) =>
+              mutate((t) => api!.renameNote(t, kind, item.id, value.trim()))
+            }
+          />
+        )}
+        <Action
+          title={'Delete ' + label}
+          disabled={disabled}
+          onPress={() =>
+            Alert.alert(
+              'Delete ' + label + '?',
+              '“' + title + '” and its contents will be permanently deleted.',
+              [
+                { text: 'Cancel', style: 'cancel' },
+                {
+                  text: 'Delete',
+                  style: 'destructive',
+                  onPress: async () => {
+                    if (
+                      (await mutate((t) =>
+                        api!.deleteNote(t, kind, item.id),
+                      )) &&
+                      kind === 'folder'
+                    )
+                      router.replace('/notes')
+                  },
+                },
+              ],
+            )
+          }
+        />
+      </>
+    )
+  }
   return (
     <Screen>
       <Action
@@ -100,6 +150,7 @@ export default function Folder() {
       {data && (
         <>
           <Heading>{data.folder.title}</Heading>
+          {controls('folder', data.folder, 'folder')}
           <Compose
             label="Add topic"
             disabled={pending || offline}
@@ -108,9 +159,11 @@ export default function Folder() {
           {data.doc.topics.map((topic) => (
             <Card key={topic.id}>
               <Heading>{topic.title}</Heading>
+              {controls('topics', topic, 'topic')}
               {topic.subtopics.map((section) => (
                 <Card key={section.id}>
                   <Heading>{section.title}</Heading>
+                  {controls('subtopics', section, 'section')}
                   {section.content.map((block) => (
                     <Card key={block.id}>
                       {block.language === 'markdown' ? (
@@ -132,6 +185,7 @@ export default function Folder() {
                           }
                         />
                       )}
+                      {controls('content', block, 'block')}
                     </Card>
                   ))}
                   {!section.content.some((b) => b.language === 'markdown') && (

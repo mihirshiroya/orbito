@@ -49,5 +49,22 @@ test('registration, onboarding, refresh, returning user and logout', async () =>
   const settings = await api.preferences(returning.accessToken)
   assert.equal(settings.onboardingComplete, true)
   assert.equal(settings.fields.occupation, 'Designer')
-  await api.logout(returning.refreshToken)
+  const report = await api.report(returning.accessToken, '2024-02')
+  assert.equal(report.monthly.days.length, 29)
+  assert.equal(report.monthly.days[0].date, '2024-02-01')
+  assert.ok(report.achievements.length > 0)
+  const sessions = await api.devices(returning.accessToken)
+  assert.equal(sessions.length, 1)
+  await api.revoke(returning.accessToken, sessions[0].id)
+  await assert.rejects(api.refresh(returning.refreshToken))
+  const current = await api.login({
+    email: user.email,
+    password: user.password,
+  })
+  const password = randomUUID() + 'Za1!'
+  await api.changePassword(current.accessToken, user.password, password)
+  await assert.rejects(api.refresh(current.refreshToken))
+  const changed = await api.login({ email: user.email, password })
+  await api.logoutAll(changed.accessToken)
+  await assert.rejects(api.refresh(changed.refreshToken))
 })
