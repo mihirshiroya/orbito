@@ -1,3 +1,5 @@
+import { NoteVideo } from '../src/media'
+import { pickMarkdown } from '../src/import-markdown'
 import { Alert, Share, View } from 'react-native'
 import type { NoteKind } from '../src/api'
 import { Markdown } from '../src/markdown'
@@ -22,6 +24,34 @@ function Compose({
   disabled: boolean
   save: (v: string) => Promise<boolean>
 }) {
+  const [importing, setImporting] = useState(false)
+  const [importError, setImportError] = useState('')
+  async function selectFile() {
+    setImporting(true)
+    setImportError('')
+    try {
+      const text = await pickMarkdown()
+      if (text === undefined) return
+      const replace = () => {
+        change(text)
+        showPreview(false)
+      }
+      if (value.trim())
+        Alert.alert(
+          'Replace this draft?',
+          'The original note stays unchanged until you save.',
+          [
+            { text: 'Cancel', style: 'cancel' },
+            { text: 'Replace', onPress: replace },
+          ],
+        )
+      else replace()
+    } catch (e) {
+      setImportError(e instanceof Error ? e.message : 'Unable to read file.')
+    } finally {
+      setImporting(false)
+    }
+  }
   const [preview, showPreview] = useState(false)
   const [editing, edit] = useState(false)
   const [value, change] = useState(initial)
@@ -32,6 +62,7 @@ function Compose({
         title={label}
         disabled={disabled}
         onPress={() => {
+          setImportError('')
           showPreview(false)
           start(initial)
           change(initial)
@@ -41,6 +72,14 @@ function Compose({
     )
   return (
     <>
+      {markdown && (
+        <Action
+          title="Import Markdown file"
+          disabled={disabled || importing}
+          onPress={selectFile}
+        />
+      )}
+      {!!importError && <Feedback kind="error" message={importError} />}
       {markdown && (
         <Action
           title={preview ? 'Continue editing' : 'Preview Markdown'}
@@ -53,7 +92,7 @@ function Compose({
         <Field
           label={label}
           value={value}
-          editable={!disabled}
+          editable={!disabled && !importing}
           multiline={multiline}
           onChangeText={change}
           style={
@@ -68,7 +107,7 @@ function Compose({
       )}
       <Action
         title="Save"
-        disabled={disabled || !value.trim() || base !== initial}
+        disabled={disabled || importing || !value.trim() || base !== initial}
         onPress={async () => {
           if (await save(value)) edit(false)
         }}
@@ -208,7 +247,12 @@ export default function Folder() {
                     {controls('subtopics', section, 'section')}
                     {section.content.map((block) => (
                       <Card key={block.id}>
-                        {block.language === 'markdown' ? (
+                        {block.language === 'video' ? (
+                          <NoteVideo
+                            key={block.content}
+                            source={block.content}
+                          />
+                        ) : block.language === 'markdown' ? (
                           <Markdown source={block.content} />
                         ) : (
                           <Body>{block.content}</Body>

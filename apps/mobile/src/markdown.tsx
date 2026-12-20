@@ -1,9 +1,10 @@
 import { memo, type ReactNode } from 'react'
+import { NoteImage, NoteVideo } from './media'
 import { Text } from 'react-native'
 import { marked, type Token, type Tokens } from 'marked'
 import { useTheme } from './ui'
 
-// Render text only. Notes never execute HTML, open URLs or fetch media.
+// HTML remains literal text. Render opted-in media outside the selectable text.
 function renderTokens(tokens: Token[], depth = 0): ReactNode {
   return tokens.map((token, index) => {
     if (depth > 12) return token.raw
@@ -93,16 +94,33 @@ function renderTokens(tokens: Token[], depth = 0): ReactNode {
 export const Markdown = memo(function Markdown({ source }: { source: string }) {
   const theme = useTheme()
   let content: ReactNode = source
+  const videos = new Set<string>()
+  const images = new Map<string, string>()
   if (source.length <= 50000) {
     try {
-      content = renderTokens(marked.lexer(source))
+      const tokens = marked.lexer(source)
+      content = renderTokens(tokens)
+      marked.walkTokens(tokens, (token) => {
+        if (token.type === 'code' && token.lang === 'video')
+          videos.add(token.text.trim())
+        if (token.type === 'image')
+          images.set(token.href, token.text || 'image')
+      })
     } catch {
       // Keep malformed or deeply nested notes readable in source form.
     }
   }
   return (
-    <Text selectable style={{ color: theme['text-primary'], lineHeight: 26 }}>
-      {content}
-    </Text>
+    <>
+      <Text selectable style={{ color: theme['text-primary'], lineHeight: 26 }}>
+        {content}
+      </Text>
+      {Array.from(videos, (source) => (
+        <NoteVideo key={source} source={source} />
+      ))}
+      {Array.from(images, ([url, label]) => (
+        <NoteImage key={url} url={url} label={label} />
+      ))}
+    </>
   )
 })
