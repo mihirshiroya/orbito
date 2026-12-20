@@ -1,28 +1,46 @@
 {
   "name": "orbito-mobile-api",
   "main": "src/index.ts",
-  "workers_dev": true, "observability": {"enabled": true},
   "compatibility_date": "2026-04-01",
   "compatibility_flags": ["nodejs_compat"],
+  "workers_dev": true,
+
+  "observability": {
+    "enabled": true
+  },
+
   "vars": {
     "NODE_ENV": "production",
+     "GOOGLE_CLIENT_ID": "968132572524-36p52q8g27ramq7tj5e9molepm1281rk.apps.googleusercontent.com",
   },
+
+  "hyperdrive": [
+    {
+      "binding": "HYPERDRIVE",
+      "id": "be39adc49f4e4dda8db51b4ed6ac5268"
+    }
+  ],
+
   "durable_objects": {
     "bindings": [
       {
         "name": "LIMITS",
-        "class_name": "Limits",
+        "class_name": "Limits"
       },
       {
         "name": "TIMERS",
-        "class_name": "Timers",
-      },
-    ],
+        "class_name": "Timers"
+      }
+    ]
   },
+
   "migrations": [
     {
       "tag": "v1",
-      "new_sqlite_classes": ["Limits", "Timers"],
-    },
-  ],
+      "new_sqlite_classes": [
+        "Limits",
+        "Timers"
+      ]
+    }
+  ]
 }

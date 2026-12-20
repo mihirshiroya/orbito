@@ -1,7 +1,8 @@
-import { Client } from '@neondatabase/serverless'
+import { Client } from 'pg'
 import type { Context, Hono } from 'hono'
 export type Row = Record<string, any>
 export type Env = Cloudflare.Env & {
+    HYPERDRIVE: Hyperdrive
   JWT_EXPIRE?: string
   JWT_REFRESH_EXPIRE?: string
   CORS_ORIGINS?: string
@@ -30,7 +31,9 @@ export class DB {
   }
 }
 export const connect = (env: Env) =>
-  new Client({ connectionString: env.DATABASE_URL })
+  new Client({
+    connectionString: env.HYPERDRIVE.connectionString,
+  })
 export type Schema = {
   Bindings: Env
   Variables: { db: DB; user: Row; body: Row; after: Array<() => Promise<void>> }

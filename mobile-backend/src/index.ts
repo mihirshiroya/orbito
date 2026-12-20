@@ -1,18 +1,27 @@
 import app from '../worker'
+
 export { Limits, Timers } from '../worker'
 
-// cf exposes same-Worker Durable Objects through execution context exports.
-// Wrangler also supports explicit namespace bindings.
+type WorkerEnv = Env & {
+  HYPERDRIVE: Hyperdrive
+}
+
 export default {
   fetch(request, env, ctx) {
     const namespaces = (ctx.exports ?? {}) as unknown as {
       Limits: DurableObjectNamespace
       Timers: DurableObjectNamespace
     }
-    return app.fetch(request, {
-      LIMITS: namespaces.Limits,
-      TIMERS: namespaces.Timers,
-      ...env,
-    }, ctx)
+
+    return app.fetch(
+      request,
+      {
+        LIMITS: namespaces.Limits,
+        TIMERS: namespaces.Timers,
+        ...env,
+        HYPERDRIVE: env.HYPERDRIVE,
+      },
+      ctx,
+    )
   },
-} satisfies ExportedHandler<Env>
+} satisfies ExportedHandler<WorkerEnv>
