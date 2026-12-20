@@ -1,0 +1,39 @@
+# Dependencies
+node_modules/
+
+# Git
+.git/
+.github/
+
+# Expo cache
+.expo/
+.expo-shared/
+
+# Build output
+dist/
+build/
+web-build/
+coverage/
+
+# Logs
+*.log
+npm-debug.log*
+
+# Editor files
+.vscode/
+.idea/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Temporary files
+*.tmp
+*.bak
+
+.expo/
+dist/
+.env*
+!.env.example
+android/
+ios/
