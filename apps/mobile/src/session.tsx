@@ -26,7 +26,7 @@ const origin =
   (__DEV__ ? 'http://' + local + ':5000' : '')
 export const api = origin ? createApi(origin, __DEV__) : null
 const key = credentialKey(origin)
-type Account = { tour?: boolean; user: User; preferences: Preferences }
+type Account = { user: User; preferences: Preferences }
 function useSessionState() {
   const [cache] = useState(() => new SessionCache())
   const [account, setAccount] = useState<Account>()
@@ -99,11 +99,7 @@ function useSessionState() {
       run(api!.preferences),
     ])
     if (generation === session.generation && id === session.revision)
-      setAccount((prev) => ({
-        user,
-        preferences,
-        tour: prev?.user.id === user.id && prev.tour,
-      }))
+      setAccount({ user, preferences })
   }
   async function restore() {
     setLoading(true)
@@ -152,7 +148,6 @@ function useSessionState() {
     patch: Preferences['fields'],
     finish = false,
     baseline?: Preferences,
-    skipTour = false,
   ) {
     const generation = session.generation
     const preferences = await run((token) =>
@@ -165,7 +160,6 @@ function useSessionState() {
           prev && {
             ...prev,
             preferences,
-            tour: finish && !skipTour && preferences.firstCompletion,
           },
       )
   }
@@ -174,7 +168,6 @@ function useSessionState() {
       await store(await api!.googleLogin(identity))
       await load()
     },
-    dismissTour: () => setAccount((prev) => prev && { ...prev, tour: false }),
     cache,
     account,
     run,
@@ -203,14 +196,5 @@ export function SessionProvider({ children }: { children: ReactNode }) {
         {value.error ? <Action title="Retry" onPress={value.restore} /> : null}
       </Screen>
     )
-  // Keep optional tour artwork out of session restoration.
-  const Tour = value.account?.tour
-    ? (require('./tour') as typeof import('./tour')).Tour
-    : null
-  return (
-    <Context.Provider value={value}>
-      {children}
-      {Tour && <Tour dismiss={value.dismissTour} />}
-    </Context.Provider>
-  )
+  return <Context.Provider value={value}>{children}</Context.Provider>
 }

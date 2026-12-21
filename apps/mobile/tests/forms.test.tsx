@@ -1,3 +1,4 @@
+jest.mock('@react-native-community/datetimepicker', () => 'DateTimePicker')
 jest.mock('@shopify/react-native-skia', () => ({
   Canvas: 'Canvas',
   Group: 'Group',
@@ -6,6 +7,9 @@ jest.mock('@shopify/react-native-skia', () => ({
   Oval: 'Oval',
 }))
 jest.mock('lucide-react-native', () => ({
+  CalendarDays: 'CalendarDays',
+  Clock3: 'Clock3',
+  X: 'X',
   AlertCircle: 'AlertCircle',
   ArrowRight: 'ArrowRight',
   ArrowLeft: 'ArrowLeft',
@@ -41,6 +45,16 @@ jest.mock('expo-router', () => ({
 function button(name: string) {
   fireEvent.press(screen.getByRole('button', { name }))
 }
+function pick(label: string, date: Date) {
+  button(label)
+  fireEvent(
+    screen.UNSAFE_getByType(require('@react-native-community/datetimepicker')),
+    'change',
+    { type: 'set' },
+    date,
+  )
+  if (screen.queryByLabelText('Done ' + label)) button('Done ' + label)
+}
 function type(label: string, value: string) {
   fireEvent.changeText(screen.getByLabelText(label), value)
 }
@@ -67,11 +81,11 @@ test('six sections keep dated goals, ranges, reminders and skill details', async
   button('Continue')
   button('Add to Career goals')
   type('Career goals 1', 'Write a book')
-  type('Target date', '2027-02-20')
+  pick('Target date', new Date(2027, 1, 20, 12))
   button('Mark complete')
   button('Continue')
-  fireEvent.changeText(screen.getAllByLabelText('Start')[0], '09:00')
-  fireEvent.changeText(screen.getAllByLabelText('End')[0], '17:00')
+  pick('Weekday work hours Start', new Date(2027, 1, 20, 9))
+  pick('Weekday work hours End', new Date(2027, 1, 20, 17))
   button('Continue')
   fireEvent.press(screen.getByText('10'))
   button('Continue')
@@ -96,7 +110,6 @@ test('six sections keep dated goals, ranges, reminders and skill details', async
       }),
       true,
       mockSession.account.preferences,
-      false,
     ),
   )
 }, 30000)
@@ -116,7 +129,6 @@ test('skip completes onboarding without triggering the tour', async () => {
       {},
       true,
       mockSession.account.preferences,
-      true,
     ),
   )
 })

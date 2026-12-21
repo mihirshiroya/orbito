@@ -1,3 +1,4 @@
+import { PickerField } from '../src/picker-field'
 import { Progress } from '../src/progress'
 import { useCallback, useMemo, useState } from 'react'
 import { Pressable, Text, View } from 'react-native'
@@ -6,7 +7,6 @@ import { api } from '../src/session'
 import {
   Screen,
   Card,
-  Field,
   Heading,
   Body,
   Action,
@@ -207,10 +207,12 @@ function CalendarView() {
           <Body>
             {data?.tasks.find((t) => t.id === task.id)?.title} · {key}
           </Body>
-          <Field
-            label="Start time (24-hour)"
+          <PickerField
+            mode="time"
+            required
+            label="Start time"
             value={clock}
-            onChangeText={setTime}
+            onChange={setTime}
           />
           <Action
             title="Save schedule"
