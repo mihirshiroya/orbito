@@ -1,4 +1,3 @@
-import { Tour } from './tour'
 import { credentialKey, rejectedRefresh } from './security'
 import { SessionCache } from './cache'
 import {
@@ -204,10 +203,14 @@ export function SessionProvider({ children }: { children: ReactNode }) {
         {value.error ? <Action title="Retry" onPress={value.restore} /> : null}
       </Screen>
     )
+  // Keep optional tour artwork out of session restoration.
+  const Tour = value.account?.tour
+    ? (require('./tour') as typeof import('./tour')).Tour
+    : null
   return (
     <Context.Provider value={value}>
       {children}
-      {value.account?.tour && <Tour dismiss={value.dismissTour} />}
+      {Tour && <Tour dismiss={value.dismissTour} />}
     </Context.Provider>
   )
 }

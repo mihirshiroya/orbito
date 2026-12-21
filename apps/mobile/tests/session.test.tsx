@@ -1,10 +1,14 @@
-jest.mock('@shopify/react-native-skia', () => ({
-  Canvas: 'Canvas',
-  Group: 'Group',
-  Path: 'Path',
-  Circle: 'Circle',
-  Oval: 'Oval',
-}))
+jest.mock('@shopify/react-native-skia', () => {
+  if (require('react-native').Platform.OS === 'android')
+    throw new Error('Skia unavailable at startup')
+  return {
+    Canvas: 'Canvas',
+    Group: 'Group',
+    Path: 'Path',
+    Circle: 'Circle',
+    Oval: 'Oval',
+  }
+})
 import { render, screen, fireEvent } from '@testing-library/react-native'
 import { Text, Pressable } from 'react-native'
 import { SessionProvider, useSession, api } from '../src/session'
