@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Modal } from 'react-native'
-import { Action, Body, Card, Heading, Screen, Wordmark } from './ui'
+import { Page, Button, Intro, styles } from './entry-ui'
+import { View } from 'react-native'
 
 const steps = [
   [
@@ -34,22 +35,27 @@ export function Tour({ dismiss }: { dismiss: () => void }) {
   const last = index === steps.length - 1
   return (
     <Modal visible onRequestClose={dismiss}>
-      <Screen>
-        <Wordmark />
-        <Card>
-          <Body>
-            {index + 1} of {steps.length}
-          </Body>
-          <Heading>{title}</Heading>
-          <Body>{description}</Body>
-          <Action
+      <Page
+        key={index}
+        footer={
+          <Button
+            kind="primary"
             title={last ? 'Got it' : 'Next'}
             onPress={() => (last ? dismiss() : jump(index + 1))}
           />
-          {index > 0 && <Action title="Back" onPress={() => jump(index - 1)} />}
-          {!last && <Action title="Skip tour" onPress={dismiss} />}
-        </Card>
-      </Screen>
+        }
+      >
+        <View style={[styles.row, { justifyContent: 'space-between' }]}>
+          {index > 0 && <Button title="Back" onPress={() => jump(index - 1)} />}
+          {!last && <Button title="Skip tour" onPress={dismiss} />}
+        </View>
+        <Intro
+          title={title}
+          description={description}
+          step={index}
+          total={steps.length}
+        />
+      </Page>
     </Modal>
   )
 }

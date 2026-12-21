@@ -1,3 +1,10 @@
+jest.mock('@shopify/react-native-skia', () => ({
+  Canvas: 'Canvas',
+  Group: 'Group',
+  Path: 'Path',
+  Circle: 'Circle',
+  Oval: 'Oval',
+}))
 import { render, screen, fireEvent } from '@testing-library/react-native'
 import { Text, Pressable } from 'react-native'
 import { SessionProvider, useSession, api } from '../src/session'
@@ -6,6 +13,8 @@ import * as SecureStore from 'expo-secure-store'
 
 jest.mock('lucide-react-native', () => ({
   AlertCircle: 'AlertCircle',
+  ArrowRight: 'ArrowRight',
+  ArrowLeft: 'ArrowLeft',
   Inbox: 'Inbox',
 }))
 jest.mock('expo-secure-store', () => ({

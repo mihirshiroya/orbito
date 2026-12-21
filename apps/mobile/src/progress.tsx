@@ -7,9 +7,11 @@ export function Progress({
   value,
   label,
   change,
+  solid,
 }: {
   value: number
   label: string
+  solid?: string
   change?: (n: number) => void
 }) {
   const theme = useTheme()
@@ -43,18 +45,20 @@ export function Progress({
     >
       {track > 0 && (
         <Svg width={width} height={48} pointerEvents="none">
-          <Defs>
-            <LinearGradient id="fill" x1="0%" x2="100%" y1="0%" y2="0%">
-              <Stop offset="0" stopColor="#ff7862" />
-              <Stop offset="0.25" stopColor="#ffd0b1" />
-              <Stop offset="0.62" stopColor="#c9ccee" />
-              <Stop offset="1" stopColor="#efb6e4" />
-            </LinearGradient>
-            <LinearGradient id="dot" x1="0%" x2="0%" y1="0%" y2="100%">
-              <Stop offset="0" stopColor="#8bc5ff" />
-              <Stop offset="1" stopColor="#2884ff" />
-            </LinearGradient>
-          </Defs>
+          {!solid && (
+            <Defs>
+              <LinearGradient id="fill" x1="0%" x2="100%" y1="0%" y2="0%">
+                <Stop offset="0" stopColor="#ff7862" />
+                <Stop offset="0.25" stopColor="#ffd0b1" />
+                <Stop offset="0.62" stopColor="#c9ccee" />
+                <Stop offset="1" stopColor="#efb6e4" />
+              </LinearGradient>
+              <LinearGradient id="dot" x1="0%" x2="0%" y1="0%" y2="100%">
+                <Stop offset="0" stopColor="#8bc5ff" />
+                <Stop offset="1" stopColor="#2884ff" />
+              </LinearGradient>
+            </Defs>
+          )}
           <Rect
             x={16}
             y={19}
@@ -69,11 +73,23 @@ export function Progress({
             rx={5}
             width={x - 16}
             height={10}
-            fill="url(#fill)"
+            fill={solid || 'url(#fill)'}
           />
-          <Circle cx={x} cy={24} r={16} fill="#2884ff" opacity={0.15} />
-          <Circle cx={x} cy={24} r={12} fill="#2884ff" opacity={0.2} />
-          <Circle cx={x} cy={24} r={9} fill="url(#dot)" />
+          <Circle
+            cx={x}
+            cy={24}
+            r={16}
+            fill={solid || '#2884ff'}
+            opacity={0.15}
+          />
+          <Circle
+            cx={x}
+            cy={24}
+            r={12}
+            fill={solid || '#2884ff'}
+            opacity={0.2}
+          />
+          <Circle cx={x} cy={24} r={9} fill={solid || 'url(#dot)'} />
         </Svg>
       )}
     </View>

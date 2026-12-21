@@ -2,16 +2,15 @@ import { chooseGoogle, googleEnabled } from '../src/google'
 import { resetToken } from '../src/security'
 import { useState } from 'react'
 import { useLocalSearchParams } from 'expo-router'
+import { View, Text } from 'react-native'
 import {
-  Action,
-  Body,
-  Card,
-  Field,
-  Feedback,
-  Heading,
-  Screen,
-  Wordmark,
-} from '../src/ui'
+  Page,
+  Intro,
+  Input as Field,
+  Button as Action,
+  Notice,
+  styles,
+} from '../src/entry-ui'
 import { api, useSession } from '../src/session'
 
 export default function Login() {
@@ -71,19 +70,50 @@ export default function Login() {
     }
   }
   return (
-    <Screen light>
-      <Wordmark />
-      <Card>
-        <Heading>{title}</Heading>
+    <Page>
+      <Intro
+        title={
+          register
+            ? 'Create your account'
+            : mode === 'login'
+              ? 'Welcome back'
+              : mode === 'forgot'
+                ? 'Forgot your password?'
+                : 'Choose a new password'
+        }
+        description={
+          register
+            ? 'Keep your tasks, notes and focus sessions in sync.'
+            : mode === 'login'
+              ? 'Sign in to pick up where you left off.'
+              : mode === 'forgot'
+                ? 'Enter your account email to get a reset link.'
+                : 'Enter a new password for your Orbito account.'
+        }
+      />
+      <View key={mode} style={{ gap: 18 }}>
         {register && (
           <>
-            <Field label="First name" value={firstName} onChangeText={first} />
-            <Field label="Last name" value={lastName} onChangeText={last} />
+            <Field
+              label="First name"
+              autoComplete="given-name"
+              value={firstName}
+              onChangeText={first}
+            />
+            <Field
+              label="Last name"
+              autoComplete="family-name"
+              value={lastName}
+              onChangeText={last}
+            />
           </>
         )}
         {mode !== 'reset' && (
           <Field
             label="Email address"
+            placeholder="you@example.com"
+            autoCorrect={false}
+            onSubmitEditing={mode === 'forgot' ? submit : undefined}
             autoCapitalize="none"
             keyboardType="email-address"
             autoComplete="email"
@@ -95,6 +125,8 @@ export default function Login() {
           <Field
             label="Password"
             secureTextEntry
+            autoCorrect={false}
+            placeholder={register ? 'At least 8 characters' : undefined}
             autoCapitalize="none"
             autoComplete={
               mode === 'login' ? 'current-password' : 'new-password'
@@ -104,11 +136,18 @@ export default function Login() {
             onSubmitEditing={submit}
           />
         )}
-        {message ? <Body>{message}</Body> : null}
-        {error ? <Feedback kind="error" message={error} /> : null}
-        <Action title={title} busy={busy} onPress={submit} />
+        {mode === 'login' && (
+          <Action
+            disabled={busy}
+            title="Forgot password?"
+            onPress={() => change('forgot')}
+          />
+        )}
+        {error || message ? <Notice message={error || message} /> : null}
+        <Action kind="primary" title={title} busy={busy} onPress={submit} />
         {googleEnabled && (register || mode === 'login') && (
           <Action
+            kind="outline"
             title="Continue with Google"
             disabled={busy}
             onPress={async () => {
@@ -127,19 +166,20 @@ export default function Login() {
             }}
           />
         )}
+      </View>
+      <View
+        style={[
+          styles.wrap,
+          { borderTopWidth: 1, borderColor: '#D5DDDA', paddingTop: 12 },
+        ]}
+      >
+        {mode === 'login' && <Text style={styles.text}>New to Orbito?</Text>}
         <Action
           disabled={busy}
           title={mode === 'login' ? 'Create account' : 'Back to sign in'}
           onPress={() => change(mode === 'login' ? 'register' : 'login')}
         />
-        {mode === 'login' && (
-          <Action
-            disabled={busy}
-            title="Forgot password?"
-            onPress={() => change('forgot')}
-          />
-        )}
-      </Card>
-    </Screen>
+      </View>
+    </Page>
   )
 }

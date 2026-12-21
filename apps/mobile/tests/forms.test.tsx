@@ -1,5 +1,19 @@
+jest.mock('@shopify/react-native-skia', () => ({
+  Canvas: 'Canvas',
+  Group: 'Group',
+  Path: 'Path',
+  Circle: 'Circle',
+  Oval: 'Oval',
+}))
 jest.mock('lucide-react-native', () => ({
   AlertCircle: 'AlertCircle',
+  ArrowRight: 'ArrowRight',
+  ArrowLeft: 'ArrowLeft',
+  Check: 'Check',
+  Plus: 'Plus',
+  Trash2: 'Trash2',
+  Eye: 'Eye',
+  EyeOff: 'EyeOff',
   Inbox: 'Inbox',
 }))
 import {
@@ -105,4 +119,42 @@ test('skip completes onboarding without triggering the tour', async () => {
       true,
     ),
   )
+})
+
+test('password visibility resets when switching forms', () => {
+  render(<Login />)
+  type('Password', 'sample password')
+  button('Show password')
+  expect(screen.getByLabelText('Password').props.secureTextEntry).toBe(false)
+  button('Create account')
+  expect(screen.getByLabelText('Password').props.secureTextEntry).toBe(true)
+  expect(screen.getByLabelText('Password').props.value).toBe('')
+  button('Back to sign in')
+  button('Forgot password?')
+  expect(screen.queryByLabelText('Password')).toBeNull()
+  expect(screen.getByRole('button', { name: 'Send reset link' })).toBeTruthy()
+})
+
+test('setup keeps long names and multiple selections across steps', () => {
+  render(<Editor setup />)
+  const name = 'Alexandra Catherine Montgomery-Richardson'
+  type('Preferred name', name)
+  fireEvent.press(
+    screen.getByRole('radio', { name: 'Healthcare professional' }),
+  )
+  fireEvent.press(screen.getByRole('checkbox', { name: 'Art' }))
+  fireEvent.press(screen.getByRole('checkbox', { name: 'Music' }))
+  button('Continue')
+  button('Back')
+  expect(screen.getByLabelText('Preferred name').props.value).toBe(name)
+  for (const interest of ['Music', 'Art'])
+    expect(
+      screen.getByRole('checkbox', { name: interest, checked: true }),
+    ).toBeTruthy()
+  expect(
+    screen.getByRole('radio', {
+      name: 'Healthcare professional',
+      checked: true,
+    }),
+  ).toBeTruthy()
 })
