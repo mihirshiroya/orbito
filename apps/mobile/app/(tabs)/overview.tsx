@@ -1,60 +1,29 @@
-import { useState, type ReactNode } from 'react'
+import { useRef, useState } from 'react'
+import {
+  Image,
+  Modal,
+  Pressable,
+  ScrollView,
+  Text,
+  View,
+  useColorScheme,
+  useWindowDimensions,
+} from 'react-native'
+import { SafeAreaView } from 'react-native-safe-area-context'
+import { StatusBar } from 'expo-status-bar'
 import { router } from 'expo-router'
-import { Pressable, View, Text, StyleSheet } from 'react-native'
-import {
-  CalendarDays,
-  ChartColumn,
-  Clock,
-  ListChecks,
-  Target,
-  Timer,
-  CircleCheck,
-  Circle,
-  Activity,
-} from 'lucide-react-native'
-import {
-  formatValue,
-  metricValues,
-  type ComparisonMode,
-} from '../../../../Frontend/src/components/Ui/analytics-data'
+import { CircleCheck, CircleDashed, X } from 'lucide-react-native'
+import type { ComparisonMode } from '../../../../Frontend/src/components/Ui/analytics-data'
 import { api, useSession } from '../../src/session'
 import { useResource } from '../../src/resource'
-import { Action, Screen, Heading, Body, Feedback, useTheme } from '../../src/ui'
+import { useBoardRefresh } from '../../src/monitor'
 import { Trends, FocusGrid } from '../../src/overview-charts'
+import { Metrics } from '../../src/home-metrics'
+import { Header, Dock, HomeTour } from '../../src/home-navigation'
+import { homeColors, s, type Palette } from '../../src/home-style'
 import { dayKey } from '../../src/calendar'
-import type { Task } from '../../src/api'
+import type { Task, Dashboard } from '../../src/api'
 
-const icons = { focus: Clock, tasks: ListChecks, rate: Target, sessions: Timer }
-const s = StyleSheet.create({
-  row: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-  title: { fontSize: 16, fontFamily: 'Outfit' },
-  label: { fontSize: 14, fontFamily: 'InterMedium' },
-  section: { gap: 14, paddingTop: 20, borderTopWidth: 1 },
-  button: {
-    flex: 1,
-    minHeight: 46,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderRadius: 10,
-    flexDirection: 'row',
-    gap: 6,
-    padding: 6,
-  },
-})
-function Section({ title, children }: { title: string; children: ReactNode }) {
-  const c = useTheme()
-  return (
-    <View style={[s.section, { borderColor: c.border }]}>
-      <Text
-        accessibilityRole="header"
-        style={[s.title, { color: c['text-primary'] }]}
-      >
-        {title}
-      </Text>
-      {children}
-    </View>
-  )
-}
 const done = (t: Task) => t.status === 'COMPLETED' || t.completedAt != null
 function deadline(time: number, now: Date) {
   const days = Math.round(
@@ -66,269 +35,543 @@ function deadline(time: number, now: Date) {
         (Math.abs(days) === 1 ? ' day' : ' days') +
         (days < 0 ? ' overdue' : ' left')
 }
-function TodayTasks({ now }: { now: Date }) {
-  const { data, error, reload } = useResource('board', api!.board)
-  const c = useTheme()
+function priorityColors(priority: string, dark: boolean) {
+  switch (priority.toUpperCase()) {
+    case 'URGENT':
+      return dark ? ['#321145', '#d8b4fe'] : ['#f3e8ff', '#6b21a8']
+    case 'HIGH':
+      return dark ? ['#3b1212', '#fca5a5'] : ['#fee2e2', '#b91c1c']
+    case 'MEDIUM':
+      return dark ? ['#35260a', '#facc15'] : ['#fef9c3', '#854d0e']
+    case 'LOW':
+      return dark ? ['#0c2d19', '#4ade80'] : ['#dcfce7', '#15803d']
+    default:
+      return dark ? ['#2a2f2f', '#f0f0f0'] : ['#ffffff', '#243b40']
+  }
+}
+
+function TodayTasks({
+  items,
+  c,
+  hasWorkspace,
+}: {
+  items: Task[]
+  c: Palette
+  hasWorkspace: boolean
+}) {
+  const now = new Date()
   const today = dayKey(now)
-  const tasks =
-    data?.tasks.filter((t) => {
-      const day = dayKey(new Date(t.startDate ?? t.deadlineDate ?? t.createdAt))
-      return (
-        day === today ||
-        (day < today &&
-          (!done(t) ||
-            (t.completedAt != null &&
-              dayKey(new Date(t.completedAt)) === today)))
-      )
-    }) ?? []
+  const tasks = items.filter((t) => {
+    const day = dayKey(new Date(t.startDate ?? t.deadlineDate ?? t.createdAt))
+    return (
+      day === today ||
+      (day < today &&
+        (!done(t) ||
+          (t.completedAt != null && dayKey(new Date(t.completedAt)) === today)))
+    )
+  })
   const completed = tasks.filter(done).length
   const percent = tasks.length
     ? Math.round((100 * completed) / tasks.length)
     : 0
   return (
-    <Section title="Today’s tasks">
-      {error ? (
+    <View style={[s.card, { backgroundColor: c.card }]}>
+      <View style={[s.between, { flexWrap: 'wrap', minHeight: 32 }]}>
+        <Text accessibilityRole="header" style={[s.title, { color: c.ink }]}>
+          Today’s tasks
+        </Text>
+        {!!tasks.length && (
+          <Text style={[s.small, { color: c.muted }]}>
+            {completed} of {tasks.length} complete
+          </Text>
+        )}
+      </View>
+      {!tasks.length ? (
+        <View style={{ alignItems: 'center', gap: 12, paddingVertical: 16 }}>
+          <Image
+            source={require('../../assets/home-empty.png')}
+            style={{ width: 160, height: 160, borderRadius: 36 }}
+          />
+          <Text style={[s.label, { color: c.ink }]}>No tasks for today</Text>
+          <Text style={[s.small, { color: c.muted }]}>
+            You don’t have any tasks scheduled for today.
+          </Text>
+          <Pressable
+            accessibilityRole="button"
+            onPress={() => router.push('/kanban')}
+            style={[s.button, { backgroundColor: c.accent }]}
+          >
+            <Text style={[s.label, { color: c.on }]}>
+              {hasWorkspace ? 'Open Kanban' : 'Create a workspace'}
+            </Text>
+          </Pressable>
+        </View>
+      ) : (
         <>
-          <Body>{error}</Body>
-          <Action title="Retry tasks" onPress={reload} />
-        </>
-      ) : !data ? (
-        <Body>Loading tasks…</Body>
-      ) : null}
-      {data && !tasks.length && <Body>No tasks scheduled for today.</Body>}
-      {!!tasks.length && (
-        <>
-          <Body>
-            {completed} of {tasks.length} complete · {percent}%
-          </Body>
           <View
-            style={{ height: 6, backgroundColor: c.border, borderRadius: 3 }}
+            accessibilityRole="progressbar"
+            accessibilityLabel="Today’s task completion"
+            accessibilityValue={{ min: 0, max: 100, now: percent }}
+            style={{ backgroundColor: c.raise, height: 10, borderRadius: 5 }}
           >
             <View
               style={{
-                height: 6,
+                backgroundColor: c.accent,
+                height: 10,
+                borderRadius: 5,
                 width: `${percent}%`,
-                backgroundColor: c.primary,
-                borderRadius: 3,
               }}
             />
           </View>
-          {tasks.map((t) => {
-            const complete = done(t)
-            const Icon = complete ? CircleCheck : Circle
-            return (
-              <Pressable
-                key={t.id}
-                disabled={complete}
-                accessibilityRole={complete ? 'text' : 'button'}
-                onPress={() =>
-                  router.push({
-                    pathname: '/details',
-                    params: { taskId: t.id },
-                  })
-                }
-                style={[s.row, { minHeight: 48 }]}
-              >
-                <Icon
-                  size={19}
-                  color={complete ? c.primary : c['text-secondary']}
-                />
-                <View style={{ flex: 1 }}>
-                  <Text
-                    style={[
-                      s.label,
-                      {
-                        color: c['text-primary'],
-                        textDecorationLine: complete ? 'line-through' : 'none',
-                      },
-                    ]}
-                  >
-                    {t.title}
-                  </Text>
-                  <Body>
-                    {[
-                      t.priority || 'Normal',
-                      complete
-                        ? 'Completed'
-                        : t.deadlineDate != null
-                          ? deadline(t.deadlineDate, now)
-                          : null,
-                    ]
-                      .filter(Boolean)
-                      .join(' · ')}
-                  </Body>
-                </View>
-              </Pressable>
-            )
-          })}
-        </>
-      )}
-    </Section>
-  )
-}
-function Dashboard() {
-  const { account } = useSession()
-  const { data, error, reload } = useResource('dashboard', api!.dashboard)
-  const [mode, setMode] = useState<ComparisonMode>('today')
-  const today = mode === 'today'
-  const c = useTheme()
-  const ink = c['text-primary']
-  const now = new Date()
-  const hour = now.getHours()
-  const greeting =
-    hour < 12
-      ? 'morning'
-      : hour < 17
-        ? 'afternoon'
-        : hour < 21
-          ? 'evening'
-          : 'night'
-  return (
-    <>
-      <View style={{ gap: 5 }}>
-        <Body>
-          {now.toLocaleDateString(undefined, {
-            weekday: 'long',
-            month: 'long',
-            day: 'numeric',
-          })}
-        </Body>
-        <Heading>
-          Good {greeting}, {account?.user.firstName || 'there'}
-        </Heading>
-        <Body>A clear view of your focus, tasks, and progress.</Body>
-      </View>
-      <View
-        accessibilityRole="tablist"
-        style={[
-          s.row,
-          { backgroundColor: c.surface, padding: 4, borderRadius: 14 },
-        ]}
-      >
-        {(['today', 'week'] as const).map((m) => (
-          <Pressable
-            key={m}
-            accessibilityRole="tab"
-            accessibilityState={{ selected: mode === m }}
-            onPress={() => setMode(m)}
-            style={[
-              s.button,
-              {
-                backgroundColor: m === mode ? c['text-primary'] : 'transparent',
-              },
-            ]}
-          >
-            <Text style={[s.label, { color: m === mode ? c.canvas : ink }]}>
-              {m === 'today' ? 'Today' : 'This week'}
-            </Text>
-          </Pressable>
-        ))}
-      </View>
-      {error ? (
-        <>
-          <Feedback kind="error" message={error} />
-          <Action title="Retry" onPress={reload} />
-        </>
-      ) : !data ? (
-        <Feedback kind="loading" message="Loading overview…" />
-      ) : null}
-      {data && (
-        <>
-          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 16 }}>
-            {data.metrics.map((metric) => {
-              const { current, previous, delta } = metricValues(metric, mode)
-              const Icon = icons[metric.key] ?? Activity
+          <View>
+            {tasks.map((t, i) => {
+              const complete = done(t)
+              const Icon = complete ? CircleCheck : CircleDashed
+              const priority = t.priority || 'Normal'
+              const [backgroundColor, color] = priorityColors(priority, c.dark)
+              const due = complete
+                ? 'Completed'
+                : t.deadlineDate != null
+                  ? deadline(t.deadlineDate, now)
+                  : null
               return (
-                <View
-                  key={metric.key}
-                  style={{ flexGrow: 1, flexBasis: '44%', gap: 5 }}
+                <Pressable
+                  key={t.id}
+                  accessibilityRole={complete ? 'text' : 'button'}
+                  disabled={complete}
+                  onPress={() =>
+                    router.push({
+                      pathname: '/details',
+                      params: { taskId: t.id },
+                    })
+                  }
+                  style={[
+                    s.row,
+                    {
+                      gap: 12,
+                      minHeight: 64,
+                      paddingVertical: 8,
+                      borderTopWidth: i ? 1 : 0,
+                      borderColor: c.line,
+                    },
+                  ]}
                 >
-                  <View style={[s.row, { gap: 5 }]}>
-                    <Icon size={16} color={c['text-secondary']} />
-                    <Text style={[s.label, { flex: 1, color: ink }]}>
-                      {metric.label}
+                  <Icon size={22} color={complete ? c.ok : c.muted} />
+                  <View style={{ flex: 1, gap: 3 }}>
+                    <Text
+                      style={[
+                        s.label,
+                        {
+                          fontSize: 15,
+                          color: complete ? c.muted : c.ink,
+                          textDecorationLine: complete
+                            ? 'line-through'
+                            : 'none',
+                        },
+                      ]}
+                    >
+                      {t.title}
+                    </Text>
+                    {!!due && (
+                      <Text
+                        style={[
+                          s.small,
+                          { color: due.includes('overdue') ? c.bad : c.muted },
+                        ]}
+                      >
+                        {due}
+                      </Text>
+                    )}
+                  </View>
+                  <View
+                    style={{
+                      backgroundColor,
+                      borderRadius: 99,
+                      paddingVertical: 4,
+                      paddingHorizontal: 10,
+                    }}
+                  >
+                    <Text
+                      style={{ fontFamily: 'InterMedium', fontSize: 12, color }}
+                    >
+                      {priority[0].toUpperCase() +
+                        priority.slice(1).toLowerCase()}
                     </Text>
                   </View>
-                  <Heading>{formatValue(metric, current)}</Heading>
-                  <Body>
-                    <Text style={{ color: delta > 0 ? c.primary : ink }}>
-                      {delta > 0 ? '+' : ''}
-                      {delta}%
-                    </Text>{' '}
-                    vs {formatValue(metric, previous)}{' '}
-                    {today ? 'yesterday' : 'last week'}
-                  </Body>
-                </View>
+                </Pressable>
               )
             })}
           </View>
-          <Section title="Focus time trends">
-            <Body>{today ? 'Focus time by hour' : 'Focus time by day'}</Body>
-            <Trends key={mode} data={data} mode={mode} />
-          </Section>
         </>
       )}
-      <View style={s.row}>
-        {(
-          [
-            ['Calendar', '/calendar', CalendarDays],
-            ['Reports', '/reports', ChartColumn],
-          ] as const
-        ).map(([label, path, Icon]) => (
-          <Pressable
-            accessibilityRole="link"
-            key={path}
-            onPress={() => router.push(path)}
-            style={[s.button, { borderColor: c.border, borderWidth: 1 }]}
-          >
-            <Icon size={18} color={c.primary} />
-            <Text style={[s.label, { color: c.primary }]}>{label}</Text>
-          </Pressable>
-        ))}
-      </View>
-      <TodayTasks now={now} />
-      {data && (
-        <>
-          <Section title="Recent activity">
-            {data.activity.length > 0 && (
-              <Body>
-                {data.activity.length} recent{' '}
-                {data.activity.length === 1 ? 'update' : 'updates'}
-              </Body>
-            )}
-            {!data.activity.length && <Body>No recent activity yet.</Body>}
-            {data.activity.map((item) => {
-              const Icon =
-                item.kind === 'completed'
-                  ? CircleCheck
-                  : item.kind === 'focus'
-                    ? Timer
-                    : Activity
-              return (
-                <View key={item.id} style={s.row}>
-                  <Icon size={18} color={c.primary} />
-                  <View style={{ flex: 1, gap: 3 }}>
-                    <Text style={[s.label, { color: ink }]}>{item.text}</Text>
-                    <Body>
-                      {[item.meta, item.ago].filter(Boolean).join(' · ')}
-                    </Body>
-                  </View>
-                </View>
-              )
-            })}
-          </Section>
-          <Section title={today ? 'Daily heatmap' : 'Weekly heatmap'}>
-            <FocusGrid key={mode} data={data} mode={mode} />
-          </Section>
-        </>
-      )}
-    </>
+    </View>
   )
 }
-export default function Overview() {
+
+function ActivityList({
+  items,
+  c,
+}: {
+  items: Dashboard['activity']
+  c: Palette
+}) {
+  if (!items.length)
+    return (
+      <Text style={[s.small, { color: c.muted }]}>No recent activity yet.</Text>
+    )
   return (
-    <Screen gutter={20}>
-      <Dashboard />
-    </Screen>
+    <View>
+      {items.map((item, i) => {
+        const last = i === items.length - 1
+        return (
+          <View
+            key={item.id}
+            style={{
+              flexDirection: 'row',
+              gap: 12,
+              paddingBottom: last ? 0 : 20,
+            }}
+          >
+            {!last && (
+              <View
+                style={{
+                  position: 'absolute',
+                  top: 12,
+                  bottom: -12,
+                  left: 5,
+                  width: 2,
+                  backgroundColor: c.line,
+                }}
+              />
+            )}
+            <View
+              style={{
+                width: 12,
+                height: 12,
+                marginTop: 5,
+                borderRadius: 6,
+                backgroundColor:
+                  item.kind === 'completed'
+                    ? c.ok
+                    : item.kind === 'focus'
+                      ? c.accent
+                      : c.muted,
+              }}
+            />
+            <View style={{ flex: 1, gap: 2 }}>
+              <Text
+                style={{
+                  fontFamily: 'Inter',
+                  fontSize: 15,
+                  lineHeight: 22,
+                  color: c.ink,
+                }}
+              >
+                {item.text}
+              </Text>
+              <Text style={[s.small, { color: c.muted }]}>
+                {[item.meta, item.ago].filter(Boolean).join(' · ')}
+              </Text>
+            </View>
+          </View>
+        )
+      })}
+    </View>
+  )
+}
+
+function ResourceState({
+  c,
+  error,
+  retry,
+  tasks = false,
+}: {
+  c: Palette
+  error: string
+  retry: () => void
+  tasks?: boolean
+}) {
+  if (error)
+    return (
+      <View style={[s.card, { backgroundColor: c.card }]}>
+        <Text accessibilityRole="alert" style={[s.label, { color: c.bad }]}>
+          {error}
+        </Text>
+        <Pressable
+          accessibilityRole="button"
+          onPress={retry}
+          style={[s.button, { backgroundColor: c.accent }]}
+        >
+          <Text style={[s.label, { color: c.on }]}>
+            {tasks ? 'Retry tasks' : 'Retry'}
+          </Text>
+        </Pressable>
+      </View>
+    )
+  return (
+    <View
+      accessible
+      accessibilityLabel={tasks ? 'Loading tasks…' : 'Loading overview…'}
+      accessibilityState={{ busy: true }}
+      style={{ gap: 8 }}
+    >
+      {(tasks ? [180] : [200, 150, 150]).map((height, i) => (
+        <View
+          key={i}
+          style={{ height, backgroundColor: c.card, borderRadius: 28 }}
+        />
+      ))}
+    </View>
+  )
+}
+
+export default function Overview() {
+  const { account } = useSession()
+  const { data, error, reload } = useResource('dashboard', api!.dashboard)
+  const board = useResource('board', api!.board)
+  useBoardRefresh(board.reload)
+  const [mode, setMode] = useState<ComparisonMode>('today')
+  const [panel, setPanel] = useState<'more' | 'activity' | 'tour' | null>(null)
+  const [override, setOverride] = useState<boolean>()
+  const system = useColorScheme()
+  const c = homeColors(override ?? system === 'dark')
+  const phone = useWindowDimensions().width < 768
+  const scroll = useRef<ScrollView>(null)
+  const names = [account?.user.firstName, account?.user.lastName]
+    .map((n) => n?.trim())
+    .filter(Boolean)
+  const initials =
+    names
+      .map((n) => n?.[0])
+      .join('')
+      .toUpperCase() || 'O'
+  const openActivity = () => setPanel('activity')
+  const close = () => setPanel(null)
+  return (
+    <SafeAreaView
+      style={{ flex: 1, backgroundColor: c.bg }}
+      edges={['top', 'left', 'right']}
+    >
+      <StatusBar style={c.dark ? 'light' : 'dark'} />
+      <ScrollView
+        ref={scroll}
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={{ flexGrow: 1 }}
+      >
+        <Header
+          name={names.join(' ') || 'there'}
+          initials={initials}
+          c={c}
+          board={board.data}
+          theme={() => setOverride(!c.dark)}
+          activity={openActivity}
+          tour={() => setPanel('tour')}
+          hasActivity={!!data?.activity.length}
+        />
+        <View
+          style={[
+            s.sheet,
+            {
+              flexGrow: 1,
+              paddingBottom: phone ? 128 : 36,
+              backgroundColor: c.sheet,
+            },
+          ]}
+        >
+          <View
+            accessibilityRole="tablist"
+            accessibilityLabel="Time range"
+            style={[s.row, { marginBottom: 8 }]}
+          >
+            {(['today', 'week'] as const).map((m) => (
+              <Pressable
+                key={m}
+                accessibilityRole="tab"
+                accessibilityState={{ selected: mode === m }}
+                onPress={() => setMode(m)}
+                style={[
+                  s.button,
+                  { backgroundColor: mode === m ? c.accent : c.card },
+                ]}
+              >
+                <Text style={[s.label, { color: mode === m ? c.on : c.ink }]}>
+                  {m === 'today' ? 'Today' : 'This week'}
+                </Text>
+              </Pressable>
+            ))}
+          </View>
+          {(error || !data) && (
+            <ResourceState error={error} retry={reload} c={c} />
+          )}
+          {data && <Metrics data={data} board={board.data} mode={mode} c={c} />}
+          {(board.error || !board.data) && (
+            <ResourceState
+              tasks
+              error={board.error}
+              retry={board.reload}
+              c={c}
+            />
+          )}
+          {board.data && (
+            <TodayTasks
+              hasWorkspace={!!board.data.workspaces?.length}
+              items={board.data.tasks}
+              c={c}
+            />
+          )}
+          {data && (
+            <>
+              <Trends key={'trend' + mode} data={data} mode={mode} c={c} />
+              <FocusGrid key={'grid' + mode} data={data} mode={mode} c={c} />
+              <View style={[s.card, { backgroundColor: c.card }]}>
+                <View style={s.between}>
+                  <Text
+                    accessibilityRole="header"
+                    style={[s.title, { color: c.ink }]}
+                  >
+                    Recent activity
+                  </Text>
+                  <Pressable
+                    accessibilityRole="button"
+                    onPress={openActivity}
+                    style={{ minHeight: 44, justifyContent: 'center' }}
+                  >
+                    <Text style={[s.label, { color: c.accent }]}>See all</Text>
+                  </Pressable>
+                </View>
+                <ActivityList c={c} items={data.activity.slice(0, 4)} />
+              </View>
+            </>
+          )}
+          {!phone && (
+            <View style={s.row}>
+              {(['calendar', 'reports'] as const).map((path) => (
+                <Pressable
+                  key={path}
+                  accessibilityRole="link"
+                  style={[s.button, { backgroundColor: c.card }]}
+                  onPress={() =>
+                    router.push(path === 'calendar' ? '/calendar' : '/reports')
+                  }
+                >
+                  <Text
+                    style={[
+                      s.label,
+                      { color: c.ink, textTransform: 'capitalize' },
+                    ]}
+                  >
+                    {path}
+                  </Text>
+                </Pressable>
+              ))}
+            </View>
+          )}
+        </View>
+      </ScrollView>
+      {phone && (
+        <SafeAreaView
+          pointerEvents="box-none"
+          edges={{ bottom: 'maximum' }}
+          style={{
+            position: 'absolute',
+            bottom: 0,
+            left: 0,
+            right: 0,
+            paddingBottom: 20,
+          }}
+        >
+          <View>
+            <Dock
+              home={() => scroll.current?.scrollTo({ y: 0 })}
+              more={() => setPanel('more')}
+            />
+          </View>
+        </SafeAreaView>
+      )}
+      <Modal
+        transparent
+        visible={!!panel}
+        onRequestClose={close}
+        animationType="slide"
+      >
+        <View
+          style={{
+            flex: 1,
+            justifyContent: 'flex-end',
+            backgroundColor: '#0009',
+          }}
+        >
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Dismiss"
+            onPress={close}
+            style={{ flex: 1 }}
+          />
+          <SafeAreaView
+            edges={['bottom', 'left', 'right']}
+            style={[
+              s.sheet,
+              { maxHeight: '85%', backgroundColor: c.sheet, paddingBottom: 20 },
+            ]}
+          >
+            <View style={s.between}>
+              <Text style={[s.title, { fontSize: 24, color: c.ink }]}>
+                {panel === 'more'
+                  ? 'More'
+                  : panel === 'tour'
+                    ? 'Orbito'
+                    : 'Recent activity'}
+              </Text>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel="Close"
+                onPress={close}
+                style={[s.circle, { backgroundColor: c.card }]}
+              >
+                <X size={20} color={c.ink} />
+              </Pressable>
+            </View>
+            <ScrollView contentContainerStyle={{ gap: 8, paddingVertical: 12 }}>
+              {panel === 'tour' ? (
+                <HomeTour c={c} close={close} />
+              ) : panel === 'more' ? (
+                (
+                  [
+                    ['Profile', '/profile'],
+                    ['Reports', '/reports'],
+                    ['Day controls', '/kanban'],
+                    ['Preferences', '/preferences'],
+                    ['Security', '/security'],
+                  ] as const
+                ).map(([title, path]) => (
+                  <Pressable
+                    accessibilityRole="button"
+                    key={path}
+                    onPress={() => {
+                      close()
+                      router.push(path)
+                    }}
+                    style={[
+                      s.button,
+                      {
+                        backgroundColor: c.card,
+                        alignItems: 'flex-start',
+                        minHeight: 56,
+                      },
+                    ]}
+                  >
+                    <Text style={[s.label, { color: c.ink }]}>{title}</Text>
+                  </Pressable>
+                ))
+              ) : data ? (
+                <ActivityList c={c} items={data.activity} />
+              ) : (
+                <ResourceState c={c} error={error} retry={reload} />
+              )}
+            </ScrollView>
+          </SafeAreaView>
+        </View>
+      </Modal>
+    </SafeAreaView>
   )
 }

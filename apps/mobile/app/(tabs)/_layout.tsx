@@ -38,6 +38,10 @@ export default function Workspace() {
             name={name}
             options={{
               title,
+              // Home and Kanban supply their own floating dock on phones.
+              ...(!tablet && (name === 'overview' || name === 'kanban')
+                ? { tabBarStyle: { display: 'none' as const } }
+                : {}),
               tabBarIcon: ({ color, size }) => (
                 <Icon color={color} size={size} />
               ),
