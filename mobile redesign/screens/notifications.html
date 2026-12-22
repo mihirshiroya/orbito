@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Notifications | Orbito mobile</title>
+<link rel="stylesheet" href="../assets/orbito.css">
+<script src="https://cdn.tailwindcss.com/3.4.16"></script>
+<script src="../assets/theme.js"></script>
+</head>
+<body>
+<div class="app">
+<div class="statusbar h-[50px] shrink-0 items-center justify-between px-7 pt-1 text-[15px] font-semibold" aria-hidden="true"><span>3:04</span><span class="flex items-center gap-1.5"><svg class="shrink-0 " width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 20h.01" /> <path d="M7 20v-4" /> <path d="M12 20v-8" /> <path d="M17 20V8" /> <path d="M22 4v16" /></svg><svg class="shrink-0 " width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h.01" /> <path d="M2 8.82a15 15 0 0 1 20 0" /> <path d="M5 12.859a10 10 0 0 1 14 0" /> <path d="M8.5 16.429a5 5 0 0 1 7 0" /></svg><svg class="shrink-0 " width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="16" height="10" x="2" y="7" rx="2" ry="2" /> <line x1="22" x2="22" y1="11" y2="13" /> <line x1="6" x2="6" y1="11" y2="13" /> <line x1="10" x2="10" y1="11" y2="13" /></svg></span></div>
+<header class="flex items-center justify-between gap-3 px-4 py-4"><a class="grid size-12 shrink-0 place-items-center rounded-full transition active:scale-95 bg-raise text-ink" aria-label="Back" href="overview.html"><svg class="shrink-0 " width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 19-7-7 7-7" /> <path d="M19 12H5" /></svg></a>
+<h1 class="truncate font-display text-xl font-medium">Notifications</h1>
+<button type="button" class="grid size-12 shrink-0 place-items-center rounded-full transition active:scale-95 bg-raise text-ink" aria-label="Refresh notifications" data-say="Up to date"><svg class="shrink-0 " width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8" /> <path d="M21 3v5h-5" /> <path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16" /> <path d="M8 16H3v5" /></svg></button>
+</header>
+<div data-view="default" class="flex flex-1 flex-col"><main class="flex-1 rounded-t-sheet bg-sheet px-4 pt-5 pb-8 "><div role="tablist" aria-label="Filter by activity" data-tabs="nf" class="mb-4 flex gap-1.5 overflow-x-auto"><button type="button" role="tab" class="chip" data-tab="all" aria-selected="true" tabindex="0">All 5</button>
+<button type="button" role="tab" class="chip" data-tab="tasks" aria-selected="false" tabindex="-1">Tasks 4</button>
+<button type="button" role="tab" class="chip" data-tab="sessions" aria-selected="false" tabindex="-1">Sessions 1</button>
+</div>
+<div class="min-w-0"><label for="nw" class="mb-2 block text-sm font-medium">Workspace</label><div class="relative"><select id="nw" class="field appearance-none"><option>All workspaces</option><option>Product launch</option><option>Research</option><option>Personal</option></select><svg class="shrink-0 pointer-events-none absolute right-5 top-[19px] text-mute" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg></div>
+</div>
+<div data-pane-of="nf" data-pane="all" class=""><ul class="mt-4 grid gap-2"><li class="flex gap-3 rounded-[24px] bg-card p-4"><span class="mt-1.5 size-3 shrink-0 rounded-full" style="background:var(--acc)"></span><div class="min-w-0 flex-1"><p class="text-[15px] leading-snug">Started a focus session on “Write launch email sequence”</p>
+<p class="mt-1 flex justify-between text-[13px] text-mute"><span>Product launch</span><span>32m ago</span></p>
+</div>
+</li>
+<li class="flex gap-3 rounded-[24px] bg-card p-4"><span class="mt-1.5 size-3 shrink-0 rounded-full" style="background:var(--ok)"></span><div class="min-w-0 flex-1"><p class="text-[15px] leading-snug">Completed “Update changelog”</p>
+<p class="mt-1 flex justify-between text-[13px] text-mute"><span>Product launch</span><span>44m ago</span></p>
+</div>
+</li>
+<li class="flex gap-3 rounded-[24px] bg-card p-4"><span class="mt-1.5 size-3 shrink-0 rounded-full" style="background:var(--ok)"></span><div class="min-w-0 flex-1"><p class="text-[15px] leading-snug">Completed “Fix checkout copy”</p>
+<p class="mt-1 flex justify-between text-[13px] text-mute"><span>Product launch</span><span>1h ago</span></p>
+</div>
+</li>
+<li class="flex gap-3 rounded-[24px] bg-card p-4"><span class="mt-1.5 size-3 shrink-0 rounded-full" style="background:var(--warn)"></span><div class="min-w-0 flex-1"><p class="text-[15px] leading-snug">Moved “Summarise interview notes” to On hold</p>
+<p class="mt-1 flex justify-between text-[13px] text-mute"><span>Research</span><span>3h ago</span></p>
+</div>
+</li>
+<li class="flex gap-3 rounded-[24px] bg-card p-4"><span class="mt-1.5 size-3 shrink-0 rounded-full" style="background:var(--blue)"></span><div class="min-w-0 flex-1"><p class="text-[15px] leading-snug">Created “Draft survey questions”</p>
+<p class="mt-1 flex justify-between text-[13px] text-mute"><span>Research</span><span>5h ago</span></p>
+</div>
+</li>
+</ul>
+</div>
+<div data-pane-of="nf" data-pane="tasks" class="" hidden><ul class="mt-4 grid gap-2"><li class="flex gap-3 rounded-[24px] bg-card p-4"><span class="mt-1.5 size-3 shrink-0 rounded-full" style="background:var(--ok)"></span><div class="min-w-0 flex-1"><p class="text-[15px] leading-snug">Completed “Update changelog”</p>
+<p class="mt-1 flex justify-between text-[13px] text-mute"><span>Product launch</span><span>44m ago</span></p>
+</div>
+</li>
+<li class="flex gap-3 rounded-[24px] bg-card p-4"><span class="mt-1.5 size-3 shrink-0 rounded-full" style="background:var(--ok)"></span><div class="min-w-0 flex-1"><p class="text-[15px] leading-snug">Completed “Fix checkout copy”</p>
+<p class="mt-1 flex justify-between text-[13px] text-mute"><span>Product launch</span><span>1h ago</span></p>
+</div>
+</li>
+<li class="flex gap-3 rounded-[24px] bg-card p-4"><span class="mt-1.5 size-3 shrink-0 rounded-full" style="background:var(--warn)"></span><div class="min-w-0 flex-1"><p class="text-[15px] leading-snug">Moved “Summarise interview notes” to On hold</p>
+<p class="mt-1 flex justify-between text-[13px] text-mute"><span>Research</span><span>3h ago</span></p>
+</div>
+</li>
+<li class="flex gap-3 rounded-[24px] bg-card p-4"><span class="mt-1.5 size-3 shrink-0 rounded-full" style="background:var(--blue)"></span><div class="min-w-0 flex-1"><p class="text-[15px] leading-snug">Created “Draft survey questions”</p>
+<p class="mt-1 flex justify-between text-[13px] text-mute"><span>Research</span><span>5h ago</span></p>
+</div>
+</li>
+</ul>
+</div>
+<div data-pane-of="nf" data-pane="sessions" class="" hidden><ul class="mt-4 grid gap-2"><li class="flex gap-3 rounded-[24px] bg-card p-4"><span class="mt-1.5 size-3 shrink-0 rounded-full" style="background:var(--acc)"></span><div class="min-w-0 flex-1"><p class="text-[15px] leading-snug">Started a focus session on “Write launch email sequence”</p>
+<p class="mt-1 flex justify-between text-[13px] text-mute"><span>Product launch</span><span>32m ago</span></p>
+</div>
+</li>
+</ul>
+</div>
+</main></div>
+<div data-view="empty" class="flex flex-1 flex-col" hidden><main class="flex-1 rounded-t-sheet bg-sheet px-4 pt-5 pb-8 "><div class="flex flex-col items-center px-4 py-8 text-center"><img src="../assets/art/no-results.svg" alt="" class="size-40 rounded-sheet object-cover"><h2 class="mt-5 font-display text-xl font-medium text-balance">No activity yet</h2>
+<p class="mt-1.5 max-w-[30ch] text-[15px] leading-relaxed text-mute text-pretty">Create or start a task to see it here.</p>
+<div class="mt-5"><a class="flex min-h-14 w-full items-center justify-center gap-2 rounded-full px-5 font-display text-base font-medium transition active:scale-[.98] bg-acc text-on" href="kanban.html"><span>Go to Kanban</span></a>
+</div>
+</div>
+</main></div>
+<div data-view="loading" class="flex flex-1 flex-col" hidden><main class="flex-1 rounded-t-sheet bg-sheet px-4 pt-5 pb-8 "><div role="status" aria-label="Loading" class="grid gap-3"><div class="skel" style="height:44px"></div>
+<div class="skel" style="height:56px"></div>
+<div class="skel" style="height:84px"></div>
+<div class="skel" style="height:84px"></div>
+<div class="skel" style="height:84px"></div>
+</div>
+</main></div>
+<div data-view="error" class="flex flex-1 flex-col" hidden><main class="flex-1 rounded-t-sheet bg-sheet px-4 pt-5 pb-8 "><div role="alert" class="flex items-center gap-3 rounded-tile bg-bad-soft p-4 text-bad "><svg class="shrink-0 " width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10" /> <line x1="12" x2="12" y1="8" y2="12" /> <line x1="12" x2="12.01" y1="16" y2="16" /></svg><p class="flex-1 text-sm">Could not refresh activity. Please try again.</p>
+<button type="button" data-go="#default" class="h-11 shrink-0 rounded-full bg-sheet px-4 text-sm font-medium text-ink">Try again</button>
+</div>
+</main></div>
+
+</div>
+<div class="toast flip" role="status"><div class="flex items-start gap-3 rounded-tile bg-raise p-4 shadow-xl"><span data-toast-dot class="mt-1.5 size-2.5 shrink-0 rounded-full"></span><div><p data-toast-title class="text-sm font-medium"></p>
+<p data-toast-text class="text-sm text-mute"></p>
+</div>
+</div>
+</div>
+<script src="../assets/app.js"></script>
+</body>
+</html>

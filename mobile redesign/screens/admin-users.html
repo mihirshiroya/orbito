@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>User management | Orbito mobile</title>
+<link rel="stylesheet" href="../assets/orbito.css">
+<script src="https://cdn.tailwindcss.com/3.4.16"></script>
+<script src="../assets/theme.js"></script>
+</head>
+<body>
+<div class="app">
+<div class="statusbar h-[50px] shrink-0 items-center justify-between px-7 pt-1 text-[15px] font-semibold" aria-hidden="true"><span>3:04</span><span class="flex items-center gap-1.5"><svg class="shrink-0 " width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 20h.01" /> <path d="M7 20v-4" /> <path d="M12 20v-8" /> <path d="M17 20V8" /> <path d="M22 4v16" /></svg><svg class="shrink-0 " width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h.01" /> <path d="M2 8.82a15 15 0 0 1 20 0" /> <path d="M5 12.859a10 10 0 0 1 14 0" /> <path d="M8.5 16.429a5 5 0 0 1 7 0" /></svg><svg class="shrink-0 " width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="16" height="10" x="2" y="7" rx="2" ry="2" /> <line x1="22" x2="22" y1="11" y2="13" /> <line x1="6" x2="6" y1="11" y2="13" /> <line x1="10" x2="10" y1="11" y2="13" /></svg></span></div>
+<header class="flex items-center justify-between gap-3 px-4 py-4"><a class="grid size-12 shrink-0 place-items-center rounded-full transition active:scale-95 bg-raise text-ink" aria-label="Back" href="admin.html"><svg class="shrink-0 " width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 19-7-7 7-7" /> <path d="M19 12H5" /></svg></a>
+<h1 class="truncate font-display text-xl font-medium">Users</h1>
+<button type="button" class="grid size-12 shrink-0 place-items-center rounded-full transition active:scale-95 bg-raise text-ink" aria-label="Filters" data-open="user-filters"><svg class="shrink-0 " width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="21" x2="14" y1="4" y2="4" /> <line x1="10" x2="3" y1="4" y2="4" /> <line x1="21" x2="12" y1="12" y2="12" /> <line x1="8" x2="3" y1="12" y2="12" /> <line x1="21" x2="16" y1="20" y2="20" /> <line x1="12" x2="3" y1="20" y2="20" /> <line x1="14" x2="14" y1="2" y2="6" /> <line x1="8" x2="8" y1="10" y2="14" /> <line x1="16" x2="16" y1="18" y2="22" /></svg></button>
+</header>
+<div data-view="default" class="flex flex-1 flex-col"><main class="flex-1 rounded-t-sheet bg-sheet px-4 pt-5 pb-8 "><div class="relative mb-3"><svg class="shrink-0 absolute left-5 top-[19px] text-mute" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8" /> <path d="m21 21-4.3-4.3" /></svg><input class="field !pl-12" type="search" aria-label="Search by name or email" placeholder="Search by name or email..." data-filter=".user" data-empty="no-users"></div>
+<p class="mb-3 text-sm text-mute">Showing 1 to 5 of 1,248</p>
+<ul class="grid gap-2"><li class="user"><a href="admin-user.html" class="flex items-center gap-3 rounded-[24px] bg-card p-3"><span class="grid size-12 shrink-0 place-items-center rounded-full bg-raise font-display font-medium">NP</span><span class="min-w-0 flex-1"><span class="block truncate font-medium">Nisha Patel</span><span class="block truncate text-sm text-mute">nisha@fernwood.studio</span><span class="mt-2 flex flex-wrap gap-1.5"><span class="shrink-0 rounded-full px-2.5 py-1 text-xs font-medium bg-raise text-ink">Admin</span><span class="shrink-0 rounded-full px-2.5 py-1 text-xs font-medium bg-raise text-ink">Local</span><span class="shrink-0 rounded-full px-2.5 py-1 text-xs font-medium bg-soft text-ok">Active</span></span></span><svg class="shrink-0 mr-1 text-mute" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg></a>
+</li>
+<li class="user"><a href="admin-user.html" class="flex items-center gap-3 rounded-[24px] bg-card p-3"><span class="grid size-12 shrink-0 place-items-center rounded-full bg-raise font-display font-medium">TF</span><span class="min-w-0 flex-1"><span class="block truncate font-medium">Tomás Ferreira</span><span class="block truncate text-sm text-mute">tomas@ferreira.pt</span><span class="mt-2 flex flex-wrap gap-1.5"><span class="shrink-0 rounded-full px-2.5 py-1 text-xs font-medium bg-raise text-ink">User</span><span class="shrink-0 rounded-full px-2.5 py-1 text-xs font-medium bg-raise text-ink">Google</span><span class="shrink-0 rounded-full px-2.5 py-1 text-xs font-medium bg-soft text-ok">Active</span></span></span><svg class="shrink-0 mr-1 text-mute" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg></a>
+</li>
+<li class="user"><a href="admin-user.html" class="flex items-center gap-3 rounded-[24px] bg-card p-3"><span class="grid size-12 shrink-0 place-items-center rounded-full bg-raise font-display font-medium">IS</span><span class="min-w-0 flex-1"><span class="block truncate font-medium">Ingrid Solheim</span><span class="block truncate text-sm text-mute">ingrid.solheim@nordlys.no</span><span class="mt-2 flex flex-wrap gap-1.5"><span class="shrink-0 rounded-full px-2.5 py-1 text-xs font-medium bg-raise text-ink">User</span><span class="shrink-0 rounded-full px-2.5 py-1 text-xs font-medium bg-raise text-ink">Local</span><span class="shrink-0 rounded-full px-2.5 py-1 text-xs font-medium bg-soft text-ok">Active</span><span class="shrink-0 rounded-full px-2.5 py-1 text-xs font-medium bg-raise text-warn">Unverified</span></span></span><svg class="shrink-0 mr-1 text-mute" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg></a>
+</li>
+<li class="user"><a href="admin-user.html" class="flex items-center gap-3 rounded-[24px] bg-card p-3"><span class="grid size-12 shrink-0 place-items-center rounded-full bg-raise font-display font-medium">KM</span><span class="min-w-0 flex-1"><span class="block truncate font-medium">Kwame Mensah</span><span class="block truncate text-sm text-mute">kwame@mensahworks.com</span><span class="mt-2 flex flex-wrap gap-1.5"><span class="shrink-0 rounded-full px-2.5 py-1 text-xs font-medium bg-raise text-ink">User</span><span class="shrink-0 rounded-full px-2.5 py-1 text-xs font-medium bg-raise text-ink">Local</span><span class="shrink-0 rounded-full px-2.5 py-1 text-xs font-medium bg-bad-soft text-bad">Inactive</span></span></span><svg class="shrink-0 mr-1 text-mute" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg></a>
+</li>
+<li class="user"><a href="admin-user.html" class="flex items-center gap-3 rounded-[24px] bg-card p-3"><span class="grid size-12 shrink-0 place-items-center rounded-full bg-raise font-display font-medium">YT</span><span class="min-w-0 flex-1"><span class="block truncate font-medium">Yuki Tanaka</span><span class="block truncate text-sm text-mute">yuki.t@harborlab.jp</span><span class="mt-2 flex flex-wrap gap-1.5"><span class="shrink-0 rounded-full px-2.5 py-1 text-xs font-medium bg-raise text-ink">User</span><span class="shrink-0 rounded-full px-2.5 py-1 text-xs font-medium bg-raise text-ink">Google</span><span class="shrink-0 rounded-full px-2.5 py-1 text-xs font-medium bg-soft text-ok">Active</span></span></span><svg class="shrink-0 mr-1 text-mute" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg></a>
+</li>
+</ul>
+<div id="no-users" hidden><div class="flex flex-col items-center py-14 text-center"><img src="../assets/art/no-results.svg" alt="" class="size-32 rounded-sheet"><p class="mt-4 text-[15px] text-mute">No users found</p>
+</div>
+</div>
+<nav aria-label="Pagination" class="mt-5 flex items-center justify-between"><button type="button" class="grid size-12 shrink-0 place-items-center rounded-full transition active:scale-95 bg-card" aria-label="Previous page" disabled=""><svg class="shrink-0 " width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6" /></svg></button>
+<p class="text-sm">Page <strong class="font-medium">1</strong> of 250</p>
+<button type="button" class="grid size-12 shrink-0 place-items-center rounded-full transition active:scale-95 bg-card" aria-label="Next page" data-say="Page 2 of 250"><svg class="shrink-0 " width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg></button>
+</nav>
+</main></div>
+<div data-view="empty" class="flex flex-1 flex-col" hidden><main class="flex-1 rounded-t-sheet bg-sheet px-4 pt-5 pb-8 "><div class="flex flex-col items-center py-14 text-center"><img src="../assets/art/no-results.svg" alt="" class="size-32 rounded-sheet"><p class="mt-4 text-[15px] text-mute">No users found</p>
+</div>
+<button type="button" class="flex min-h-14 w-full items-center justify-center gap-2 rounded-full px-5 font-display text-base font-medium transition active:scale-[.98] bg-card text-ink" data-go="#default"><span>Clear filters</span></button>
+</main></div>
+<div data-view="loading" class="flex flex-1 flex-col" hidden><main class="flex-1 rounded-t-sheet bg-sheet px-4 pt-5 pb-8 "><div role="status" aria-label="Loading" class="grid gap-3"><div class="skel" style="height:56px"></div>
+<div class="skel" style="height:96px"></div>
+<div class="skel" style="height:96px"></div>
+<div class="skel" style="height:96px"></div>
+<div class="skel" style="height:96px"></div>
+</div>
+</main></div>
+
+</div>
+<div class="scrim" id="user-filters"><div role="dialog" aria-modal="true" aria-labelledby="user-filters-t" tabindex="-1" class="rounded-t-sheet bg-sheet px-5 pb-8 pt-3 outline-none"><div class="mx-auto mb-4 h-1.5 w-11 rounded-full bg-line"></div>
+<div class="flex items-start justify-between gap-3"><div class="min-w-0"><h2 id="user-filters-t" class="font-display text-2xl font-medium text-balance">Filters</h2>
+</div>
+<button type="button" class="grid size-12 shrink-0 place-items-center rounded-full transition active:scale-95 bg-card text-ink" aria-label="Close" data-close=""><svg class="shrink-0 " width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18" /> <path d="m6 6 12 12" /></svg></button>
+</div>
+<div class="mt-5"><div class="grid gap-4"><div class="min-w-0"><label for="fr" class="mb-2 block text-sm font-medium">Role</label><div class="relative"><select id="fr" class="field appearance-none"><option>All roles</option><option>User</option><option>Admin</option></select><svg class="shrink-0 pointer-events-none absolute right-5 top-[19px] text-mute" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg></div>
+</div>
+<div class="min-w-0"><label for="fp" class="mb-2 block text-sm font-medium">Provider</label><div class="relative"><select id="fp" class="field appearance-none"><option>All providers</option><option>Local</option><option>Google</option></select><svg class="shrink-0 pointer-events-none absolute right-5 top-[19px] text-mute" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg></div>
+</div>
+<div class="min-w-0"><label for="fv" class="mb-2 block text-sm font-medium">Verified</label><div class="relative"><select id="fv" class="field appearance-none"><option>All</option><option>Verified</option><option>Not verified</option></select><svg class="shrink-0 pointer-events-none absolute right-5 top-[19px] text-mute" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg></div>
+</div>
+</div>
+</div>
+<div class="mt-6 flex gap-2"><button type="button" class="flex min-h-14 w-full items-center justify-center gap-2 rounded-full px-5 font-display text-base font-medium transition active:scale-[.98] bg-card text-ink" data-close=""><span>Clear filters</span></button>
+<button type="button" class="flex min-h-14 w-full items-center justify-center gap-2 rounded-full px-5 font-display text-base font-medium transition active:scale-[.98] bg-acc text-on" data-close=""><span>Show users</span></button>
+</div>
+</div>
+</div>
+<div class="toast flip" role="status"><div class="flex items-start gap-3 rounded-tile bg-raise p-4 shadow-xl"><span data-toast-dot class="mt-1.5 size-2.5 shrink-0 rounded-full"></span><div><p data-toast-title class="text-sm font-medium"></p>
+<p data-toast-text class="text-sm text-mute"></p>
+</div>
+</div>
+</div>
+<script src="../assets/app.js"></script>
+</body>
+</html>

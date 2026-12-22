@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Read note | Orbito mobile</title>
+<link rel="stylesheet" href="../assets/orbito.css">
+<script src="https://cdn.tailwindcss.com/3.4.16"></script>
+<script src="../assets/theme.js"></script>
+</head>
+<body>
+<div class="app">
+<div class="statusbar h-[50px] shrink-0 items-center justify-between px-7 pt-1 text-[15px] font-semibold" aria-hidden="true"><span>3:04</span><span class="flex items-center gap-1.5"><svg class="shrink-0 " width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 20h.01" /> <path d="M7 20v-4" /> <path d="M12 20v-8" /> <path d="M17 20V8" /> <path d="M22 4v16" /></svg><svg class="shrink-0 " width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h.01" /> <path d="M2 8.82a15 15 0 0 1 20 0" /> <path d="M5 12.859a10 10 0 0 1 14 0" /> <path d="M8.5 16.429a5 5 0 0 1 7 0" /></svg><svg class="shrink-0 " width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="16" height="10" x="2" y="7" rx="2" ry="2" /> <line x1="22" x2="22" y1="11" y2="13" /> <line x1="6" x2="6" y1="11" y2="13" /> <line x1="10" x2="10" y1="11" y2="13" /></svg></span></div>
+<header class="flex items-center justify-between gap-2 px-4 pb-4 pt-4"><a class="grid size-12 shrink-0 place-items-center rounded-full transition active:scale-95 bg-raise text-ink" aria-label="Back" href="notes.html"><svg class="shrink-0 " width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 19-7-7 7-7" /> <path d="M19 12H5" /></svg></a>
+<div class="flex rounded-full bg-raise p-1" role="group" aria-label="Documentation mode"><a href="note.html" class="flex h-10 items-center gap-1.5 rounded-full px-4 text-sm font-medium bg-acc text-on" aria-current=page><svg class="shrink-0 " width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 7v14" /> <path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z" /></svg>Read</a>
+<a href="note-editor.html" class="flex h-10 items-center gap-1.5 rounded-full px-4 text-sm font-medium "><svg class="shrink-0 " width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z" /> <path d="m15 5 4 4" /></svg>Edit</a>
+</div>
+<button type="button" class="grid size-12 shrink-0 place-items-center rounded-full transition active:scale-95 bg-raise text-ink" aria-label="Search notes" data-open="doc-search"><svg class="shrink-0 " width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8" /> <path d="m21 21-4.3-4.3" /></svg></button>
+</header>
+<div data-view="default" class="flex flex-1 flex-col"><main class="flex-1 rounded-t-sheet bg-sheet px-4 pt-5 pb-32 !px-5"><p class="text-sm text-mute">Launch playbook / Email</p>
+<h1 class="mt-1 font-display text-[30px] font-medium leading-tight text-balance">Announcement sequence</h1>
+<p class="mt-2 text-base leading-relaxed text-mute">The three emails for launch week and what each one has to do.</p>
+<article class="prose"><h2 id="h1">Announcement</h2>
+<p>Goes to everyone on the list at 9:00 AM. Lead with what changed and who it helps.</p>
+<ul><li>One link, above the fold</li>
+<li>Under 150 words</li>
+<li>Plain text version for small teams</li>
+</ul>
+<h2 id="h2">Reminder</h2>
+<p>Send two days before the offer closes. Answer the question people asked most after the first email.</p>
+<h2 id="h3">Merge fields</h2>
+<p>Each email uses the same three fields.</p>
+<figure class="flip my-5 overflow-hidden rounded-[24px] bg-card"><figcaption class="flex items-center justify-between py-1 pl-5 pr-1 text-[13px] text-mute">json<button type="button" class="grid size-11 place-items-center" aria-label="Copy code" data-say="Copied"><svg class="shrink-0 " width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2" /> <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" /></svg></button>
+</figcaption><pre class="overflow-x-auto px-5 pb-5 text-sm leading-relaxed"><code>{
+  "first_name": "Maya",
+  "plan": "Studio",
+  "offer_ends": "2027-01-08"
+}</code></pre></figure></article>
+<nav aria-label="Sections" class="mt-6 grid grid-cols-2 gap-2"><a href="note.html" class="rounded-[24px] bg-card p-4"><span class="flex items-center gap-1 text-[13px] text-mute"><svg class="shrink-0 " width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 19-7-7 7-7" /> <path d="M19 12H5" /></svg>Previous</span><span class="mt-1 block text-[15px] font-medium">Timeline</span></a>
+<a href="note.html" class="rounded-[24px] bg-card p-4 text-right"><span class="flex items-center justify-end gap-1 text-[13px] text-mute">Next<svg class="shrink-0 " width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14" /> <path d="m12 5 7 7-7 7" /></svg></span><span class="mt-1 block text-[15px] font-medium">Subject lines</span></a>
+</nav>
+</main><div class="fixed inset-x-0 bottom-0 z-20 mx-auto flex max-w-[430px] justify-center gap-2 px-4 pb-7"><div class="stay-dark flex gap-1 rounded-full bg-raise p-1.5 shadow-xl"><button type="button" class="flex h-12 items-center gap-2 rounded-full bg-[#434a4a] px-5 text-sm font-medium text-ink" data-open="topics"><svg class="shrink-0 " width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12h-8" /> <path d="M21 6H8" /> <path d="M21 18h-8" /> <path d="M3 6v4c0 1.1.9 2 2 2h3" /> <path d="M3 10v6c0 1.1.9 2 2 2h3" /></svg>Topics</button>
+<button type="button" class="flex h-12 items-center gap-2 rounded-full bg-[#434a4a] px-5 text-sm font-medium text-ink" data-open="toc"><svg class="shrink-0 " width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 12H3" /> <path d="M17 18H3" /> <path d="M21 6H3" /></svg>On this page</button>
+</div>
+</div>
+</div>
+<div data-view="empty" class="flex flex-1 flex-col" hidden><main class="flex-1 rounded-t-sheet bg-sheet px-4 pt-5 pb-8 "><div class="flex flex-col items-center px-4 py-8 text-center"><img src="../assets/art/journal.svg" alt="" class="size-40 rounded-sheet object-cover"><h2 class="mt-5 font-display text-xl font-medium text-balance">No content in this section yet</h2>
+<p class="mt-1.5 max-w-[30ch] text-[15px] leading-relaxed text-mute text-pretty">Start documenting by adding a text explanation or code snippet block.</p>
+<div class="mt-5"><a class="flex min-h-14 w-full items-center justify-center gap-2 rounded-full px-5 font-display text-base font-medium transition active:scale-[.98] bg-acc text-on" href="note-editor.html#compose"><span>Add content</span></a>
+</div>
+</div>
+</main><div class="fixed inset-x-0 bottom-0 z-20 mx-auto flex max-w-[430px] justify-center gap-2 px-4 pb-7"><div class="stay-dark flex gap-1 rounded-full bg-raise p-1.5 shadow-xl"><button type="button" class="flex h-12 items-center gap-2 rounded-full bg-[#434a4a] px-5 text-sm font-medium text-ink" data-open="topics"><svg class="shrink-0 " width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12h-8" /> <path d="M21 6H8" /> <path d="M21 18h-8" /> <path d="M3 6v4c0 1.1.9 2 2 2h3" /> <path d="M3 10v6c0 1.1.9 2 2 2h3" /></svg>Topics</button>
+</div>
+</div>
+</div>
+<div data-view="loading" class="flex flex-1 flex-col" hidden><main class="flex-1 rounded-t-sheet bg-sheet px-4 pt-5 pb-8 "><div role="status" aria-label="Loading" class="grid gap-3"><div class="skel" style="height:30px"></div>
+<div class="skel" style="height:48px"></div>
+<div class="skel" style="height:120px"></div>
+<div class="skel" style="height:160px"></div>
+<div class="skel" style="height:120px"></div>
+</div>
+</main></div>
+
+</div>
+<div class="scrim" id="topics"><div role="dialog" aria-modal="true" aria-labelledby="topics-t" tabindex="-1" class="rounded-t-sheet bg-sheet px-5 pb-8 pt-3 outline-none"><div class="mx-auto mb-4 h-1.5 w-11 rounded-full bg-line"></div>
+<div class="flex items-start justify-between gap-3"><div class="min-w-0"><h2 id="topics-t" class="font-display text-2xl font-medium text-balance">Launch playbook</h2>
+<p class="mt-1 text-[15px] leading-relaxed text-mute">Topics and sections</p>
+</div>
+<button type="button" class="grid size-12 shrink-0 place-items-center rounded-full transition active:scale-95 bg-card text-ink" aria-label="Close" data-close=""><svg class="shrink-0 " width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18" /> <path d="m6 6 12 12" /></svg></button>
+</div>
+<div class="mt-5"><ul><li><div class="flex items-center"><h3 class="min-w-0 flex-1 truncate font-display text-lg font-medium">Planning</h3></div>
+<ul class="mb-3 ml-1 border-l-2 border-line"><li class="flex items-center"><button type="button" data-close class="ml-2 min-h-11 min-w-0 flex-1 truncate rounded-2xl px-3 text-left text-[15px] text-mute">Goals and audience</button>
+</li>
+<li class="flex items-center"><button type="button" data-close class="ml-2 min-h-11 min-w-0 flex-1 truncate rounded-2xl px-3 text-left text-[15px] text-mute">Timeline</button>
+</li>
+</ul>
+</li>
+<li><div class="flex items-center"><h3 class="min-w-0 flex-1 truncate font-display text-lg font-medium">Email</h3></div>
+<ul class="mb-3 ml-1 border-l-2 border-line"><li class="flex items-center"><button type="button" data-close class="ml-2 min-h-11 min-w-0 flex-1 truncate rounded-2xl px-3 text-left text-[15px] bg-soft font-medium" aria-current=page>Announcement sequence</button>
+</li>
+<li class="flex items-center"><button type="button" data-close class="ml-2 min-h-11 min-w-0 flex-1 truncate rounded-2xl px-3 text-left text-[15px] text-mute">Subject lines</button>
+</li>
+<li class="flex items-center"><button type="button" data-close class="ml-2 min-h-11 min-w-0 flex-1 truncate rounded-2xl px-3 text-left text-[15px] text-mute">Last call</button>
+</li>
+</ul>
+</li>
+<li><div class="flex items-center"><h3 class="min-w-0 flex-1 truncate font-display text-lg font-medium">Launch day</h3></div>
+<ul class="mb-3 ml-1 border-l-2 border-line"><li class="flex items-center"><button type="button" data-close class="ml-2 min-h-11 min-w-0 flex-1 truncate rounded-2xl px-3 text-left text-[15px] text-mute">Checklist</button>
+</li>
+<li class="flex items-center"><button type="button" data-close class="ml-2 min-h-11 min-w-0 flex-1 truncate rounded-2xl px-3 text-left text-[15px] text-mute">Support replies</button>
+</li>
+</ul>
+</li>
+</ul>
+</div>
+</div>
+</div>
+<div class="scrim" id="doc-search"><div role="dialog" aria-modal="true" aria-labelledby="doc-search-t" tabindex="-1" class="rounded-t-sheet bg-sheet px-5 pb-8 pt-3 outline-none"><div class="mx-auto mb-4 h-1.5 w-11 rounded-full bg-line"></div>
+<div class="flex items-start justify-between gap-3"><div class="min-w-0"><h2 id="doc-search-t" class="font-display text-2xl font-medium text-balance">Search notes</h2>
+</div>
+<button type="button" class="grid size-12 shrink-0 place-items-center rounded-full transition active:scale-95 bg-card text-ink" aria-label="Close" data-close=""><svg class="shrink-0 " width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18" /> <path d="m6 6 12 12" /></svg></button>
+</div>
+<div class="mt-5"><div class="relative"><svg class="shrink-0 absolute left-5 top-[19px] text-mute" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8" /> <path d="m21 21-4.3-4.3" /></svg><input class="field !pl-12" aria-label="Search Launch playbook" value="reminder" placeholder="Search documentation…" data-autofocus></div>
+<p class="mt-3 text-[13px] text-mute" role="status">3 results in Launch playbook</p>
+<p class="mt-4 text-sm font-medium">Email</p>
+<ul class="mt-1 grid gap-2"><li><button type="button" data-close class="flex w-full gap-3 rounded-[24px] bg-card p-4 text-left"><svg class="shrink-0 mt-0.5 text-mute" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" x2="20" y1="9" y2="9" /> <line x1="4" x2="20" y1="15" y2="15" /> <line x1="10" x2="8" y1="3" y2="21" /> <line x1="16" x2="14" y1="3" y2="21" /></svg><span><span class="block text-[15px] font-medium"><mark class="rounded bg-soft px-1 text-ink">Reminder</mark></span><span class="text-sm leading-snug text-mute">Send two days before the offer closes.</span></span></button>
+</li>
+<li><button type="button" data-close class="flex w-full gap-3 rounded-[24px] bg-card p-4 text-left"><svg class="shrink-0 mt-0.5 text-mute" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z" /> <path d="M14 2v4a2 2 0 0 0 2 2h4" /> <path d="M10 9H8" /> <path d="M16 13H8" /> <path d="M16 17H8" /></svg><span><span class="block text-[15px] font-medium">Subject lines</span><span class="text-sm leading-snug text-mute">Test one <mark class="rounded bg-soft px-1 text-ink">reminder</mark> without the product name.</span></span></button>
+</li>
+<li><button type="button" data-close class="flex w-full gap-3 rounded-[24px] bg-card p-4 text-left"><svg class="shrink-0 mt-0.5 text-mute" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z" /> <path d="M14 2v4a2 2 0 0 0 2 2h4" /> <path d="M10 9H8" /> <path d="M16 13H8" /> <path d="M16 17H8" /></svg><span><span class="block text-[15px] font-medium">Last call</span><span class="text-sm leading-snug text-mute">Skip anyone who opened the <mark class="rounded bg-soft px-1 text-ink">reminder</mark> and bought.</span></span></button>
+</li>
+</ul>
+</div>
+</div>
+</div>
+<div class="scrim" id="toc"><div role="dialog" aria-modal="true" aria-labelledby="toc-t" tabindex="-1" class="rounded-t-sheet bg-sheet px-5 pb-8 pt-3 outline-none"><div class="mx-auto mb-4 h-1.5 w-11 rounded-full bg-line"></div>
+<div class="flex items-start justify-between gap-3"><div class="min-w-0"><h2 id="toc-t" class="font-display text-2xl font-medium text-balance">On this page</h2>
+</div>
+<button type="button" class="grid size-12 shrink-0 place-items-center rounded-full transition active:scale-95 bg-card text-ink" aria-label="Close" data-close=""><svg class="shrink-0 " width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18" /> <path d="m6 6 12 12" /></svg></button>
+</div>
+<div class="mt-5"><ul class="grid gap-1"><li><a href="#h1" data-close class="flex min-h-12 items-center rounded-2xl px-4 text-base bg-soft font-medium">Announcement</a>
+</li>
+<li><a href="#h2" data-close class="flex min-h-12 items-center rounded-2xl px-4 text-base ">Reminder</a>
+</li>
+<li><a href="#h3" data-close class="flex min-h-12 items-center rounded-2xl px-4 text-base ">Merge fields</a>
+</li>
+</ul>
+</div>
+</div>
+</div>
+<div class="toast flip" role="status"><div class="flex items-start gap-3 rounded-tile bg-raise p-4 shadow-xl"><span data-toast-dot class="mt-1.5 size-2.5 shrink-0 rounded-full"></span><div><p data-toast-title class="text-sm font-medium"></p>
+<p data-toast-text class="text-sm text-mute"></p>
+</div>
+</div>
+</div>
+<script src="../assets/app.js"></script>
+</body>
+</html>
