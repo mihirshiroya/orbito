@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Edit preferences | Orbito mobile</title>
+<link rel="stylesheet" href="../assets/tailwind.css">
 <link rel="stylesheet" href="../assets/orbito.css">
-<script src="https://cdn.tailwindcss.com/3.4.16"></script>
 <script src="../assets/theme.js"></script>
 </head>
 <body>
@@ -160,7 +160,7 @@
 <main class="flex-1 rounded-t-sheet bg-sheet px-4 pt-5 pb-32 pt-6"><p class="mb-4 text-[15px] leading-relaxed text-mute">Move skills between lists at any time. Resources and progress travel with each skill.</p>
 <div role="tablist" aria-label="Skill lists" data-tabs="esk" class="-mx-4 px-4 flex gap-1.5 overflow-x-auto"><button type="button" role="tab" class="chip" data-tab="acquire" aria-selected="false" tabindex="-1">To acquire 1</button>
 <button type="button" role="tab" class="chip" data-tab="courses" aria-selected="true" tabindex="0">Courses 1</button>
-<button type="button" role="tab" class="chip" data-tab="skills" aria-selected="false" tabindex="-1">Skills 2</button>
+<button type="button" role="tab" class="chip" data-tab="current-skills" aria-selected="false" tabindex="-1">Skills 2</button>
 </div>
 <div data-pane-of="esk" data-pane="acquire" class="mt-4 grid gap-2" hidden><article class="rounded-tile bg-card p-4"><div class="flex items-center gap-2"><input class="min-w-0 flex-1 bg-transparent font-display text-lg font-medium outline-none" aria-label="Skill name" value="Public speaking"><button type="button" class="grid size-12 shrink-0 place-items-center rounded-full transition active:scale-95 bg-raise text-mute" aria-label="Remove Public speaking" data-say="Removed|Public speaking"><svg class="shrink-0 " width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18" /> <path d="m6 6 12 12" /></svg></button>
 </div>
@@ -181,7 +181,7 @@
 </article>
 <button type="button" class="flex min-h-14 w-full items-center justify-center gap-2 rounded-full px-5 font-display text-base font-medium transition active:scale-[.98] bg-card text-ink" data-say="New skill|Type a name to keep it."><svg class="shrink-0 " width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14" /> <path d="M12 5v14" /></svg>Add course</button>
 </div>
-<div data-pane-of="esk" data-pane="skills" class="mt-4 grid gap-2" hidden><article class="rounded-tile bg-card p-4"><div class="flex items-center gap-2"><input class="min-w-0 flex-1 bg-transparent font-display text-lg font-medium outline-none" aria-label="Skill name" value="Interface design"><button type="button" class="grid size-12 shrink-0 place-items-center rounded-full transition active:scale-95 bg-raise text-mute" aria-label="Remove Interface design" data-say="Removed|Interface design"><svg class="shrink-0 " width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18" /> <path d="m6 6 12 12" /></svg></button>
+<div data-pane-of="esk" data-pane="current-skills" class="mt-4 grid gap-2" hidden><article class="rounded-tile bg-card p-4"><div class="flex items-center gap-2"><input class="min-w-0 flex-1 bg-transparent font-display text-lg font-medium outline-none" aria-label="Skill name" value="Interface design"><button type="button" class="grid size-12 shrink-0 place-items-center rounded-full transition active:scale-95 bg-raise text-mute" aria-label="Remove Interface design" data-say="Removed|Interface design"><svg class="shrink-0 " width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18" /> <path d="m6 6 12 12" /></svg></button>
 </div>
 <div class="mt-1 flex items-center justify-between text-sm text-mute"><span>Progress</span><output id="Interfacedesign-value" class="font-medium text-ink">100%</output></div>
 <input type="range" id="Interfacedesign" min="0" max="100" value="100" style="--v:100%" aria-label="Interface design progress"><div class="mt-1 flex flex-wrap gap-1.5"><button type="button" class="chip !bg-raise" data-say="New resource row|Add a book, course or link."><svg class="shrink-0 " width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14" /> <path d="M12 5v14" /></svg>Resource</button>

@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Database | Orbito mobile</title>
+<link rel="stylesheet" href="../assets/tailwind.css">
+<link rel="stylesheet" href="../assets/orbito.css">
+<script src="../assets/theme.js"></script>
+</head>
+<body>
+<div class="app">
+<div class="statusbar h-[50px] shrink-0 items-center justify-between px-7 pt-1 text-[15px] font-semibold" aria-hidden="true"><span>3:04</span><span class="flex items-center gap-1.5"><svg class="shrink-0 " width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 20h.01" /> <path d="M7 20v-4" /> <path d="M12 20v-8" /> <path d="M17 20V8" /> <path d="M22 4v16" /></svg><svg class="shrink-0 " width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h.01" /> <path d="M2 8.82a15 15 0 0 1 20 0" /> <path d="M5 12.859a10 10 0 0 1 14 0" /> <path d="M8.5 16.429a5 5 0 0 1 7 0" /></svg><svg class="shrink-0 " width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="16" height="10" x="2" y="7" rx="2" ry="2" /> <line x1="22" x2="22" y1="11" y2="13" /> <line x1="6" x2="6" y1="11" y2="13" /> <line x1="10" x2="10" y1="11" y2="13" /></svg></span></div>
+<header class="flex items-center justify-between gap-3 px-4 py-4"><a class="grid size-12 shrink-0 place-items-center rounded-full transition active:scale-95 bg-raise text-ink" aria-label="Back" href="desktop.html"><svg class="shrink-0 " width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 19-7-7 7-7" /> <path d="M19 12H5" /></svg></a>
+<h1 class="truncate font-display text-xl font-medium">Database</h1>
+<span class="size-12"></span></header>
+<main class="flex-1 rounded-t-sheet bg-sheet p-4 pb-10">
+<section class="grid gap-3 rise" data-view="default">
+<div class="rounded-tile bg-soft p-5"><h2 class="font-display text-2xl">Connect PostgreSQL</h2><p class="mt-2 text-sm">Desktop preview only. Use sample values and keep real credentials private.</p></div><label class="grid gap-2 text-sm">Connection URL<input autocomplete="off" class="field" type="password" placeholder="Sample connection url"></label>
+<a class="action secondary" href="#fields">Enter separate fields</a>
+<a class="action" href="#tested">Test connection</a>
+<a class="action secondary" href="desktop.html">Cancel</a>
+</section>
+<section class="grid gap-3 rise" data-view="fields">
+<div class="rounded-tile bg-soft p-5"><h2 class="font-display text-2xl">Connect PostgreSQL</h2><p class="mt-2 text-sm">Desktop preview only. Use sample values and keep real credentials private.</p></div><label class="grid gap-2 text-sm">Host<input autocomplete="off" class="field" type="text" placeholder="Sample host"></label>
+<label class="grid gap-2 text-sm">Port<input autocomplete="off" class="field" type="number" placeholder="Sample port"></label>
+<label class="grid gap-2 text-sm">Database<input autocomplete="off" class="field" type="text" placeholder="Sample database"></label>
+<label class="grid gap-2 text-sm">Username<input autocomplete="off" class="field" type="text" placeholder="Sample username"></label>
+<label class="grid gap-2 text-sm">Password<input autocomplete="off" class="field" type="password" placeholder="Sample password"></label>
+<a class="action secondary" href="#default">Use connection URL</a>
+<a class="action" href="#tested">Test connection</a>
+<a class="action secondary" href="desktop.html">Cancel</a>
+</section>
+<section class="grid gap-3 rise" data-view="tested">
+<div class="rounded-tile bg-soft p-6"><img src="../assets/art/planting-seeds.svg" alt="" class="mx-auto h-40 w-full object-contain"><h2 class="mt-5 font-display text-3xl leading-tight">Connection successful</h2><p class="mt-2 text-sm leading-relaxed">The database is ready for your workspace.</p></div>
+<a class="action" href="login.html">Connect and continue</a>
+<a class="action secondary" href="#default">Edit connection</a>
+</section>
+<section class="grid gap-3 rise" data-view="offline">
+<div class="rounded-tile bg-soft p-6"><img src="../assets/art/no-results.svg" alt="" class="mx-auto h-40 w-full object-contain"><h2 class="mt-5 font-display text-3xl leading-tight">Database unavailable</h2><p class="mt-2 text-sm leading-relaxed">Check the connection details or reconnect to your saved database.</p></div>
+<a class="action" href="#tested">Reconnect</a>
+<a class="action secondary" href="#default">Change database</a>
+</section>
+</main>
+</div>
+<div class="toast flip" role="status"><div class="flex items-start gap-3 rounded-tile bg-raise p-4 shadow-xl"><span data-toast-dot class="mt-1.5 size-2.5 shrink-0 rounded-full"></span><div><p data-toast-title class="text-sm font-medium"></p>
+<p data-toast-text class="text-sm text-mute"></p>
+</div>
+</div>
+</div>
+<script src="../assets/app.js"></script>
+</body>
+</html>

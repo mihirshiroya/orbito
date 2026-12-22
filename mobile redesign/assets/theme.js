@@ -11,17 +11,3 @@
   root.classList.toggle('embedded', embedded)
   window.orbito = { embedded, state: embedded ? options.get('state') || '' : location.hash.slice(1) }
 })()
-
-tailwind.config = {
-  darkMode: 'class',
-  theme: {
-    extend: {
-      colors: Object.fromEntries(
-        ['bg', 'sheet', 'card', 'raise', 'line', 'ink', 'mute', 'acc', 'on', 'soft', 'ok', 'warn', 'bad', 'bad-soft']
-          .map((name) => [name, `var(--${name})`]),
-      ),
-      fontFamily: { sans: ['Inter', 'sans-serif'], display: ['Outfit', 'sans-serif'] },
-      borderRadius: { tile: '28px', sheet: '36px' },
-    },
-  },
-}
