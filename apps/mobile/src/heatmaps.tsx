@@ -7,7 +7,7 @@ import { api } from './session'
 type Day = { date: string; minutes: number; completed: number; value: number }
 type Cell = { label: string; intensity: number }
 const side = 32
-function Grid({
+export function Grid({
   columns,
   rows,
 }: {

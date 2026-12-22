@@ -60,6 +60,8 @@ type Topic = Named & { subtopics: Section[] }
 type Note = { folder: Folder; doc: { topics: Topic[] } }
 export type Workspace = { id: string; name: string; description: string | null }
 export type Task = {
+  createdAt: number
+  completedAt: number | null
   description: string
   priority: string
   updatedAt: number
@@ -95,18 +97,8 @@ export type Review = {
   sessions: number
   completed: string[]
 }
-export type Dashboard = {
-  hourlyHeatmap: { date: string; hour: number; minutes: number }[]
-  metrics: {
-    key: string
-    label: string
-    unit: string
-    today: number
-    weekTotal: number
-  }[]
-  activity: { id: string; text: string; meta: string; ago: string }[]
-  weekSeries: { label: string; current: number; previous: number }[]
-}
+export type Dashboard =
+  import('../../../Frontend/src/components/Ui/analytics-data').AnalyticsData
 export type User = {
   id: string
   firstName: string

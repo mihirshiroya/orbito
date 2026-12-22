@@ -1,3 +1,4 @@
+jest.mock('@react-native-community/datetimepicker', () => 'DateTimePicker')
 import {
   fireEvent,
   render,
@@ -44,6 +45,9 @@ jest.mock('../src/session', () => ({
   },
 }))
 jest.mock('lucide-react-native', () => ({
+  CalendarDays: 'CalendarDays',
+  Clock3: 'Clock3',
+  X: 'X',
   AlertCircle: 'AlertCircle',
   Inbox: 'Inbox',
 }))

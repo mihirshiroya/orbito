@@ -1,3 +1,4 @@
+import { PickerField } from '../src/picker-field'
 import { useState } from 'react'
 import { Alert, Pressable, View } from 'react-native'
 import { router, useLocalSearchParams } from 'expo-router'
@@ -177,11 +178,11 @@ function Editor({
             value={minutes}
             onChangeText={(v) => plan(v.replace(/\D/g, ''))}
           />
-          <Field
+          <PickerField
+            mode="date"
             label="Deadline"
-            placeholder="YYYY-MM-DD"
             value={date}
-            onChangeText={setDate}
+            onChange={setDate}
           />
           {!valid && <Body>Enter a valid date or clear the deadline.</Body>}
         </>

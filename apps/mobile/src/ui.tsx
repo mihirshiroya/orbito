@@ -26,10 +26,12 @@ export function Screen({
   children,
   light = false,
   scroll = true,
+  gutter = space.page,
 }: {
   children: ReactNode
   light?: boolean
   scroll?: boolean
+  gutter?: number
 }) {
   const dark = useColorScheme() === 'dark' && !light
   const colors = dark ? tokens.dark : tokens.light
@@ -44,7 +46,10 @@ export function Screen({
           {scroll ? (
             <ScrollView
               keyboardShouldPersistTaps="handled"
-              contentContainerStyle={styles.page}
+              contentContainerStyle={[
+                styles.page,
+                { paddingHorizontal: gutter },
+              ]}
             >
               {children}
             </ScrollView>

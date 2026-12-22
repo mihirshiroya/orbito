@@ -1,3 +1,4 @@
+import { PickerField } from './picker-field'
 import * as EntryUI from './entry-ui'
 import { useState } from 'react'
 import { ScrollView, View, Pressable, Text } from 'react-native'
@@ -132,7 +133,7 @@ const prompts = [
   ['Your goals', 'Add a goal in any category. Target dates are optional.'],
   [
     'Your routine',
-    'Use 24-hour time for your usual schedule. Leave any hours you don’t track blank.',
+    'Choose your usual schedule. Leave any hours you don’t track blank.',
   ],
   [
     'Your habits',
@@ -165,7 +166,7 @@ export function Editor({ setup = false }: { setup?: boolean }) {
     setBusy(true)
     setError('')
     try {
-      await save(skip ? {} : clean(draft), setup, baseline, skip)
+      await save(skip ? {} : clean(draft), setup, baseline)
       if (!setup) close()
     } catch (e) {
       void load().catch(() => {})
@@ -224,14 +225,15 @@ export function Editor({ setup = false }: { setup?: boolean }) {
       return (
         <Card key={field}>
           <Body>{label}</Body>
-          <View style={setup ? { flexDirection: 'row', gap: 12 } : { gap: 12 }}>
+          <View style={{ gap: 12 }}>
             {['Start', 'End'].map((side, i) => (
-              <View key={side} style={setup ? { flex: 1 } : undefined}>
-                <Field
+              <View key={side}>
+                <PickerField
+                  mode="time"
                   label={side}
-                  placeholder="HH:MM"
+                  context={label}
                   value={range[i] || ''}
-                  onChangeText={(v) => {
+                  onChange={(v) => {
                     const start = i === 0 ? v : range[0] || ''
                     const end = i === 1 ? v : range[1] || ''
                     set(start || end ? start + '–' + end : '')
@@ -243,20 +245,23 @@ export function Editor({ setup = false }: { setup?: boolean }) {
         </Card>
       )
     }
-    if (step === 2 || field === 'name')
+    if (step === 2)
+      return (
+        <PickerField
+          key={field}
+          mode="time"
+          label={label}
+          value={value}
+          onChange={set}
+        />
+      )
+    if (field === 'name')
       return (
         <Field
           key={field}
           label={label}
           value={value}
           maxLength={1500}
-          placeholder={
-            step === 2
-              ? /Wake|Sleep/.test(field)
-                ? '07:00'
-                : '09:00–17:00'
-              : undefined
-          }
           onChangeText={set}
         />
       )
@@ -342,11 +347,11 @@ export function Editor({ setup = false }: { setup?: boolean }) {
               />
               {step === 1 && (
                 <>
-                  <Field
+                  <PickerField
+                    mode="date"
                     label="Target date"
-                    placeholder="YYYY-MM-DD"
                     value={item.date || ''}
-                    onChangeText={(date) => patch({ date })}
+                    onChange={(date) => patch({ date })}
                   />
                   <Action
                     title={item.completed ? 'Reopen goal' : 'Mark complete'}

@@ -1,14 +1,3 @@
-jest.mock('@shopify/react-native-skia', () => {
-  if (require('react-native').Platform.OS === 'android')
-    throw new Error('Skia unavailable at startup')
-  return {
-    Canvas: 'Canvas',
-    Group: 'Group',
-    Path: 'Path',
-    Circle: 'Circle',
-    Oval: 'Oval',
-  }
-})
 import { render, screen, fireEvent } from '@testing-library/react-native'
 import { Text, Pressable } from 'react-native'
 import { SessionProvider, useSession, api } from '../src/session'
@@ -112,9 +101,10 @@ test('concurrent expired access requests share a single refresh operation', asyn
   expect(api!.profile).toHaveBeenCalledTimes(2)
 })
 
-test('first setup launches a dismissible native tour', async () => {
+test('first setup opens the workspace without a tour', async () => {
   function Complete() {
-    const { save } = useSession()
+    const { save, account } = useSession()
+    if (account?.preferences.onboardingComplete) return <Text>Ready</Text>
     return (
       <Pressable onPress={() => save({}, true)}>
         <Text>Finish</Text>
@@ -140,8 +130,6 @@ test('first setup launches a dismissible native tour', async () => {
     </SessionProvider>,
   )
   fireEvent.press(await screen.findByText('Finish'))
-  fireEvent.press(await screen.findByText('Next'))
-  expect(screen.getByText('Start your day')).toBeTruthy()
-  fireEvent.press(screen.getByText('Skip tour'))
+  expect(await screen.findByText('Ready')).toBeTruthy()
   expect(screen.queryByText('Skip tour')).toBeNull()
 })

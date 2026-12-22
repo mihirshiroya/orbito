@@ -1,5 +1,5 @@
 # EAS starts at the Git root. Upload only the managed Expo app and
-# the two shared modules referenced by apps/mobile/metro.config.js.
+# the shared modules referenced by apps/mobile/metro.config.js.
 /*
 !/apps
 /apps/*
@@ -12,6 +12,7 @@
 !/apps/mobile/app.json
 !/apps/mobile/eas.json
 !/apps/mobile/metro.config.js
+!/apps/mobile/react-native.config.js
 !/apps/mobile/package.json
 !/apps/mobile/package-lock.json
 !/apps/mobile/tsconfig.json
@@ -25,6 +26,11 @@
 !/Frontend/src/pages/preferences
 /Frontend/src/pages/preferences/*
 !/Frontend/src/pages/preferences/model.ts
+!/Frontend/src/components
+/Frontend/src/components/*
+!/Frontend/src/components/Ui
+/Frontend/src/components/Ui/*
+!/Frontend/src/components/Ui/analytics-data.ts
 
 !/packages
 /packages/*
