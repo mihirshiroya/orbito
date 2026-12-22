@@ -1,3 +1,4 @@
+import { Check } from 'lucide-react-native'
 import { PickerField } from './picker-field'
 import * as EntryUI from './entry-ui'
 import { useState } from 'react'
@@ -109,14 +110,28 @@ function SetupChoices({
   value,
   change,
 }: React.ComponentProps<typeof Choices>) {
+  const c = EntryUI.useEntryColors()
+  const reminders = label === 'Task check-in interval'
   return (
     <View style={{ gap: 10 }}>
-      <EntryUI.Label>{label}</EntryUI.Label>
+      {!!label && (
+        <Text
+          style={{ fontFamily: 'EntryDisplay', fontSize: 18, color: c.ink }}
+        >
+          {reminders ? 'Task reminders' : label}
+        </Text>
+      )}
+      {reminders && (
+        <Text style={[EntryUI.styles.text, { color: c.muted }]}>
+          Check in while a task is running.
+        </Text>
+      )}
       <View style={EntryUI.styles.wrap}>
         {items.map((item) => (
           <EntryUI.Chip
             key={item}
             name={item || 'No preference'}
+            caption={reminders ? item + ' min' : undefined}
             checked={item === value}
             onPress={() => change(item)}
           />
@@ -125,31 +140,12 @@ function SetupChoices({
     </View>
   )
 }
-const prompts = [
-  [
-    'About you',
-    'Choose a role and any interests you’d like to include. You can edit these later.',
-  ],
-  ['Your goals', 'Add a goal in any category. Target dates are optional.'],
-  [
-    'Your routine',
-    'Choose your usual schedule. Leave any hours you don’t track blank.',
-  ],
-  [
-    'Your habits',
-    'Choose what to keep, build or cut back on. Set how often to check in during a task.',
-  ],
-  [
-    'Your skills',
-    'Add a skill or course to track progress and save resources.',
-  ],
-  ['Your preferences', 'Choose how you’d like to receive help and reminders.'],
-]
-
 export function Editor({ setup = false }: { setup?: boolean }) {
   const { account, save, load } = useSession()
   const [baseline] = useState(account?.preferences)
   const [draft, setDraft] = useState<Values>({})
+  const colors = EntryUI.useEntryColors()
+  const [skillTab, selectSkill] = useState(0)
   const [step, jump] = useState(0)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
@@ -184,6 +180,83 @@ export function Editor({ setup = false }: { setup?: boolean }) {
     const set = (v: string | Entry[]) =>
       setDraft((old) => ({ ...old, [field]: v }))
     const value = String(values[field] ?? '')
+    if (setup && field === 'occupation')
+      return (
+        <EntryUI.SelectionSheet
+          key={field}
+          label={label}
+          summary={value || 'Select occupation'}
+        >
+          <SetupChoices
+            items={occupations}
+            label=""
+            value={value}
+            change={set}
+          />
+          <EntryUI.Input
+            label="Occupation or custom role"
+            value={value}
+            onChangeText={set}
+          />
+        </EntryUI.SelectionSheet>
+      )
+    if (setup && field === 'interests') {
+      const chosen = entries(values, field)
+      const custom = chosen.filter((item) => !interests.includes(item.name))
+      const selected = chosen.map((item) => item.name).filter(Boolean)
+      return (
+        <EntryUI.SelectionSheet
+          key={field}
+          label={label}
+          selected={selected}
+          summary={
+            selected.length ? selected.length + ' selected' : 'Select interests'
+          }
+        >
+          <View style={EntryUI.styles.wrap}>
+            {interests.map((name) => {
+              const checked = selected.includes(name)
+              return (
+                <EntryUI.Chip
+                  key={name}
+                  name={name}
+                  multiple
+                  checked={checked}
+                  onPress={() =>
+                    set(
+                      checked
+                        ? chosen.filter((it) => it.name !== name)
+                        : [...chosen, { name }],
+                    )
+                  }
+                />
+              )
+            })}
+          </View>
+          {custom.map((item, i) => (
+            <View key={i}>
+              <EntryUI.Input
+                label={'Other interest ' + (i + 1)}
+                value={item.name}
+                onChangeText={(name) =>
+                  set(chosen.map((it) => (it === item ? { ...it, name } : it)))
+                }
+              />
+              <EntryUI.Button
+                title="Remove"
+                onPress={() => set(chosen.filter((it) => it !== item))}
+              />
+            </View>
+          ))}
+          <EntryUI.Button
+            title="Add to Areas of interest"
+            caption="Add interest"
+            disabled={chosen.length >= 100}
+            onPress={() => set([...chosen, { name: '' }])}
+          />
+        </EntryUI.SelectionSheet>
+      )
+    }
     if (options[field])
       return (
         <Options
@@ -224,11 +297,20 @@ export function Editor({ setup = false }: { setup?: boolean }) {
       const range = value.split('–')
       return (
         <Card key={field}>
-          <Body>{label}</Body>
-          <View style={{ gap: 12 }}>
+          <Body>
+            {setup
+              ? label
+                  .split(' ')
+                  .slice(1)
+                  .join(' ')
+                  .replace(/^./, (x) => x.toUpperCase())
+              : label}
+          </Body>
+          <View style={setup ? EntryUI.styles.row : { gap: 12 }}>
             {['Start', 'End'].map((side, i) => (
-              <View key={side}>
+              <View key={side} style={setup ? { flex: 1 } : undefined}>
                 <PickerField
+                  entry={setup ? colors : undefined}
                   mode="time"
                   label={side}
                   context={label}
@@ -248,9 +330,12 @@ export function Editor({ setup = false }: { setup?: boolean }) {
     if (step === 2)
       return (
         <PickerField
+          entry={setup ? colors : undefined}
           key={field}
           mode="time"
-          label={label}
+          label={
+            setup ? (field.endsWith('Wake') ? 'Wake-up' : 'Bedtime') : label
+          }
           value={value}
           onChange={set}
         />
@@ -269,47 +354,22 @@ export function Editor({ setup = false }: { setup?: boolean }) {
     return (
       <Card key={field}>
         {setup ? (
-          <View
-            style={[EntryUI.styles.wrap, { justifyContent: 'space-between' }]}
+          <Text
+            style={{
+              fontFamily: 'EntryDisplay',
+              fontSize: 18,
+              color: colors.ink,
+            }}
           >
-            <Body>{label}</Body>
-            <EntryUI.Button
-              kind="link"
-              title={'Add to ' + label}
-              caption="Add"
-              disabled={rows.length >= 100}
-              onPress={() => set([...rows, { name: '' }])}
-            />
-          </View>
+            {label}
+          </Text>
         ) : (
           <Body>{label}</Body>
         )}
         {field === 'interests' && (
-          <View
-            style={
-              setup
-                ? EntryUI.styles.wrap
-                : { flexDirection: 'row', flexWrap: 'wrap' }
-            }
-          >
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap' }}>
             {interests.map((name) => {
               const checked = rows.some((item) => item.name === name)
-              if (setup)
-                return (
-                  <EntryUI.Chip
-                    multiple
-                    key={name}
-                    name={name}
-                    checked={checked}
-                    onPress={() =>
-                      set(
-                        checked
-                          ? rows.filter((item) => item.name !== name)
-                          : [...rows, { name }],
-                      )
-                    }
-                  />
-                )
               return (
                 <Pressable
                   key={name}
@@ -338,25 +398,84 @@ export function Editor({ setup = false }: { setup?: boolean }) {
           const streak = preferences.habitStreaks[field]?.[i]
           return (
             <View key={i} style={{ gap: 8 }}>
-              <Field
-                label={label + ' ' + (i + 1)}
-                placeholder={hint}
-                maxLength={1500}
-                value={item.name}
-                onChangeText={(name) => patch({ name })}
-              />
+              {setup ? (
+                <View style={[EntryUI.styles.row, { gap: 6 }]}>
+                  {step === 1 && (
+                    <Pressable
+                      accessibilityRole="button"
+                      accessibilityLabel={
+                        item.completed ? 'Reopen goal' : 'Mark complete'
+                      }
+                      accessibilityState={{ selected: !!item.completed }}
+                      onPress={() => patch({ completed: !item.completed })}
+                      style={{
+                        width: 36,
+                        height: 48,
+                        justifyContent: 'center',
+                        alignItems: 'center',
+                      }}
+                    >
+                      <View
+                        style={{
+                          borderWidth: 2,
+                          borderRadius: 13,
+                          width: 26,
+                          height: 26,
+                          borderColor: item.completed
+                            ? colors.accent
+                            : colors.muted,
+                          backgroundColor: item.completed
+                            ? colors.accent
+                            : 'transparent',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                        }}
+                      >
+                        {item.completed && (
+                          <Check size={18} color={colors.on} />
+                        )}
+                      </View>
+                    </Pressable>
+                  )}
+                  <View style={{ flex: 1 }}>
+                    <EntryUI.Input
+                      hideLabel
+                      label={label + ' ' + (i + 1)}
+                      placeholder={hint}
+                      maxLength={1500}
+                      value={item.name}
+                      onChangeText={(name) => patch({ name })}
+                    />
+                  </View>
+                  <EntryUI.Button
+                    title="Remove"
+                    onPress={() => set(rows.filter((_, j) => j !== i))}
+                  />
+                </View>
+              ) : (
+                <Field
+                  label={label + ' ' + (i + 1)}
+                  placeholder={hint}
+                  maxLength={1500}
+                  value={item.name}
+                  onChangeText={(name) => patch({ name })}
+                />
+              )}
               {step === 1 && (
                 <>
                   <PickerField
+                    entry={setup ? colors : undefined}
                     mode="date"
                     label="Target date"
                     value={item.date || ''}
                     onChange={(date) => patch({ date })}
                   />
-                  <Action
-                    title={item.completed ? 'Reopen goal' : 'Mark complete'}
-                    onPress={() => patch({ completed: !item.completed })}
-                  />
+                  {!setup && (
+                    <Action
+                      title={item.completed ? 'Reopen goal' : 'Mark complete'}
+                      onPress={() => patch({ completed: !item.completed })}
+                    />
+                  )}
                 </>
               )}
               {streak !== undefined &&
@@ -366,7 +485,7 @@ export function Editor({ setup = false }: { setup?: boolean }) {
               {step === 4 && (
                 <>
                   <Progress
-                    solid={setup ? EntryUI.accent : undefined}
+                    solid={setup ? colors.accent : undefined}
                     label={item.name + ' progress'}
                     value={skillProgress(item, field)}
                     change={(progress) => patch({ progress })}
@@ -381,8 +500,13 @@ export function Editor({ setup = false }: { setup?: boolean }) {
                       )?.[0]
                       if (!target || target === field) return
                       const changes = moveSkill(values, field, i, target)
-                      if (changes) setDraft((old) => ({ ...old, ...changes }))
-                      else
+                      if (changes) {
+                        setDraft((old) => ({ ...old, ...changes }))
+                        if (setup)
+                          selectSkill(
+                            skillColumns.findIndex((col) => col[0] === target),
+                          )
+                      } else
                         setError(
                           item.name.trim()
                             ? 'Destination is full.'
@@ -408,14 +532,35 @@ export function Editor({ setup = false }: { setup?: boolean }) {
                   />
                 </>
               )}
-              <Action
-                title="Remove"
-                onPress={() => set(rows.filter((_, j) => j !== i))}
-              />
+              {!setup && (
+                <Action
+                  title="Remove"
+                  onPress={() => set(rows.filter((_, j) => j !== i))}
+                />
+              )}
             </View>
           )
         })}
-        {!setup && (
+        {setup ? (
+          <EntryUI.Button
+            title={'Add to ' + label}
+            caption={
+              'Add ' +
+              (step === 1
+                ? 'goal'
+                : field === 'commitments'
+                  ? 'commitment'
+                  : step === 3
+                    ? 'habit'
+                    : field === 'courses'
+                      ? 'course'
+                      : 'skill')
+            }
+            kind="link"
+            disabled={rows.length >= 100}
+            onPress={() => set([...rows, { name: '' }])}
+          />
+        ) : (
           <Action
             title={'Add to ' + label}
             disabled={rows.length >= 100}
@@ -429,6 +574,43 @@ export function Editor({ setup = false }: { setup?: boolean }) {
     return (
       <EntryUI.Page
         key={step}
+        header={
+          <View
+            style={{
+              paddingHorizontal: 16,
+              paddingTop: 16,
+              paddingBottom: 20,
+              gap: 20,
+            }}
+          >
+            <View
+              style={[
+                EntryUI.styles.row,
+                { height: 48, justifyContent: 'space-between' },
+              ]}
+            >
+              {step > 0 ? (
+                <EntryUI.Button
+                  title="Back"
+                  disabled={busy}
+                  onPress={() => jump(step - 1)}
+                />
+              ) : (
+                <EntryUI.Logo color={colors.accent} />
+              )}
+              <EntryUI.Button
+                title="Skip setup"
+                disabled={busy}
+                onPress={() => submit(true)}
+              />
+            </View>
+            <EntryUI.Intro
+              title={current.title}
+              step={step}
+              total={sections.length}
+            />
+          </View>
+        }
         footer={
           <>
             {error ? <EntryUI.Notice message={error} /> : null}
@@ -441,29 +623,60 @@ export function Editor({ setup = false }: { setup?: boolean }) {
           </>
         }
       >
-        <View style={[EntryUI.styles.row, { justifyContent: 'space-between' }]}>
-          {step > 0 ? (
-            <EntryUI.Button
-              title="Back"
-              disabled={busy}
-              onPress={() => jump(step - 1)}
-            />
-          ) : (
-            <EntryUI.Label>Getting started</EntryUI.Label>
-          )}
-          <EntryUI.Button
-            title="Skip setup"
-            disabled={busy}
-            onPress={() => submit(true)}
-          />
-        </View>
-        <EntryUI.Intro
-          title={prompts[step][0]}
-          description={prompts[step][1]}
-          step={step}
-          total={sections.length}
-        />
-        {fields}
+        {step === 2 ? (
+          ['Weekdays', 'Weekends'].map((day, i) => (
+            <View key={day} style={{ gap: 16 }}>
+              <Text
+                style={{
+                  fontFamily: 'EntryDisplay',
+                  fontSize: 18,
+                  color: colors.ink,
+                }}
+              >
+                {day}
+              </Text>
+              <View style={[EntryUI.styles.row, { alignItems: 'flex-start' }]}>
+                {fields.slice(i * 4, i * 4 + 2).map((f, j) => (
+                  <View key={j} style={{ flex: 1 }}>
+                    {f}
+                  </View>
+                ))}
+              </View>
+              {fields.slice(i * 4 + 2, i * 4 + 4)}
+            </View>
+          ))
+        ) : step === 4 ? (
+          <>
+            <Text style={[EntryUI.styles.text, { color: colors.muted }]}>
+              Move skills between lists at any time. Resources and progress
+              travel with each skill.
+            </Text>
+            <ScrollView
+              horizontal
+              style={{ flexGrow: 0 }}
+              showsHorizontalScrollIndicator={false}
+              contentContainerStyle={{ gap: 6, alignItems: 'center' }}
+            >
+              {skillColumns.map(([key, label], i) => (
+                <EntryUI.Chip
+                  key={key}
+                  name={label + ' list'}
+                  caption={
+                    ['To acquire', 'Courses', 'Skills'][i] +
+                    ' ' +
+                    entries(values, key).length
+                  }
+                  checked={skillTab === i}
+                  onPress={() => selectSkill(i)}
+                />
+              ))}
+            </ScrollView>
+            {fields[skillTab]}
+            {fields[3]}
+          </>
+        ) : (
+          fields
+        )}
       </EntryUI.Page>
     )
   return (

@@ -1,3 +1,4 @@
+import { Outfit_500Medium } from '@expo-google-fonts/outfit/500Medium'
 import { SessionProvider, useSession } from '../src/session'
 import { Stack } from 'expo-router'
 import { useFonts } from 'expo-font'
@@ -11,6 +12,7 @@ export default function RootLayout() {
     Inter: Inter_400Regular,
     InterMedium: Inter_500Medium,
     Outfit: Outfit_600SemiBold,
+    EntryDisplay: Outfit_500Medium,
   })
   if (!ready && !error)
     return (
@@ -29,6 +31,7 @@ function Routes() {
   return (
     <Stack screenOptions={{ headerShown: false, gestureEnabled: true }}>
       <Stack.Protected guard={!account}>
+        <Stack.Screen name="launch" />
         <Stack.Screen name="login" />
       </Stack.Protected>
       <Stack.Protected
