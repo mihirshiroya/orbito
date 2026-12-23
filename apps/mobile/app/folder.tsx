@@ -5,7 +5,16 @@ import type { NoteKind } from '../src/api'
 import { Markdown } from '../src/markdown'
 import { router, useLocalSearchParams } from 'expo-router'
 import { useState, useCallback } from 'react'
-import { Screen, Card, Action, Field, Heading, Feedback, Body } from '../src/ui'
+import {
+  Screen,
+  Segments,
+  Card,
+  Action,
+  Field,
+  Heading,
+  Feedback,
+  Body,
+} from '../src/ui'
 import { api } from '../src/session'
 import { useResource } from '../src/resource'
 
@@ -123,7 +132,13 @@ export default function Folder() {
     'folder:' + id,
     get,
   )
+  const [mode, setMode] = useState('Read')
   const [search, setSearch] = useState('')
+  const tools = (content: React.ReactNode) => (
+    <View style={{ gap: 8, display: mode === 'Edit' ? 'flex' : 'none' }}>
+      {content}
+    </View>
+  )
   const query = search.trim().toLocaleLowerCase()
   const matches = (value: string) => value.toLocaleLowerCase().includes(query)
   const results = query
@@ -193,13 +208,12 @@ export default function Folder() {
     )
   }
   return (
-    <Screen>
-      <Action
-        title="Back to notes"
-        onPress={() =>
-          router.canGoBack() ? router.back() : router.replace('/notes')
-        }
-      />
+    <Screen
+      title={data?.folder.title ?? 'Notes'}
+      back={() =>
+        router.canGoBack() ? router.back() : router.replace('/notes')
+      }
+    >
       {error ? (
         <>
           <Feedback kind="error" message={error} />
@@ -209,7 +223,7 @@ export default function Folder() {
       {!data && !error && <Feedback kind="loading" message="Loading notes…" />}
       {data && (
         <>
-          <Heading>{data.folder.title}</Heading>
+          <Segments options={['Read', 'Edit']} value={mode} change={setMode} />
           <Field
             label="Search this folder"
             value={search}
@@ -231,22 +245,29 @@ export default function Folder() {
             </>
           )}
           <View style={{ gap: 16, display: query ? 'none' : 'flex' }}>
-            {controls('folder', data.folder, 'folder')}
-            <Compose
-              label="Add topic"
-              disabled={pending || offline}
-              save={(v) => mutate((t) => api!.topic(t, data.folder.id, v))}
-            />
+            {tools(
+              <>
+                {controls('folder', data.folder, 'folder')}
+                <Compose
+                  label="Add topic"
+                  disabled={pending || offline}
+                  save={(v) => mutate((t) => api!.topic(t, data.folder.id, v))}
+                />
+              </>,
+            )}
+            {!data.doc.topics.length && mode === 'Read' && (
+              <Action title="Add topic" onPress={() => setMode('Edit')} />
+            )}
             {data.doc.topics.map((topic) => (
               <Card key={topic.id}>
                 <Heading>{topic.title}</Heading>
-                {controls('topics', topic, 'topic')}
+                {tools(controls('topics', topic, 'topic'))}
                 {topic.subtopics.map((section) => (
-                  <Card key={section.id}>
+                  <View style={{ gap: 12 }} key={section.id}>
                     <Heading>{section.title}</Heading>
-                    {controls('subtopics', section, 'section')}
+                    {tools(controls('subtopics', section, 'section'))}
                     {section.content.map((block) => (
-                      <Card key={block.id}>
+                      <View style={{ gap: 8 }} key={block.id}>
                         {block.language === 'video' ? (
                           <NoteVideo
                             key={block.content}
@@ -267,45 +288,54 @@ export default function Folder() {
                             }
                           />
                         )}
-                        {(block.type === 'text' || block.type === 'code') && (
-                          <Compose
-                            label={
-                              block.type === 'code' ? 'Edit code' : 'Edit text'
-                            }
-                            markdown={block.language === 'markdown'}
-                            initial={block.content}
-                            multiline
-                            disabled={pending || offline}
-                            save={(v) =>
-                              mutate((t) =>
-                                api!.updateBlock(t, block.id, v, block.content),
-                              )
-                            }
-                          />
-                        )}
-                        {controls('content', block, 'block')}
-                      </Card>
+                        {(block.type === 'text' || block.type === 'code') &&
+                          tools(
+                            <Compose
+                              label={
+                                block.type === 'code'
+                                  ? 'Edit code'
+                                  : 'Edit text'
+                              }
+                              markdown={block.language === 'markdown'}
+                              initial={block.content}
+                              multiline
+                              disabled={pending || offline}
+                              save={(v) =>
+                                mutate((t) =>
+                                  api!.updateBlock(
+                                    t,
+                                    block.id,
+                                    v,
+                                    block.content,
+                                  ),
+                                )
+                              }
+                            />,
+                          )}
+                        {mode === 'Edit' && controls('content', block, 'block')}
+                      </View>
                     ))}
-                    {!section.content.some(
-                      (b) => b.language === 'markdown',
-                    ) && (
-                      <Compose
-                        label="Add Markdown"
-                        markdown
-                        multiline
-                        disabled={pending || offline}
-                        save={(v) =>
-                          mutate((t) => api!.addMarkdown(t, section.id, v))
-                        }
-                      />
-                    )}
-                  </Card>
+                    {!section.content.some((b) => b.language === 'markdown') &&
+                      tools(
+                        <Compose
+                          label="Add Markdown"
+                          markdown
+                          multiline
+                          disabled={pending || offline}
+                          save={(v) =>
+                            mutate((t) => api!.addMarkdown(t, section.id, v))
+                          }
+                        />,
+                      )}
+                  </View>
                 ))}
-                <Compose
-                  label="Add section"
-                  disabled={pending || offline}
-                  save={(v) => mutate((t) => api!.section(t, topic.id, v))}
-                />
+                {tools(
+                  <Compose
+                    label="Add section"
+                    disabled={pending || offline}
+                    save={(v) => mutate((t) => api!.section(t, topic.id, v))}
+                  />,
+                )}
               </Card>
             ))}
           </View>

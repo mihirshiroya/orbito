@@ -134,7 +134,8 @@ test('Home opens tasks, reports, calendar and profile through the native routes'
   fireEvent.press(screen.getByLabelText('Calendar'))
   expect(router.push).toHaveBeenCalledWith('/calendar')
   fireEvent.press(screen.getByLabelText('More'))
-  fireEvent.press(screen.getByText('Profile'))
+  expect(router.push).toHaveBeenCalledWith('/menu')
+  fireEvent.press(screen.getByLabelText('Your profile'))
   expect(router.push).toHaveBeenCalledWith('/profile')
   expect(screen.getByText('Day is active')).toBeTruthy()
 })
@@ -200,10 +201,7 @@ test('active focus pill opens the running task and renders the metric grid', () 
   expect(screen.getByText('Completion rate')).toBeTruthy()
   expect(screen.getByText('High')).toBeTruthy()
   fireEvent.press(screen.getByLabelText('Focus timer for Review design'))
-  expect(router.push).toHaveBeenCalledWith({
-    pathname: '/details',
-    params: { taskId: '1' },
-  })
+  expect(router.push).toHaveBeenCalledWith('/timer')
 })
 test('Home tour can be opened and dismissed from the empty board', () => {
   mockBoard.tasks = []

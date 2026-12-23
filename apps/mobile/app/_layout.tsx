@@ -43,18 +43,18 @@ function Routes() {
         <Stack.Screen name="index" />
         <Stack.Screen name="(tabs)" />
         <Stack.Screen name="calendar" />
+        <Stack.Screen name="timer" />
+        <Stack.Screen name="sessions" />
+        <Stack.Screen name="menu" />
+        <Stack.Screen name="notifications" />
+        <Stack.Screen name="workspaces" />
+        <Stack.Screen name="workspace" />
+        <Stack.Screen name="settings" />
         <Stack.Screen name="reports" />
         <Stack.Screen name="security" />
         <Stack.Screen name="folder" />
         <Stack.Screen name="details" options={{ presentation: 'modal' }} />
-        <Stack.Screen
-          name="preferences"
-          options={{
-            presentation: 'formSheet',
-            sheetAllowedDetents: [0.6, 1],
-            sheetGrabberVisible: true,
-          }}
-        />
+        <Stack.Screen name="preferences" />
       </Stack.Protected>
     </Stack>
   )

@@ -51,6 +51,7 @@ jest.mock('../src/resource', () => ({
 }))
 test('preview preserves the unsaved Markdown source', () => {
   render(<Folder />)
+  fireEvent.press(screen.getByText('Edit'))
   fireEvent.press(screen.getByText('Add Markdown'))
   fireEvent.changeText(screen.getByLabelText('Add Markdown'), '**Draft**')
   fireEvent.press(screen.getByText('Preview Markdown'))
@@ -61,6 +62,7 @@ test('preview preserves the unsaved Markdown source', () => {
 
 test('search finds code inside a section without discarding an open draft', () => {
   render(<Folder />)
+  fireEvent.press(screen.getByText('Edit'))
   fireEvent.press(screen.getByText('Add Markdown'))
   fireEvent.changeText(
     screen.getByLabelText('Add Markdown'),
@@ -70,4 +72,16 @@ test('search finds code inside a section without discarding an open draft', () =
   expect(screen.getByText('Topic / Section')).toBeTruthy()
   fireEvent.press(screen.getByText('Clear search'))
   expect(screen.getByDisplayValue('Work in progress')).toBeTruthy()
+})
+
+test('switching to read mode keeps the unsaved editor draft', () => {
+  render(<Folder />)
+  expect(screen.queryByText('Add Markdown')).toBeNull()
+  fireEvent.press(screen.getByText('Edit'))
+  fireEvent.press(screen.getByText('Add Markdown'))
+  fireEvent.changeText(screen.getByLabelText('Add Markdown'), 'Draft text')
+  fireEvent.press(screen.getByText('Read'))
+  expect(screen.queryByDisplayValue('Draft text')).toBeNull()
+  fireEvent.press(screen.getByText('Edit'))
+  expect(screen.getByDisplayValue('Draft text')).toBeTruthy()
 })

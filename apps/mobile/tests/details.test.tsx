@@ -57,6 +57,7 @@ afterEach(() => {
 })
 test('edit moves a task and changes priority without altering untouched dates', async () => {
   render(<Details />)
+  fireEvent.press(screen.getByText('Edit task'))
   fireEvent.press(screen.getByText('Study'))
   fireEvent.press(screen.getByText('High'))
   fireEvent.changeText(screen.getByLabelText('Title'), 'Read chapter')
@@ -73,6 +74,7 @@ test('edit moves a task and changes priority without altering untouched dates', 
 test('a delete tap alone cannot remove a task', () => {
   const alert = jest.spyOn(Alert, 'alert').mockImplementation(() => {})
   render(<Details />)
+  fireEvent.press(screen.getByText('Edit task'))
   fireEvent.press(screen.getByText('Delete task'))
   expect(alert).toHaveBeenCalled()
   expect(mockRemove).not.toHaveBeenCalled()

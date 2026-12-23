@@ -1,4 +1,15 @@
-import { FlatList, View } from 'react-native'
+import { Folder, Plus, Search, X } from 'lucide-react-native'
+import { MobileDock, Running } from '../../src/mobile-dock'
+import { s } from '../../src/home-style'
+const tones = [
+  ['#ede5fc', '#3a2954'],
+  ['#dfedff', '#203955'],
+  ['#ffefce', '#483520'],
+  ['#def5e8', '#163d34'],
+  ['#ffe5ec', '#50293a'],
+  ['#d5f2f5', '#173c42'],
+]
+import { FlatList, View, Text, Image, Pressable, TextInput } from 'react-native'
 import { router } from 'expo-router'
 import { useState } from 'react'
 import {
@@ -6,7 +17,7 @@ import {
   Card,
   Action,
   Field,
-  Heading,
+  usePalette,
   Feedback,
   Body,
 } from '../../src/ui'
@@ -18,35 +29,101 @@ export default function Notes() {
     'folders',
     api!.folders,
   )
+  const { data: board } = useResource('board', api!.board)
+  const c = usePalette()
+  const [creating, create] = useState(false)
   const [search, filter] = useState('')
   const [title, rename] = useState('')
   const folders = data?.filter((folder) =>
     folder.title.toLowerCase().includes(search.toLowerCase().trim()),
   )
   return (
-    <Screen scroll={false}>
+    <Screen
+      scroll={false}
+      title="All notes"
+      subtitle={(data?.length ?? 0) + ' folders'}
+      right={
+        <View style={s.row}>
+          <Running board={board} />
+          <Pressable
+            accessibilityLabel={creating ? 'Cancel' : 'New folder'}
+            accessibilityRole="button"
+            style={[s.circle, { backgroundColor: c.raise }]}
+            onPress={() => create(!creating)}
+          >
+            {creating ? <X color={c.ink} /> : <Plus color={c.ink} />}
+          </Pressable>
+        </View>
+      }
+      footer={<MobileDock selected="Notes" />}
+    >
       <FlatList
         data={folders ?? []}
         initialNumToRender={5}
         windowSize={5}
         keyboardShouldPersistTaps="handled"
         keyExtractor={(row) => row.id}
-        contentContainerStyle={{ padding: 24, gap: 16 }}
+        numColumns={2}
+        columnWrapperStyle={{ gap: 8 }}
+        contentContainerStyle={{ paddingBottom: 128, gap: 8 }}
         ListHeaderComponent={
           <View style={{ gap: 16 }}>
-            <Heading>Notes</Heading>
-            <Card>
-              <Field label="Folder name" value={title} onChangeText={rename} />
-              <Action
-                title="Create folder"
-                busy={pending}
-                disabled={offline || !title.trim()}
-                onPress={async () => {
-                  if (await mutate((t) => api!.newFolder(t, title.trim())))
-                    rename('')
+            <View
+              style={[
+                s.row,
+                {
+                  borderRadius: 20,
+                  backgroundColor: c.card,
+                  paddingHorizontal: 16,
+                },
+              ]}
+            >
+              <Search color={c.muted} size={20} />
+              <TextInput
+                accessibilityLabel="Search folders"
+                placeholder="Search notes..."
+                placeholderTextColor={c.muted}
+                value={search}
+                onChangeText={filter}
+                style={{
+                  height: 56,
+                  flex: 1,
+                  fontFamily: 'Inter',
+                  fontSize: 16,
+                  color: c.ink,
                 }}
               />
-            </Card>
+              {!!search && (
+                <Pressable
+                  accessibilityLabel="Clear search"
+                  hitSlop={10}
+                  onPress={() => filter('')}
+                >
+                  <X color={c.ink} />
+                </Pressable>
+              )}
+            </View>
+            {creating && (
+              <Card>
+                <Field
+                  label="Folder name"
+                  value={title}
+                  onChangeText={rename}
+                />
+                <Action
+                  title="Create folder"
+                  busy={pending}
+                  disabled={offline || !title.trim()}
+                  onPress={async () => {
+                    if (await mutate((t) => api!.newFolder(t, title.trim()))) {
+                      rename('')
+                      create(false)
+                      filter('')
+                    }
+                  }}
+                />
+              </Card>
+            )}
             {error ? (
               <>
                 <Feedback kind="error" message={error} />
@@ -56,32 +133,54 @@ export default function Notes() {
             {!data && !error && (
               <Feedback kind="loading" message="Loading folders…" />
             )}
-            {!!data?.length && (
-              <Field
-                label="Search folders"
-                value={search}
-                onChangeText={filter}
-              />
-            )}
             {folders?.length === 0 && (
-              <Feedback
-                kind="empty"
-                message={search ? 'No matching folders' : 'No folders yet'}
-              />
+              <View
+                style={{ alignItems: 'center', gap: 12, paddingVertical: 24 }}
+              >
+                <Image
+                  style={{ width: 180, height: 180 }}
+                  source={
+                    search
+                      ? require('../../assets/kanban-no-results.png')
+                      : require('../../assets/notes-empty.png')
+                  }
+                />
+                <Text style={[s.title, { color: c.ink }]}>
+                  {search ? 'No matching notes.' : 'No notes found'}
+                </Text>
+                {!search && !creating && (
+                  <Action title="Create folder" onPress={() => create(true)} />
+                )}
+              </View>
             )}
           </View>
         }
-        renderItem={({ item: folder }) => (
-          <Card key={folder.id}>
-            <Heading>{folder.title}</Heading>
-            <Body>{folder.items} items</Body>
-            <Action
-              title="Open folder"
-              onPress={() =>
-                router.push({ pathname: '/folder', params: { id: folder.id } })
-              }
-            />
-          </Card>
+        renderItem={({ item: folder, index }) => (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={'Open folder ' + folder.title}
+            style={[
+              s.card,
+              {
+                width: '48.7%',
+                minHeight: 154,
+                backgroundColor: tones[index % tones.length][c.dark ? 1 : 0],
+              },
+            ]}
+            onPress={() =>
+              router.push({ pathname: '/folder', params: { id: folder.id } })
+            }
+          >
+            <View style={[s.circle, { backgroundColor: c.raise }]}>
+              <Folder color={c.ink} size={22} />
+            </View>
+            <View style={{ gap: 4 }}>
+              <Text numberOfLines={2} style={[s.title, { color: c.ink }]}>
+                {folder.title}
+              </Text>
+              <Body>{folder.items} items</Body>
+            </View>
+          </Pressable>
         )}
       />
     </Screen>

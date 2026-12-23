@@ -87,7 +87,7 @@ function Choices({
             key={item}
             onPress={() => change(item)}
             style={{
-              borderRadius: 8,
+              borderRadius: 24,
               borderWidth: 1,
               borderColor: value === item ? c.primary : c.border,
               minHeight: 48,
@@ -140,13 +140,21 @@ function SetupChoices({
     </View>
   )
 }
-export function Editor({ setup = false }: { setup?: boolean }) {
+export function Editor({
+  setup = false,
+  initialStep = 0,
+  onClose,
+}: {
+  setup?: boolean
+  initialStep?: number
+  onClose?: () => void
+}) {
   const { account, save, load } = useSession()
   const [baseline] = useState(account?.preferences)
   const [draft, setDraft] = useState<Values>({})
   const colors = EntryUI.useEntryColors()
   const [skillTab, selectSkill] = useState(0)
-  const [step, jump] = useState(0)
+  const [step, jump] = useState(initialStep)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   if (!account || !baseline) return null
@@ -155,6 +163,7 @@ export function Editor({ setup = false }: { setup?: boolean }) {
   const current = sections[step]
   const last = step === sections.length - 1
   function close() {
+    if (onClose) return onClose()
     router.canGoBack() ? router.back() : router.replace('/profile')
   }
   async function submit(skip = false) {
@@ -680,33 +689,34 @@ export function Editor({ setup = false }: { setup?: boolean }) {
       </EntryUI.Page>
     )
   return (
-    <Screen key={step}>
-      <View style={{ gap: 12 }} key={step}>
-        <Body>
-          Preferences · Step {step + 1} of {sections.length}
-        </Body>
-        <View style={{ flexDirection: 'row', gap: 4 }}>
-          {sections.map((s, i) => (
-            <View
-              key={s.title}
-              style={{
-                flex: 1,
-                height: 4,
-                borderRadius: 4,
-                backgroundColor: i <= step ? '#427E87' : '#D0E0E3',
-              }}
-            />
-          ))}
-        </View>
-        <Heading>{current.title}</Heading>
-        <ScrollView horizontal>
-          {sections.map((s, i) => (
+    <Screen title={current.title} back={close} key={step}>
+      <View style={{ gap: 12 }}>
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          style={{ flexGrow: 0 }}
+          contentContainerStyle={{ gap: 6 }}
+        >
+          {sections.map((section, i) => (
             <Pressable
-              key={s.title}
+              key={section.title}
+              accessibilityRole="tab"
+              accessibilityState={{ selected: i === step }}
               onPress={() => jump(i)}
-              style={{ padding: 12, minHeight: 48 }}
+              style={{
+                borderRadius: 24,
+                padding: 14,
+                backgroundColor: i === step ? '#427E87' : '#eaf2f4',
+              }}
             >
-              <Body>{s.title}</Body>
+              <Text
+                style={{
+                  color: i === step ? 'white' : '#243b40',
+                  fontFamily: 'InterMedium',
+                }}
+              >
+                {section.title}
+              </Text>
             </Pressable>
           ))}
         </ScrollView>

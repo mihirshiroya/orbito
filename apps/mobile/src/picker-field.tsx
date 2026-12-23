@@ -107,10 +107,14 @@ export function PickerField({
         style={{
           flexDirection: 'row',
           alignItems: 'center',
-          borderRadius: entry ? 20 : 12,
-          borderWidth: entry ? 0 : 1,
+          borderRadius: 20,
+          borderWidth: 0,
           borderColor: c.border,
-          backgroundColor: entry && date ? undefined : c.surface,
+          backgroundColor: entry
+            ? date
+              ? undefined
+              : c.surface
+            : c.background,
         }}
       >
         <Pressable
@@ -125,7 +129,7 @@ export function PickerField({
             flex: 1,
             flexDirection: 'row',
             alignItems: 'center',
-            minHeight: entry ? (date ? 44 : 56) : 48,
+            minHeight: entry && date ? 44 : 56,
             paddingHorizontal: 10,
             gap: 7,
           }}

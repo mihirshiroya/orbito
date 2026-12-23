@@ -12,7 +12,7 @@ import { useFocusEffect } from 'expo-router'
 import { api, useSession } from './session'
 import { useTimerStream } from './live'
 import { checkAt, type TimerState } from './checkin'
-import { Action, Heading, Body, Screen } from './ui'
+import { Action, Heading, Body, Screen, Card } from './ui'
 
 type Listener = () => Promise<void>
 const BoardContext = createContext<Set<Listener> | null>(null)
@@ -98,13 +98,19 @@ export function Monitor({ children }: { children: ReactNode }) {
       {children}
       {timer && due && (
         <Modal visible animationType="fade" onRequestClose={confirm}>
-          <Screen>
-            <View style={{ gap: 16 }}>
-              <Heading>Still working on {timer.taskTitle}?</Heading>
-              {error ? <Body>{error}</Body> : null}
-              <Action title="Keep working" onPress={confirm} disabled={busy} />
-              <Action title="Pause task" onPress={pause} busy={busy} />
-            </View>
+          <Screen title="Focus check-in">
+            <Card>
+              <View style={{ gap: 16 }}>
+                <Heading>Still working on {timer.taskTitle}?</Heading>
+                {error ? <Body>{error}</Body> : null}
+                <Action
+                  title="Keep working"
+                  onPress={confirm}
+                  disabled={busy}
+                />
+                <Action title="Pause task" onPress={pause} busy={busy} />
+              </View>
+            </Card>
           </Screen>
         </Modal>
       )}

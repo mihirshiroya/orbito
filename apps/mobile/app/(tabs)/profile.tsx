@@ -1,5 +1,10 @@
+import { View, Text, Pressable } from 'react-native'
+import { Heatmaps } from '../../src/heatmaps'
+import { dayKey } from '../../src/calendar'
+import { useResource } from '../../src/resource'
+import { MetricGrid, usePalette } from '../../src/ui'
 import { router } from 'expo-router'
-import { useState } from 'react'
+import { useCallback, useState } from 'react'
 import {
   Action,
   Field,
@@ -31,42 +36,125 @@ export default function Profile() {
       setBusy(false)
     }
   }
+  const month = dayKey(new Date()).slice(0, 7)
+  const get = useCallback((token: string) => api!.report(token, month), [month])
+  const {
+    data,
+    error: reportError,
+    reload,
+  } = useResource('report:' + month, get)
+  const c = usePalette()
   if (!account) return null
   const { user } = account
   return (
-    <Screen>
-      <Card>
+    <Screen
+      back={() =>
+        router.canGoBack() ? router.back() : router.replace('/overview')
+      }
+      right={
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="More"
+          style={{
+            width: 48,
+            height: 48,
+            alignItems: 'center',
+            justifyContent: 'center',
+            borderRadius: 24,
+            backgroundColor: c.raise,
+          }}
+          onPress={() => router.push('/menu')}
+        >
+          <Text style={{ color: c.ink, fontSize: 18 }}>•••</Text>
+        </Pressable>
+      }
+      hero={
+        <View
+          style={{
+            alignItems: 'flex-start',
+            paddingLeft: 16,
+            paddingTop: 24,
+            marginBottom: -40,
+            zIndex: 1,
+          }}
+        >
+          <View
+            style={{
+              width: 88,
+              height: 88,
+              borderRadius: 48,
+              alignItems: 'center',
+              justifyContent: 'center',
+              backgroundColor: c.accent,
+              borderWidth: 6,
+              borderColor: c.sheet,
+            }}
+          >
+            <Text
+              style={{ fontFamily: 'EntryDisplay', fontSize: 34, color: c.on }}
+            >
+              {(
+                (user.firstName[0] ?? '') + (user.lastName[0] ?? '')
+              ).toUpperCase()}
+            </Text>
+          </View>
+        </View>
+      }
+    >
+      <View style={{ alignItems: 'flex-start', gap: 4 }}>
         <Heading>
           {user.firstName} {user.lastName}
         </Heading>
-        <Body>{user.email}</Body>
-        {editing ? (
-          <>
-            <Field label="First name" value={first} onChangeText={setFirst} />
-            <Field label="Last name" value={last} onChangeText={setLast} />
-            {problem ? <Feedback kind="error" message={problem} /> : null}
-            <Action
-              title="Save name"
-              busy={busy}
-              disabled={!first.trim() || !last.trim()}
-              onPress={submit}
-            />
-            <Action
-              title="Cancel"
-              disabled={busy}
-              onPress={() => edit(false)}
-            />
-          </>
-        ) : (
-          <Action
-            title="Edit profile"
-            onPress={() => {
-              setFirst(user.firstName)
-              setLast(user.lastName)
-              edit(true)
-            }}
-          />
+        {typeof account.preferences.fields.occupation === 'string' && (
+          <Body>{account.preferences.fields.occupation}</Body>
         )}
+        <Body>{user.email}</Body>
+      </View>
+      {editing ? (
+        <>
+          <Field label="First name" value={first} onChangeText={setFirst} />
+          <Field label="Last name" value={last} onChangeText={setLast} />
+          {problem ? <Feedback kind="error" message={problem} /> : null}
+          <Action
+            title="Save name"
+            busy={busy}
+            disabled={!first.trim() || !last.trim()}
+            onPress={submit}
+          />
+          <Action title="Cancel" disabled={busy} onPress={() => edit(false)} />
+        </>
+      ) : (
+        <Action
+          title="Edit profile"
+          onPress={() => {
+            setFirst(user.firstName)
+            setLast(user.lastName)
+            edit(true)
+          }}
+        />
+      )}
+      {reportError && <Action title="Retry activity" onPress={reload} />}
+      {data && (
+        <>
+          <MetricGrid
+            items={[
+              ['Tasks completed', String(data.stats.totalCompleted)],
+              ['Focus time', data.totalFocusHours + 'h'],
+              [
+                'Longest session',
+                Math.floor(data.stats.longestSessionSeconds / 60) + 'm',
+              ],
+              ['Completion streak', data.stats.currentStreak + ' days'],
+            ]}
+          />
+          <Heatmaps days={data.heatmap ?? []} />
+          <Action
+            title="View reports"
+            onPress={() => router.push('/reports')}
+          />
+        </>
+      )}
+      <Card>
         <Action
           title="Preferences"
           onPress={() => router.push('/preferences')}

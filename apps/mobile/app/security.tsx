@@ -76,7 +76,7 @@ function GoogleAccount() {
   )
 }
 export default function Security() {
-  const { run, logout } = useSession()
+  const { run, logout, account } = useSession()
   const { data, error, reload, mutate, pending, offline } = useResource(
     'devices',
     api!.devices,
@@ -120,14 +120,17 @@ export default function Security() {
   }
   const active = data?.filter((session) => !session.isExpired)
   return (
-    <Screen>
-      <Action
-        title="Back to profile"
-        onPress={() =>
-          router.canGoBack() ? router.back() : router.replace('/profile')
-        }
-      />
-      <Heading>Password and sessions</Heading>
+    <Screen
+      title="Security"
+      back={() =>
+        router.canGoBack() ? router.back() : router.replace('/profile')
+      }
+    >
+      <Card>
+        <Heading>Security information</Heading>
+        <Body>Email</Body>
+        <Body>{account?.user.email}</Body>
+      </Card>
       {googleEnabled && <GoogleAccount />}
       {problem && <Feedback kind="error" message={problem} />}
       {error && (

@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react'
 import {
   Image,
+  Appearance,
   Modal,
   Pressable,
   ScrollView,
@@ -331,10 +332,10 @@ export default function Overview() {
   const board = useResource('board', api!.board)
   useBoardRefresh(board.reload)
   const [mode, setMode] = useState<ComparisonMode>('today')
-  const [panel, setPanel] = useState<'more' | 'activity' | 'tour' | null>(null)
-  const [override, setOverride] = useState<boolean>()
+  const [panel, setPanel] = useState<'activity' | 'tour' | null>(null)
+
   const system = useColorScheme()
-  const c = homeColors(override ?? system === 'dark')
+  const c = homeColors(system === 'dark')
   const phone = useWindowDimensions().width < 768
   const scroll = useRef<ScrollView>(null)
   const names = [account?.user.firstName, account?.user.lastName]
@@ -363,7 +364,7 @@ export default function Overview() {
           initials={initials}
           c={c}
           board={board.data}
-          theme={() => setOverride(!c.dark)}
+          theme={() => Appearance.setColorScheme(c.dark ? 'light' : 'dark')}
           activity={openActivity}
           tour={() => setPanel('tour')}
           hasActivity={!!data?.activity.length}
@@ -483,7 +484,7 @@ export default function Overview() {
           <View>
             <Dock
               home={() => scroll.current?.scrollTo({ y: 0 })}
-              more={() => setPanel('more')}
+              more={() => router.push('/menu')}
             />
           </View>
         </SafeAreaView>
@@ -516,11 +517,7 @@ export default function Overview() {
           >
             <View style={s.between}>
               <Text style={[s.title, { fontSize: 24, color: c.ink }]}>
-                {panel === 'more'
-                  ? 'More'
-                  : panel === 'tour'
-                    ? 'Orbito'
-                    : 'Recent activity'}
+                {panel === 'tour' ? 'Orbito' : 'Recent activity'}
               </Text>
               <Pressable
                 accessibilityRole="button"
@@ -534,37 +531,21 @@ export default function Overview() {
             <ScrollView contentContainerStyle={{ gap: 8, paddingVertical: 12 }}>
               {panel === 'tour' ? (
                 <HomeTour c={c} close={close} />
-              ) : panel === 'more' ? (
-                (
-                  [
-                    ['Profile', '/profile'],
-                    ['Reports', '/reports'],
-                    ['Day controls', '/kanban'],
-                    ['Preferences', '/preferences'],
-                    ['Security', '/security'],
-                  ] as const
-                ).map(([title, path]) => (
+              ) : data ? (
+                <>
+                  <ActivityList c={c} items={data.activity} />
                   <Pressable
-                    accessibilityRole="button"
-                    key={path}
+                    style={[s.button, { backgroundColor: c.card }]}
                     onPress={() => {
                       close()
-                      router.push(path)
+                      router.push('/notifications')
                     }}
-                    style={[
-                      s.button,
-                      {
-                        backgroundColor: c.card,
-                        alignItems: 'flex-start',
-                        minHeight: 56,
-                      },
-                    ]}
                   >
-                    <Text style={[s.label, { color: c.ink }]}>{title}</Text>
+                    <Text style={[s.label, { color: c.ink }]}>
+                      All notifications
+                    </Text>
                   </Pressable>
-                ))
-              ) : data ? (
-                <ActivityList c={c} items={data.activity} />
+                </>
               ) : (
                 <ResourceState c={c} error={error} retry={reload} />
               )}

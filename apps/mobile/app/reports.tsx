@@ -7,6 +7,7 @@ import { useResource } from '../src/resource'
 import { dayKey, shiftMonth, monthGrid } from '../src/calendar'
 import {
   Screen,
+  MetricGrid,
   Card,
   Action,
   Heading,
@@ -27,14 +28,25 @@ export default function Reports() {
     ...(data?.monthly.days.map((d) => d.focusMinutes) ?? []),
   )
   return (
-    <Screen>
-      <Action
-        title="Back to overview"
-        onPress={() =>
-          router.canGoBack() ? router.back() : router.replace('/overview')
-        }
-      />
-      <Heading>Focus and productivity</Heading>
+    <Screen
+      title="Focus and productivity"
+      back={() =>
+        router.canGoBack() ? router.back() : router.replace('/overview')
+      }
+    >
+      {data && (
+        <MetricGrid
+          items={[
+            ['Tasks completed', String(data.stats.totalCompleted)],
+            ['Focus time', data.totalFocusHours + 'h'],
+            [
+              'Longest session',
+              Math.floor(data.stats.longestSessionSeconds / 60) + 'm',
+            ],
+            ['Completion streak', data.stats.currentStreak + ' days'],
+          ]}
+        />
+      )}
       <Card>
         <Heading>
           {date.toLocaleDateString(undefined, {
@@ -142,19 +154,6 @@ export default function Reports() {
             <Body>
               {data.focus30.totalMinutes} min compared with{' '}
               {data.focus30.prevTotalMinutes} min in the preceding 30 days
-            </Body>
-          </Card>
-          <Card>
-            <Heading>All time</Heading>
-            <Body>
-              {data.totalFocusHours} hours focused · {data.stats.totalCompleted}{' '}
-              tasks completed
-            </Body>
-            <Body>Current streak · {data.stats.currentStreak} days</Body>
-            <Body>Longest streak · {data.stats.longestStreak} days</Body>
-            <Body>
-              Longest session ·{' '}
-              {Math.floor(data.stats.longestSessionSeconds / 60)} min
             </Body>
           </Card>
           <Card>

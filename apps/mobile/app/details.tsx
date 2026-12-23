@@ -1,3 +1,4 @@
+import { Progress } from '../src/progress'
 import { PickerField } from '../src/picker-field'
 import { useState } from 'react'
 import { Alert, Pressable, View } from 'react-native'
@@ -6,6 +7,7 @@ import { api } from '../src/session'
 import { useResource } from '../src/resource'
 import {
   Screen,
+  MetricGrid,
   Card,
   Heading,
   Action,
@@ -44,7 +46,7 @@ function Select({
             accessibilityState={{ checked: id === current }}
             onPress={() => set(id)}
             style={{
-              borderRadius: 8,
+              borderRadius: 24,
               minHeight: 48,
               padding: 12,
               borderWidth: 1,
@@ -143,7 +145,6 @@ function Editor({
   }
   return (
     <Card>
-      <Heading>{task ? 'Edit task' : 'Workspace settings'}</Heading>
       <Field
         label={task ? 'Title' : 'Name'}
         value={title}
@@ -207,7 +208,8 @@ function Editor({
 }
 
 export default function Details() {
-  const { taskId, workspaceId } = useLocalSearchParams<{
+  const { taskId, workspaceId, edit } = useLocalSearchParams<{
+    edit?: string
     taskId?: string
     workspaceId?: string
   }>()
@@ -215,13 +217,58 @@ export default function Details() {
     'board',
     api!.board,
   )
+  const [editing, setEditing] = useState(edit === '1')
   const task = data?.tasks.find((row) => row.id === taskId)
   const space = data?.workspaces.find(
     (w) => w.id === (taskId ? task?.workspaceId : workspaceId),
   )
   return (
-    <Screen>
-      <Action title="Back to board" onPress={close} />
+    <Screen
+      title={
+        taskId ? (editing ? 'Edit task' : 'Task details') : 'Workspace settings'
+      }
+      back={close}
+    >
+      {space && task && !editing && (
+        <Card>
+          <Heading>{task.title}</Heading>
+          <Body>
+            {space.name} · {task.status.replace('_', ' ').toLowerCase()}
+          </Body>
+          <MetricGrid
+            items={[
+              ['Tracked', Math.floor((task.spentSeconds ?? 0) / 60) + 'm'],
+              ['Planned', Math.floor(task.plannedDurationSeconds / 60) + 'm'],
+            ]}
+          />
+          <Progress
+            label="Planned time"
+            value={
+              (100 * task.spentSeconds) /
+              Math.max(1, task.plannedDurationSeconds)
+            }
+          />
+          <Body>
+            {task.deadlineDate
+              ? 'Deadline · ' + new Date(task.deadlineDate).toLocaleString()
+              : 'No deadline'}
+          </Body>
+          {!!task.description && (
+            <>
+              <Heading>Description</Heading>
+              <Body>{task.description}</Body>
+            </>
+          )}
+          <Body>Priority · {task.priority}</Body>
+          <Body>
+            Start date ·{' '}
+            {task.startDate
+              ? new Date(task.startDate).toLocaleString()
+              : 'Unscheduled'}
+          </Body>
+        </Card>
+      )}
+
       {error ? (
         <>
           <Feedback kind="error" message={error} />
@@ -233,6 +280,8 @@ export default function Details() {
         (space && (!taskId || task) ? (
           task?.status === 'COMPLETED' ? (
             <Body>Completed tasks are locked.</Body>
+          ) : task && !editing ? (
+            <Action title="Edit task" onPress={() => setEditing(true)} />
           ) : (
             <Editor
               key={taskId || workspaceId}

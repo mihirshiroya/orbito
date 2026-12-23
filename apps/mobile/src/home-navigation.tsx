@@ -45,9 +45,7 @@ export function FocusPill({
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={'Focus timer for ' + task.title}
-      onPress={() =>
-        router.push({ pathname: '/details', params: { taskId: task.id } })
-      }
+      onPress={() => router.push('/timer')}
       style={[
         s.row,
         {
@@ -199,9 +197,11 @@ export function Dock({
   home,
   more,
   kanban,
+  selected,
 }: {
   home: () => void
   more: () => void
+  selected?: 'Calendar' | 'Notes' | 'More'
   kanban?: () => void
 }) {
   const links = [
@@ -214,7 +214,7 @@ export function Dock({
   return (
     <View style={s.dock}>
       {links.map(([label, Icon, onPress]) => {
-        const active = label === (kanban ? 'Kanban' : 'Home')
+        const active = label === (selected ?? (kanban ? 'Kanban' : 'Home'))
         return (
           <Pressable
             key={label}
