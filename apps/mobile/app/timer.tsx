@@ -1,3 +1,4 @@
+import { transition } from '../src/optimistic'
 import { useState, useEffect } from 'react'
 import { Text, View } from 'react-native'
 import Svg, { SvgXml, Circle } from 'react-native-svg'
@@ -126,7 +127,10 @@ export default function Timer() {
                   title="Pause"
                   disabled={offline || pending}
                   onPress={() =>
-                    mutate((t) => api!.taskAction(t, task.id, 'hold'))
+                    mutate(
+                      (t) => api!.taskAction(t, task.id, 'hold'),
+                      transition(task.id, 'hold'),
+                    )
                   }
                 />
               )}
@@ -170,7 +174,10 @@ export default function Timer() {
                   title="Resume"
                   disabled={!!session || offline || pending || !data.dayActive}
                   onPress={() =>
-                    mutate((token) => api!.taskAction(token, t.id, 'start'))
+                    mutate(
+                      (token) => api!.taskAction(token, t.id, 'start'),
+                      transition(t.id, 'start'),
+                    )
                   }
                 />
               </View>

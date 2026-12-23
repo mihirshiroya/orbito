@@ -1,3 +1,5 @@
+import { updateTask, removeItem, type Patch } from '../src/optimistic'
+import type { Board } from '../src/api'
 import { Progress } from '../src/progress'
 import { PickerField } from '../src/picker-field'
 import { useState } from 'react'
@@ -73,7 +75,10 @@ function Editor({
   workspace: Workspace
   spaces: Workspace[]
   pending: boolean
-  mutate: (fn: (token: string) => Promise<unknown>) => Promise<boolean>
+  mutate: <R>(
+    fn: (token: string) => Promise<R>,
+    patch?: Patch<Board, R>,
+  ) => Promise<boolean>
 }) {
   const [original] = useState(task?.updatedAt)
   const [title, setTitle] = useState(task?.title ?? workspace.name)
@@ -94,26 +99,37 @@ function Editor({
     !deadline || (!isNaN(deadline.getTime()) && dayKey(deadline) === date)
   const changed = original !== task?.updatedAt
   async function save() {
-    const ok = await mutate((t) =>
-      task
-        ? api!.editTask(t, task.id, {
-            expectedUpdatedAt: original,
-            title: title.trim(),
-            description,
-            priority,
-            workspaceId,
-            ...(Number(minutes) * 60 !== task.plannedDurationSeconds
-              ? { plannedDurationSeconds: Math.round(Number(minutes) * 60) }
-              : {}),
-            ...(date !== originalDate
-              ? { deadlineDate: deadline?.getTime() ?? null }
-              : {}),
-          })
-        : api!.workspaceDetails(t, workspace.id, {
-            name: title.trim(),
-            description,
-          }),
-    )
+    let ok: boolean
+    if (task) {
+      const changes = {
+        expectedUpdatedAt: original,
+        title: title.trim(),
+        description,
+        priority,
+        workspaceId,
+        ...(Number(minutes) * 60 !== task.plannedDurationSeconds
+          ? { plannedDurationSeconds: Math.round(Number(minutes) * 60) }
+          : {}),
+        ...(date !== originalDate
+          ? { deadlineDate: deadline?.getTime() ?? null }
+          : {}),
+      }
+      ok = await mutate(
+        (t) => api!.editTask(t, task.id, changes),
+        updateTask(task.id, changes),
+      )
+    } else {
+      const changes = { name: title.trim(), description }
+      ok = await mutate(
+        (t) => api!.workspaceDetails(t, workspace.id, changes),
+        (board) => ({
+          ...board,
+          workspaces: board.workspaces.map((w) =>
+            w.id === workspace.id ? { ...w, ...changes } : w,
+          ),
+        }),
+      )
+    }
     if (ok) close()
   }
   function remove() {
@@ -131,10 +147,12 @@ function Editor({
           style: 'destructive',
           onPress: async () => {
             if (
-              await mutate((t) =>
-                task
-                  ? api!.removeTask(t, task.id)
-                  : api!.removeWorkspace(t, workspace.id),
+              await mutate(
+                (t) =>
+                  task
+                    ? api!.removeTask(t, task.id)
+                    : api!.removeWorkspace(t, workspace.id),
+                removeItem(task?.id ?? workspace.id, !task),
               )
             )
               close()

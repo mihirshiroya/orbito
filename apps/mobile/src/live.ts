@@ -27,6 +27,7 @@ export function useTimerStream(onState: (data: string) => void) {
               credentials: 'omit',
               headers: {
                 Accept: 'text/event-stream',
+                'Cache-Control': 'no-cache, no-store',
                 Authorization: 'Bearer ' + token,
               },
               signal,

@@ -1,4 +1,5 @@
-import { useCallback, useRef, useState } from 'react'
+import { boardFence, type Patch } from './optimistic'
+import { useCallback, useRef, useState, useSyncExternalStore } from 'react'
 import { AppState } from 'react-native'
 import { useFocusEffect } from 'expo-router'
 import { useSession } from './session'
@@ -9,44 +10,46 @@ export function useResource<T>(
   fetcher: (token: string) => Promise<T>,
 ) {
   const { run, cache } = useSession()
-  const [view, setView] = useState(() => ({
-    key,
-    snapshot: cache.read<T>(key),
-  }))
+  const subscribe = useCallback(
+    (notify: () => void) => cache.observe(key, notify),
+    [cache, key],
+  )
+  const snapshot = useSyncExternalStore(subscribe, () => cache.read<T>(key))
+  const pending = useSyncExternalStore(subscribe, () => cache.writing(key))
   const [error, setError] = useState('')
   const [offline, setOffline] = useState(false)
-  const [pending, setPending] = useState(false)
+
   const sequence = useRef(0)
-  const locked = useRef(false)
+
   const reading = useRef(false)
   const focused = useRef(false)
   const retry = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
   const reload = useCallback(
     async function refresh() {
+      if (cache.writing(key)) return
       clearTimeout(retry.current)
       const request = ++sequence.current
       reading.current = true
       const revision = cache.begin(key)
       try {
         const next = await run(fetcher)
-        if (request === sequence.current) {
-          const snapshot = cache.commit(key, revision, next)
-          if (snapshot) setView({ key, snapshot })
+        if (request === sequence.current && cache.valid(key, revision)) {
+          cache.commit(key, revision, next)
           setOffline(false)
           setError('')
         }
       } catch (e) {
-        if (request !== sequence.current) return
+        if (request !== sequence.current || !cache.valid(key, revision)) return
         if (e instanceof ApiError && [401, 403, 404].includes(e.status)) {
           cache.drop(key)
-          setView({ key, snapshot: undefined })
+
           setOffline(true)
           setError('This item is no longer available.')
           return
         }
         const cached = cache.read<T>(key)
         setOffline(true)
-        setView({ key, snapshot: cached })
+
         setError(
           cached
             ? 'Read only · Last synced ' + new Date(cached.at).toLocaleString()
@@ -68,7 +71,7 @@ export function useResource<T>(
         if (focused.current) void reload()
       })
       const poll = setInterval(() => {
-        if (focused.current && !reading.current && !locked.current)
+        if (focused.current && !reading.current && !cache.writing(key))
           void reload()
       }, 30000)
       const sub = AppState.addEventListener('change', (state) => {
@@ -86,34 +89,37 @@ export function useResource<T>(
       }
     }, [reload, key, cache]),
   )
-  async function mutate(action: (token: string) => Promise<unknown>) {
-    if (locked.current || offline) return false
-    locked.current = true
-    setPending(true)
+  async function mutate<R>(
+    action: (token: string) => Promise<R>,
+    patch?: Patch<T, R>,
+  ) {
+    if (offline) return false
+    const transaction = cache.write<T, R>(
+      key,
+      patch,
+      key === 'board'
+        ? (boardFence as unknown as (prev: T, next: T) => (incoming: T) => T)
+        : undefined,
+    )
+    if (!transaction) return false
     setError('')
     try {
-      await run(action)
-      cache.invalidateAfterWrite(key)
-      await reload()
-      return true
+      const result = await run(action)
+      return transaction.finish(result)
     } catch (e) {
-      if (e instanceof ApiError && [404, 409].includes(e.status)) {
-        cache.invalidateAfterWrite(key)
-        await reload()
-      }
+      if (!transaction.rollback()) return false
+      if (e instanceof ApiError && [404, 409].includes(e.status)) void reload()
       setError(
         e instanceof ApiError
           ? e.message
           : 'Save not confirmed. Refresh before trying again.',
       )
-      if (!(e instanceof ApiError)) setOffline(true)
+      if (!(e instanceof ApiError)) {
+        setOffline(true)
+        if (focused.current) retry.current = setTimeout(reload, 3000)
+      }
       return false
-    } finally {
-      locked.current = false
-      setPending(false)
     }
   }
-  const data =
-    view.key === key ? view.snapshot?.value : cache.read<T>(key)?.value
-  return { data, error, pending, offline, reload, mutate }
+  return { data: snapshot?.value, error, pending, offline, reload, mutate }
 }

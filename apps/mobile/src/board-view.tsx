@@ -1,3 +1,12 @@
+import {
+  newTask,
+  newWorkspace,
+  temporaryId,
+  reorder,
+  transition,
+  dayState,
+  removeItem,
+} from './optimistic'
 import { OrderList } from './reorder'
 import { router } from 'expo-router'
 import { useBoardRefresh } from './monitor'
@@ -125,8 +134,10 @@ export function BoardView({ workspaceId }: { workspaceId?: string }) {
     const shown = new Set(ids)
     let i = 0
     const merged = order.map((id) => (shown.has(id) ? next[i++] : id))
-    return mutate((token) =>
-      api!.reorderTasks(token, task.workspaceId, task.status, merged, order),
+    return mutate(
+      (token) =>
+        api!.reorderTasks(token, task.workspaceId, task.status, merged, order),
+      reorder(merged),
     )
   }
   const close = () => show(undefined)
@@ -147,14 +158,24 @@ export function BoardView({ workspaceId }: { workspaceId?: string }) {
       )
       return
     }
-    if (
-      await mutate((token) =>
-        api!.taskAction(token, t.id, running ? 'hold' : 'start'),
+    if (!running && active) {
+      Alert.alert(
+        'Another task is active',
+        'Pause it before starting a new task.',
       )
-    ) {
-      setStatus(running ? 'ON_HOLD' : 'IN_PROGRESS')
-      close()
+      return
     }
+    const action = running ? 'hold' : 'start'
+    const to = running ? 'ON_HOLD' : 'IN_PROGRESS'
+    setStatus(to)
+    close()
+    if (
+      !(await mutate(
+        (token) => api!.taskAction(token, t.id, action),
+        transition(t.id, action),
+      ))
+    )
+      setStatus((prev) => (prev === to ? status : prev))
   }
   const chip = (
     label: string,
@@ -395,12 +416,15 @@ export function BoardView({ workspaceId }: { workspaceId?: string }) {
                 disabled={locked}
                 c={c}
                 open={() =>
+                  !t.id.startsWith('pending:') &&
                   router.push({
                     pathname: '/details',
                     params: { taskId: t.id },
                   })
                 }
-                actions={() => inspect(t)}
+                actions={() => {
+                  if (!t.id.startsWith('pending:')) inspect(t)
+                }}
                 focus={() => focus(t)}
               />
             ))}
@@ -532,7 +556,7 @@ export function BoardView({ workspaceId }: { workspaceId?: string }) {
                             if (!data.dayActive) return api!.startDay(token)
                             const day = await api!.endDay(token)
                             setReview(day)
-                          })
+                          }, dayState(!data.dayActive))
                         )
                           close()
                       },
@@ -602,17 +626,27 @@ export function BoardView({ workspaceId }: { workspaceId?: string }) {
                     {button(
                       'Create workspace',
                       async () => {
+                        const draftId = temporaryId()
+                        const label = name.trim()
+                        select(draftId)
+                        show('create')
                         if (
-                          await mutate(async (token) => {
-                            const result = await api!.newWorkspace(
-                              token,
-                              name.trim(),
-                            )
-                            select(result.data.workspace.id)
-                          })
-                        ) {
+                          await mutate(
+                            async (token) => {
+                              const result = await api!.newWorkspace(
+                                token,
+                                label,
+                              )
+                              select(result.data.workspace.id)
+                              return result
+                            },
+                            newWorkspace(label, draftId),
+                          )
+                        )
                           setName('')
-                          show('create')
+                        else {
+                          select(selected)
+                          show('workspace')
                         }
                       },
                       locked || !name.trim(),
@@ -627,21 +661,29 @@ export function BoardView({ workspaceId }: { workspaceId?: string }) {
                     {button(
                       'Create task',
                       async () => {
+                        const text = title.trim()
+                        const planned = Number(minutes)
+                        close()
+                        search('')
+                        setStatus('TODO')
                         if (
-                          await mutate((token) =>
-                            api!.newTask(
-                              token,
-                              destination.id,
-                              title.trim(),
-                              Number(minutes),
-                            ),
+                          await mutate(
+                            (token) =>
+                              api!.newTask(
+                                token,
+                                destination.id,
+                                text,
+                                planned,
+                              ),
+                            newTask(destination.id, text, planned),
                           )
                         ) {
                           setTitle('')
                           setMinutes('')
-                          search('')
-                          setStatus('TODO')
-                          close()
+                        } else {
+                          setStatus(status)
+                          search(query)
+                          show('create')
                         }
                       },
                       locked || !title.trim(),
@@ -678,12 +720,16 @@ export function BoardView({ workspaceId }: { workspaceId?: string }) {
                         {button(
                           'Complete',
                           async () => {
+                            close()
+                            setStatus('COMPLETED')
                             if (
-                              await mutate((token) =>
-                                api!.taskAction(token, task.id, 'complete'),
-                              )
+                              !(await mutate(
+                                (token) =>
+                                  api!.taskAction(token, task.id, 'complete'),
+                                transition(task.id, 'complete'),
+                              ))
                             )
-                              close()
+                              setStatus(status)
                           },
                           locked,
                         )}
@@ -730,12 +776,11 @@ export function BoardView({ workspaceId }: { workspaceId?: string }) {
                     {button(
                       'Delete task',
                       async () => {
-                        if (
-                          await mutate((token) =>
-                            api!.removeTask(token, task.id),
-                          )
+                        close()
+                        await mutate(
+                          (token) => api!.removeTask(token, task.id),
+                          removeItem(task.id),
                         )
-                          close()
                       },
                       locked,
                       true,

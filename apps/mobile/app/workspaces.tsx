@@ -1,3 +1,4 @@
+import { newWorkspace } from '../src/optimistic'
 import { router } from 'expo-router'
 import { useState } from 'react'
 import { Pressable, Text, View } from 'react-native'
@@ -45,6 +46,7 @@ export default function Workspaces() {
             ]}
           >
             <Pressable
+              disabled={pending}
               accessibilityRole="button"
               style={[s.row, { flex: 1, minHeight: 76, padding: 12, gap: 12 }]}
               onPress={() =>
@@ -77,6 +79,7 @@ export default function Workspaces() {
             </Pressable>
             <Pressable
               style={s.circle}
+              disabled={pending}
               accessibilityRole="button"
               accessibilityLabel={'Settings for ' + w.name}
               onPress={() =>
@@ -100,7 +103,10 @@ export default function Workspaces() {
             busy={pending}
             onPress={async () => {
               if (
-                await mutate((token) => api!.newWorkspace(token, name.trim()))
+                await mutate(
+                  (token) => api!.newWorkspace(token, name.trim()),
+                  newWorkspace(name.trim()),
+                )
               ) {
                 set('')
                 show(false)

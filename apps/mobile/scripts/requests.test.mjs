@@ -38,3 +38,17 @@ test('reordering persists the complete column in the selected workspace', async 
     ids: ['b', 'a'],
   })
 })
+
+test('authenticated GETs request fresh responses without breaking query parameters', async (t) => {
+  const api = createApi('https://example.test')
+  const network = t.mock.method(globalThis, 'fetch', async () =>
+    Response.json({ data: {} }),
+  )
+  await api.sessions('secret', '2026-01-01', 0)
+  await api.sessions('secret', '2026-01-01', 0)
+  const [url, options] = network.mock.calls[0].arguments
+  assert.equal(new URL(url).searchParams.get('date'), '2026-01-01')
+  assert.ok(!url.includes('secret'))
+  assert.notEqual(url, network.mock.calls[1].arguments[0])
+  assert.match(options.headers['Cache-Control'], /no-store/)
+})

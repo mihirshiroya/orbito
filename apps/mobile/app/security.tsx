@@ -204,7 +204,10 @@ export default function Security() {
                     text: 'Revoke',
                     style: 'destructive',
                     onPress: () => {
-                      void mutate((t) => api!.revoke(t, session.id))
+                      void mutate(
+                        (t) => api!.revoke(t, session.id),
+                        (devices) => devices.filter((d) => d.id !== session.id),
+                      )
                     },
                   },
                 ],

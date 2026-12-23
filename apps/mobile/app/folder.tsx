@@ -1,3 +1,4 @@
+import { editNote } from '../src/optimistic'
 import { NoteVideo } from '../src/media'
 import { pickMarkdown } from '../src/import-markdown'
 import { Alert, Share, View } from 'react-native'
@@ -109,7 +110,7 @@ function Compose({
           }
         />
       )}
-      {base !== initial && (
+      {!disabled && base !== initial && (
         <Body>
           This content changed elsewhere. Copy your draft before reopening it.
         </Body>
@@ -174,7 +175,10 @@ export default function Folder() {
             initial={title}
             disabled={disabled}
             save={(value) =>
-              mutate((t) => api!.renameNote(t, kind, item.id, value.trim()))
+              mutate(
+                (t) => api!.renameNote(t, kind, item.id, value.trim()),
+                editNote(kind, item.id, value.trim()),
+              )
             }
           />
         )}
@@ -192,8 +196,9 @@ export default function Folder() {
                   style: 'destructive',
                   onPress: async () => {
                     if (
-                      (await mutate((t) =>
-                        api!.deleteNote(t, kind, item.id),
+                      (await mutate(
+                        (t) => api!.deleteNote(t, kind, item.id),
+                        editNote(kind, item.id),
                       )) &&
                       kind === 'folder'
                     )
@@ -251,7 +256,25 @@ export default function Folder() {
                 <Compose
                   label="Add topic"
                   disabled={pending || offline}
-                  save={(v) => mutate((t) => api!.topic(t, data.folder.id, v))}
+                  save={(v) =>
+                    mutate(
+                      (t) => api!.topic(t, data.folder.id, v),
+                      (note, result) => ({
+                        ...note,
+                        doc: {
+                          ...note.doc,
+                          topics: [
+                            ...note.doc.topics,
+                            {
+                              id: result?.id ?? 'pending',
+                              title: result?.title ?? v,
+                              subtopics: [],
+                            },
+                          ],
+                        },
+                      }),
+                    )
+                  }
                 />
               </>,
             )}
@@ -301,13 +324,15 @@ export default function Folder() {
                               multiline
                               disabled={pending || offline}
                               save={(v) =>
-                                mutate((t) =>
-                                  api!.updateBlock(
-                                    t,
-                                    block.id,
-                                    v,
-                                    block.content,
-                                  ),
+                                mutate(
+                                  (t) =>
+                                    api!.updateBlock(
+                                      t,
+                                      block.id,
+                                      v,
+                                      block.content,
+                                    ),
+                                  editNote('content', block.id, v),
                                 )
                               }
                             />,
@@ -315,7 +340,9 @@ export default function Folder() {
                         {mode === 'Edit' && controls('content', block, 'block')}
                       </View>
                     ))}
-                    {!section.content.some((b) => b.language === 'markdown') &&
+                    {!section.content.some(
+                      (b) => b.language === 'markdown' && b.id !== 'pending',
+                    ) &&
                       tools(
                         <Compose
                           label="Add Markdown"
@@ -323,7 +350,39 @@ export default function Folder() {
                           multiline
                           disabled={pending || offline}
                           save={(v) =>
-                            mutate((t) => api!.addMarkdown(t, section.id, v))
+                            mutate(
+                              (t) => api!.addMarkdown(t, section.id, v),
+                              (note, result) => ({
+                                ...note,
+                                doc: {
+                                  ...note.doc,
+                                  topics: note.doc.topics.map((item) =>
+                                    item.id === topic.id
+                                      ? {
+                                          ...item,
+                                          subtopics: item.subtopics.map(
+                                            (sub) =>
+                                              sub.id === section.id
+                                                ? {
+                                                    ...sub,
+                                                    content: [
+                                                      ...sub.content,
+                                                      result ?? {
+                                                        id: 'pending',
+                                                        content: v,
+                                                        type: 'text',
+                                                        language: 'markdown',
+                                                      },
+                                                    ],
+                                                  }
+                                                : sub,
+                                          ),
+                                        }
+                                      : item,
+                                  ),
+                                },
+                              }),
+                            )
                           }
                         />,
                       )}
@@ -333,7 +392,32 @@ export default function Folder() {
                   <Compose
                     label="Add section"
                     disabled={pending || offline}
-                    save={(v) => mutate((t) => api!.section(t, topic.id, v))}
+                    save={(v) =>
+                      mutate(
+                        (t) => api!.section(t, topic.id, v),
+                        (note, result) => ({
+                          ...note,
+                          doc: {
+                            ...note.doc,
+                            topics: note.doc.topics.map((item) =>
+                              item.id === topic.id
+                                ? {
+                                    ...item,
+                                    subtopics: [
+                                      ...item.subtopics,
+                                      {
+                                        id: result?.id ?? 'pending',
+                                        title: result?.title ?? v,
+                                        content: [],
+                                      },
+                                    ],
+                                  }
+                                : item,
+                            ),
+                          },
+                        }),
+                      )
+                    }
                   />,
                 )}
               </Card>

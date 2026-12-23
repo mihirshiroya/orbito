@@ -57,7 +57,7 @@ type Block = {
 }
 type Section = Named & { content: Block[] }
 type Topic = Named & { subtopics: Section[] }
-type Note = { folder: Folder; doc: { topics: Topic[] } }
+export type Note = { folder: Folder; doc: { topics: Topic[] } }
 export type Workspace = { id: string; name: string; description: string | null }
 export type Task = {
   createdAt: number
@@ -155,6 +155,7 @@ export function createApi(origin: string, development = false) {
 
   // Scope concurrent reads by credential. Never coalesce writes or reuse
   // an in-flight read across a mutation boundary.
+  let serial = 0
   const reads = new Map<string, Promise<unknown>>()
   function request<T>(
     path: string,
@@ -184,12 +185,24 @@ export function createApi(origin: string, development = false) {
     const controller = new AbortController()
     const timeout = setTimeout(() => controller.abort(), 20000)
     try {
-      const response = await fetch(url.origin + path, {
+      const fresh =
+        method === 'GET' && token
+          ? (path.includes('?') ? '&' : '?') +
+            '_fresh=' +
+            Date.now() +
+            '-' +
+            ++serial
+          : ''
+      const response = await fetch(url.origin + path + fresh, {
         signal: controller.signal,
         method,
         credentials: 'omit',
         headers: {
           Accept: 'application/json',
+          ...(fresh && {
+            'Cache-Control': 'no-cache, no-store',
+            Pragma: 'no-cache',
+          }),
           ...(body && { 'Content-Type': 'application/json' }),
           ...(token && { Authorization: 'Bearer ' + token }),
         },
@@ -343,7 +356,7 @@ export function createApi(origin: string, development = false) {
       startDate: number | null,
       expectedUpdatedAt?: number,
     ) =>
-      request(
+      request<Task>(
         '/api/tasks/' + encodeURIComponent(id),
         token,
         { startDate, expectedUpdatedAt },

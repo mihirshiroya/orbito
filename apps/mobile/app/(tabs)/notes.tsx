@@ -115,7 +115,19 @@ export default function Notes() {
                   busy={pending}
                   disabled={offline || !title.trim()}
                   onPress={async () => {
-                    if (await mutate((t) => api!.newFolder(t, title.trim()))) {
+                    if (
+                      await mutate(
+                        (t) => api!.newFolder(t, title.trim()),
+                        (folders, result) => [
+                          result?.folder ?? {
+                            id: 'pending:folder',
+                            title: title.trim(),
+                            items: 0,
+                          },
+                          ...folders,
+                        ],
+                      )
+                    ) {
                       rename('')
                       create(false)
                       filter('')
@@ -158,6 +170,7 @@ export default function Notes() {
         renderItem={({ item: folder, index }) => (
           <Pressable
             accessibilityRole="button"
+            disabled={pending}
             accessibilityLabel={'Open folder ' + folder.title}
             style={[
               s.card,

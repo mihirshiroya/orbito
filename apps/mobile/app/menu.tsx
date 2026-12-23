@@ -1,3 +1,4 @@
+import { dayState } from '../src/optimistic'
 import { useState } from 'react'
 import { router } from 'expo-router'
 import { View, Text, Pressable } from 'react-native'
@@ -95,7 +96,7 @@ export default function Menu() {
                 mutate(async (token) => {
                   if (!data.dayActive) return api!.startDay(token)
                   review(await api!.endDay(token))
-                })
+                }, dayState(!data.dayActive))
               }
             >
               <Text style={[s.label, { color: c.ink }]}>

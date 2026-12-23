@@ -1,3 +1,4 @@
+import { updateTask } from '../src/optimistic'
 import { MobileDock, Running } from '../src/mobile-dock'
 import { Segments } from '../src/ui'
 import { PickerField } from '../src/picker-field'
@@ -236,8 +237,15 @@ function CalendarView() {
             busy={pending}
             onPress={async () => {
               if (
-                await mutate((token) =>
-                  api!.schedule(token, task.id, when.getTime(), task.updatedAt),
+                await mutate(
+                  (token) =>
+                    api!.schedule(
+                      token,
+                      task.id,
+                      when.getTime(),
+                      task.updatedAt,
+                    ),
+                  updateTask(task.id, { startDate: when.getTime() }),
                 )
               )
                 select(undefined)
