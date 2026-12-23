@@ -47,7 +47,7 @@ function notePath(kind: NoteKind, id: string) {
   )
 }
 type Named = { id: string; title: string }
-type Folder = Named & { items: number }
+export type Folder = Named & { items: number; updatedAt: number }
 type Block = {
   id: string
   content: string
@@ -272,9 +272,20 @@ export function createApi(origin: string, development = false) {
       kind: Exclude<NoteKind, 'content'>,
       id: string,
       title: string,
-    ) => request(notePath(kind, id), token, { title }, 'PATCH'),
+    ) =>
+      request<{ data: { folder: Folder } }>(
+        notePath(kind, id),
+        token,
+        { title },
+        'PATCH',
+      ).then((r) => r.data),
     deleteNote: (token: string, kind: NoteKind, id: string) =>
-      request(notePath(kind, id), token, undefined, 'DELETE'),
+      request<{ data?: { folder: Folder } }>(
+        notePath(kind, id),
+        token,
+        undefined,
+        'DELETE',
+      ).then((r) => (kind === 'folder' ? { deletedFolder: id } : r?.data)),
     folders: async (token: string) =>
       (await request<{ data: { folders: Folder[] } }>('/api/notes', token)).data
         .folders,
@@ -288,45 +299,51 @@ export function createApi(origin: string, development = false) {
     newFolder: async (token: string, title: string) =>
       (await request<{ data: Note }>('/api/notes', token, { title }, 'POST'))
         .data,
-    topic: async (token: string, id: string, title: string) =>
-      (
-        await request<{ data: { topic: Named } }>(
-          '/api/notes/' + encodeURIComponent(id) + '/topics',
-          token,
-          { title },
-          'POST',
-        )
-      ).data.topic,
-    section: async (token: string, id: string, title: string) =>
-      (
-        await request<{ data: { subtopic: Named } }>(
-          '/api/notes/topics/' + encodeURIComponent(id) + '/subtopics',
-          token,
-          { title },
-          'POST',
-        )
-      ).data.subtopic,
-    addMarkdown: async (token: string, id: string, content: string) =>
-      (
-        await request<{ data: { content: Block } }>(
-          '/api/notes/subtopics/' + encodeURIComponent(id) + '/content',
-          token,
-          { type: 'text', language: 'markdown', content },
-          'POST',
-        )
-      ).data.content,
+    topic: async (token: string, id: string, title: string) => {
+      const { data } = await request<{
+        data: { folder: Folder; topic: Named }
+      }>(
+        '/api/notes/' + encodeURIComponent(id) + '/topics',
+        token,
+        { title },
+        'POST',
+      )
+      return { ...data.topic, folder: data.folder }
+    },
+    section: async (token: string, id: string, title: string) => {
+      const { data } = await request<{
+        data: { folder: Folder; subtopic: Named }
+      }>(
+        '/api/notes/topics/' + encodeURIComponent(id) + '/subtopics',
+        token,
+        { title },
+        'POST',
+      )
+      return { ...data.subtopic, folder: data.folder }
+    },
+    addMarkdown: async (token: string, id: string, content: string) => {
+      const { data } = await request<{
+        data: { folder: Folder; content: Block }
+      }>(
+        '/api/notes/subtopics/' + encodeURIComponent(id) + '/content',
+        token,
+        { type: 'text', language: 'markdown', content },
+        'POST',
+      )
+      return { ...data.content, folder: data.folder }
+    },
     updateBlock: (
       token: string,
       id: string,
       content: string,
       expectedContent?: string,
     ) =>
-      request(
+      request<{ data: { folder: Folder; content: Block } }>(
         '/api/notes/content/' + encodeURIComponent(id),
         token,
         { content, expectedContent },
         'PATCH',
-      ),
+      ).then((r) => r.data),
     sessions: async (token: string, date: string, tz: number) =>
       (
         await request<{

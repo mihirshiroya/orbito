@@ -17,6 +17,17 @@ import { useTimerStream } from './live'
 import { checkAt, type TimerState } from './checkin'
 import { Action, Heading, Body, Screen, Card } from './ui'
 
+const responseWindow = 30000
+function Countdown({ deadline }: { deadline: number }) {
+  const remaining = () => Math.max(0, Math.ceil((deadline - Date.now()) / 1000))
+  const [seconds, set] = useState(remaining)
+  useEffect(() => {
+    const id = setInterval(() => set(remaining()), 1000)
+    return () => clearInterval(id)
+  }, [deadline])
+  return <Body>Auto-pause in {seconds}s</Body>
+}
+
 type Listener = () => Promise<void>
 const BoardContext = createContext<Set<Listener> | null>(null)
 export function useBoardRefresh(reload: Listener) {
@@ -47,7 +58,7 @@ export function Monitor({ children }: { children: ReactNode }) {
   const latest = useRef<TimerState | undefined>(undefined)
   const [ack, setAck] = useState(() => cache.checkIn)
   const [paused, setPaused] = useState<number | null>(null)
-  const [due, setDue] = useState(false)
+  const [deadline, setDeadline] = useState<number>()
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const minutes = Number(account?.preferences.fields.reminderMinutes || 15)
@@ -77,7 +88,7 @@ export function Monitor({ children }: { children: ReactNode }) {
         return
       clockOffset.current = state.serverTime - Date.now()
       setTimer(state)
-      setDue(false)
+      setDeadline(undefined)
       setError('')
       if (last) listeners.forEach((fn) => void fn())
     },
@@ -89,7 +100,7 @@ export function Monitor({ children }: { children: ReactNode }) {
       if (state !== 'active') {
         latest.current = undefined
         setTimer(undefined)
-        setDue(false)
+        setDeadline(undefined)
       }
     })
     return () => sub.remove()
@@ -103,33 +114,17 @@ export function Monitor({ children }: { children: ReactNode }) {
         Math.abs(
           board.activeSession.startedAt - (timer.sessionStartedAt ?? 0),
         ) < 30000))
-  useEffect(() => {
-    setDue(false)
-    if (!timer || !matches || busy || writing) return
-    const at = checkAt(
-      timer,
-      minutes,
-      ack.session === timer.sessionStartedAt ? ack.time : 0,
+  const pause = useCallback(async () => {
+    if (
+      !timer?.taskId ||
+      busy ||
+      !matches ||
+      latest.current?.sessionStartedAt !== timer.sessionStartedAt ||
+      latest.current.taskId !== timer.taskId ||
+      latest.current.status !== 'running' ||
+      cache.checkIn !== ack
     )
-    if (at === null) return
-    const id = setTimeout(
-      () => setDue(true),
-      Math.max(0, at - Date.now() - clockOffset.current),
-    )
-    return () => clearTimeout(id)
-  }, [timer, minutes, ack, matches, busy, writing])
-  function confirm() {
-    if (!timer?.sessionStartedAt) return
-    cache.checkIn = {
-      session: timer.sessionStartedAt,
-      time: Date.now() + clockOffset.current,
-    }
-    setAck(cache.checkIn)
-    setDue(false)
-    setError('')
-  }
-  async function pause() {
-    if (!timer?.taskId || busy || !matches) return
+      return
     const task = timer.taskId
     const txn = cache.write<Board, Task>(
       'board',
@@ -138,27 +133,69 @@ export function Monitor({ children }: { children: ReactNode }) {
     )
     if (!txn) return
     setBusy(true)
-    setDue(false)
+    setDeadline(undefined)
     try {
       const result = await run((t) => api!.taskAction(t, task, 'hold'))
       if (txn.finish(result)) setPaused(timer.sessionStartedAt)
     } catch {
       txn.rollback()
-      setError('Could not pause this task. Check your connection.')
+      if (latest.current?.sessionStartedAt === timer.sessionStartedAt)
+        setError(
+          'Could not pause this task. Check your connection and try again.',
+        )
     } finally {
       setBusy(false)
     }
+  }, [timer, busy, matches, cache, ack, run])
+
+  useEffect(() => {
+    setDeadline(undefined)
+    if (!timer || !matches || busy || writing) return
+    const at = checkAt(
+      timer,
+      minutes,
+      ack.session === timer.sessionStartedAt ? ack.time : 0,
+    )
+    if (at === null) return
+    // Keep one absolute deadline across timer frames, navigation and resume.
+    const prompt = at - clockOffset.current
+    const expires = prompt + responseWindow
+    const show = setTimeout(
+      () => setDeadline(expires),
+      Math.max(0, prompt - Date.now()),
+    )
+    const hold = error
+      ? undefined
+      : setTimeout(() => void pause(), Math.max(0, expires - Date.now()))
+    return () => {
+      clearTimeout(show)
+      clearTimeout(hold)
+    }
+  }, [timer, minutes, ack, matches, busy, writing, error, pause])
+  function confirm() {
+    if (!timer?.sessionStartedAt) return
+    cache.checkIn = {
+      session: timer.sessionStartedAt,
+      time: Date.now() + clockOffset.current,
+    }
+    setAck(cache.checkIn)
+    setDeadline(undefined)
+    setError('')
   }
   return (
     <BoardContext.Provider value={listeners}>
       {children}
-      {timer && matches && due && !writing && !busy && (
-        <Modal visible animationType="fade" onRequestClose={confirm}>
+      {timer && matches && deadline !== undefined && !writing && !busy && (
+        <Modal visible animationType="fade" onRequestClose={() => {}}>
           <Screen title="Focus check-in">
             <Card>
               <View style={{ gap: 16 }}>
                 <Heading>Still working on {timer.taskTitle}?</Heading>
-                {error ? <Body>{error}</Body> : null}
+                {error ? (
+                  <Body>{error}</Body>
+                ) : (
+                  <Countdown key={deadline} deadline={deadline} />
+                )}
                 <Action
                   title="Keep working"
                   onPress={confirm}

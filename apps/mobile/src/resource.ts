@@ -40,6 +40,15 @@ export function useResource<T>(
         }
       } catch (e) {
         if (request !== sequence.current || !cache.valid(key, revision)) return
+        if (
+          e instanceof ApiError &&
+          e.status === 404 &&
+          cache.recentlySaved(key) &&
+          cache.read(key)
+        ) {
+          if (focused.current) retry.current = setTimeout(refresh, 15000)
+          return
+        }
         if (e instanceof ApiError && [401, 403, 404].includes(e.status)) {
           cache.drop(key)
 

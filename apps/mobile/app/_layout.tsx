@@ -1,3 +1,4 @@
+import { Monitor } from '../src/monitor'
 import { Outfit_500Medium } from '@expo-google-fonts/outfit/500Medium'
 import { SessionProvider, useSession } from '../src/session'
 import { Stack } from 'expo-router'
@@ -28,7 +29,7 @@ export default function RootLayout() {
 }
 function Routes() {
   const { account } = useSession()
-  return (
+  const routes = (
     <Stack screenOptions={{ headerShown: false, gestureEnabled: true }}>
       <Stack.Protected guard={!account}>
         <Stack.Screen name="launch" />
@@ -57,5 +58,10 @@ function Routes() {
         <Stack.Screen name="preferences" />
       </Stack.Protected>
     </Stack>
+  )
+  return account?.preferences.onboardingComplete ? (
+    <Monitor key={account.user.id}>{routes}</Monitor>
+  ) : (
+    routes
   )
 }

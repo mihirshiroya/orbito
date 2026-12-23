@@ -52,3 +52,23 @@ test('authenticated GETs request fresh responses without breaking query paramete
   assert.notEqual(url, network.mock.calls[1].arguments[0])
   assert.match(options.headers['Cache-Control'], /no-store/)
 })
+
+test('note creation responses keep the folder revision with each server-assigned ID', async (t) => {
+  const api = createApi('https://example.test')
+  const folder = { id: 'f', title: 'Work', updatedAt: 123456.75, items: 1 }
+  const data = {
+    folder,
+    topic: { id: 'topic' },
+    subtopic: { id: 'section' },
+    content: { id: 'block', content: '# Draft' },
+  }
+  t.mock.method(globalThis, 'fetch', async () => Response.json({ data }))
+  for (const [result, id] of [
+    [await api.topic('token', 'f', 'Plans'), 'topic'],
+    [await api.section('token', 'topic', 'Today'), 'section'],
+    [await api.addMarkdown('token', 'section', '# Draft'), 'block'],
+  ]) {
+    assert.equal(result.id, id)
+    assert.deepEqual(result.folder, folder)
+  }
+})

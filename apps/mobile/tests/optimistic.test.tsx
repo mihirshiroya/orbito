@@ -126,3 +126,80 @@ test('check-in confirmation survives duplicate frames, and pause dismisses immed
   expect(screen.queryByText('Keep working')).toBeNull()
   expect(mockPause).toHaveBeenCalledTimes(1)
 })
+
+function startCheckIn(elapsed = 300000) {
+  const start = Date.now() - elapsed
+  const active = {
+    ...board,
+    activeSession: { taskId: 'a', startedAt: start, committedSeconds: 0 },
+    tasks: [{ ...task, status: 'IN_PROGRESS' }],
+  }
+  mockCache.commit('board', mockCache.begin('board'), active)
+  render(
+    <Monitor>
+      <Text>Tabs</Text>
+    </Monitor>,
+  )
+  const frame = (status = 'running') =>
+    mockSignal(
+      JSON.stringify({
+        status,
+        taskId: 'a',
+        taskTitle: 'Read',
+        serverTime: Date.now(),
+        sessionStartedAt: start,
+      }),
+    )
+  act(() => frame())
+  act(() => jest.advanceTimersByTime(0))
+  return frame
+}
+test('unanswered check-in holds exactly once after 30 seconds despite repeated timer frames', async () => {
+  mockPause.mockResolvedValue({ ...task, status: 'ON_HOLD', updatedAt: 2 })
+  const frame = startCheckIn()
+  expect(screen.getByText('Auto-pause in 30s')).toBeTruthy()
+  act(() => jest.advanceTimersByTime(15000))
+  act(() => frame())
+  act(() => jest.advanceTimersByTime(14999))
+  expect(mockPause).not.toHaveBeenCalled()
+  expect(screen.getByText('Auto-pause in 1s')).toBeTruthy()
+  await act(async () => {
+    jest.advanceTimersByTime(1)
+  })
+  expect(mockPause).toHaveBeenCalledWith('token', 'a', 'hold')
+  expect(mockCache.read<Board>('board')?.value.tasks[0].status).toBe('ON_HOLD')
+  expect(mockCache.read<Board>('board')?.value.activeSession).toBeNull()
+  expect(screen.queryByText('Keep working')).toBeNull()
+  act(() => frame())
+  act(() => jest.advanceTimersByTime(60000))
+  expect(mockPause).toHaveBeenCalledTimes(1)
+})
+test('a stopped session cancels its auto-hold deadline', () => {
+  const frame = startCheckIn()
+  act(() => jest.advanceTimersByTime(20000))
+  act(() => frame('paused'))
+  act(() => jest.advanceTimersByTime(10000))
+  expect(mockPause).not.toHaveBeenCalled()
+})
+test('reconnecting after the deadline immediately holds an overdue task', async () => {
+  mockPause.mockResolvedValue({ ...task, status: 'ON_HOLD', updatedAt: 2 })
+  startCheckIn(340000)
+  await act(async () => {})
+  expect(mockPause).toHaveBeenCalledTimes(1)
+})
+test('failed auto-hold rolls back and leaves manual retry available without a loop', async () => {
+  mockPause.mockRejectedValueOnce(new Error('offline'))
+  startCheckIn()
+  await act(async () => {
+    jest.advanceTimersByTime(30000)
+  })
+  act(() => jest.advanceTimersByTime(10000))
+  expect(mockCache.read<Board>('board')?.value.activeSession?.taskId).toBe('a')
+  expect(screen.getByText(/Could not pause/)).toBeTruthy()
+  expect(mockPause).toHaveBeenCalledTimes(1)
+  mockPause.mockResolvedValue({ ...task, status: 'ON_HOLD', updatedAt: 2 })
+  await act(async () => {
+    fireEvent.press(screen.getByText('Pause task'))
+  })
+  expect(mockCache.read<Board>('board')?.value.activeSession).toBeNull()
+})

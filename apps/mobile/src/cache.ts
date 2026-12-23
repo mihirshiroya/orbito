@@ -1,3 +1,4 @@
+import type { Folder, Note } from './api'
 // One cache per signed-in session. Never serialize note bodies or task data.
 export type Snapshot<T> = { value: T; at: number }
 export class SessionCache {
@@ -12,6 +13,55 @@ export class SessionCache {
     string,
     { until: number; merge: (value: unknown) => unknown }[]
   >()
+  // Folder summaries and Markdown documents come from separate database queries.
+  // The summary can already be current while the document is still cached.
+  private noteWrites = new Map<string, { until: number; folder?: Folder }>()
+  private recentNotes() {
+    for (const [id, entry] of this.noteWrites)
+      if (entry.until <= Date.now()) this.noteWrites.delete(id)
+    return this.noteWrites
+  }
+  recentlySaved(key: string) {
+    return (
+      key.startsWith('folder:') &&
+      !!this.recentNotes().get(key.slice(7))?.folder
+    )
+  }
+  private mergeFolders(incoming: Folder[]) {
+    const updates = this.recentNotes()
+    if (!updates.size) return incoming
+    const rows = new Map(incoming.map((f) => [f.id, f]))
+    for (const [id, { folder }] of updates) {
+      const row = rows.get(id)
+      if (!folder) rows.delete(id)
+      else if (!row || row.updatedAt <= folder.updatedAt) rows.set(id, folder)
+    }
+    return [...rows.values()].sort((a, b) => b.updatedAt - a.updatedAt)
+  }
+  private savedNote(key: string, result: unknown) {
+    const change = result as
+      | { folder?: Folder; doc?: Note['doc']; deletedFolder?: string }
+      | undefined
+    const folder = change?.folder
+    const id = folder?.id ?? change?.deletedFolder
+    if (!id) return false
+    const docKey = 'folder:' + id
+    this.recentNotes().set(id, { folder, until: Date.now() + 75000 })
+    if (!folder) this.drop(docKey)
+    else if (key === 'folders' && change?.doc) {
+      this.commit(docKey, this.begin(docKey), { folder, doc: change.doc })
+    }
+    const list = this.read<Folder[]>('folders')
+    if (list && !this.writing('folders')) {
+      this.begin('folders')
+      this.rows.set('folders', {
+        value: this.mergeFolders(list.value),
+        at: Date.now(),
+      })
+      this.publish('folders')
+    }
+    return true
+  }
   observe(key: string, notify: () => void) {
     const group = this.observers.get(key) ?? new Set()
     group.add(notify)
@@ -46,7 +96,11 @@ export class SessionCache {
     const settle = (success: boolean, result?: R) => {
       if (this.writes.get(key) !== id) return false
       if (previous && patch && success) {
-        const value = patch(previous.value, result)
+        let value = patch(previous.value, result)
+        if (key.startsWith('folder:')) {
+          const folder = (result as { folder?: Folder })?.folder
+          if (folder) value = { ...value, folder }
+        }
         if (protect) {
           const fences = this.fences.get(key) ?? []
           const merge = protect(previous.value, value)
@@ -60,8 +114,13 @@ export class SessionCache {
       } else if (previous) this.rows.set(key, previous)
       this.writes.delete(key)
       this.begin(key)
+      const noteSaved =
+        success &&
+        (key === 'folders' || key.startsWith('folder:')) &&
+        this.savedNote(key, result)
       this.publish(key)
-      if (success) this.invalidateAfterWrite(key, true)
+      // Acknowledged notes already have the server IDs, item count and version.
+      if (success && !noteSaved) this.invalidateAfterWrite(key, true)
       return true
     }
     return {
@@ -80,6 +139,20 @@ export class SessionCache {
   }
   commit<T>(key: string, revision: number, value: T) {
     if (!this.valid(key, revision)) return
+    if (key === 'folders' && Array.isArray(value))
+      value = this.mergeFolders(value) as T
+    if (key.startsWith('folder:')) {
+      const current = this.read<Note>(key)?.value
+      const incoming = value as Note
+      if (
+        current &&
+        incoming?.folder &&
+        (incoming.folder.updatedAt < current.folder.updatedAt ||
+          (this.recentlySaved(key) &&
+            incoming.folder.updatedAt === current.folder.updatedAt))
+      )
+        return
+    }
     const fences = this.fences.get(key)
     if (fences) {
       const retained = fences.filter((f) => {
@@ -138,6 +211,7 @@ export class SessionCache {
   }
   clear() {
     this.checkIn = { session: 0, time: 0 }
+    this.noteWrites.clear()
     this.rows.clear()
     this.versions.clear()
     this.writes.clear()

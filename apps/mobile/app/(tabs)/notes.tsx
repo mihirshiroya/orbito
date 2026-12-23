@@ -46,6 +46,7 @@ export default function Notes() {
         <View style={s.row}>
           <Running board={board} />
           <Pressable
+            disabled={pending || !data}
             accessibilityLabel={creating ? 'Cancel' : 'New folder'}
             accessibilityRole="button"
             style={[s.circle, { backgroundColor: c.raise }]}
@@ -115,12 +116,15 @@ export default function Notes() {
                   busy={pending}
                   disabled={offline || !title.trim()}
                   onPress={async () => {
+                    create(false)
+                    filter('')
                     if (
                       await mutate(
                         (t) => api!.newFolder(t, title.trim()),
                         (folders, result) => [
                           result?.folder ?? {
                             id: 'pending:folder',
+                            updatedAt: 0,
                             title: title.trim(),
                             items: 0,
                           },
@@ -129,8 +133,9 @@ export default function Notes() {
                       )
                     ) {
                       rename('')
-                      create(false)
-                      filter('')
+                    } else {
+                      create(true)
+                      filter(search)
                     }
                   }}
                 />
@@ -170,7 +175,7 @@ export default function Notes() {
         renderItem={({ item: folder, index }) => (
           <Pressable
             accessibilityRole="button"
-            disabled={pending}
+            disabled={folder.id === 'pending:folder'}
             accessibilityLabel={'Open folder ' + folder.title}
             style={[
               s.card,

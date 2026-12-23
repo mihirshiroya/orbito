@@ -119,7 +119,8 @@ function Compose({
         title="Save"
         disabled={disabled || importing || !value.trim() || base !== initial}
         onPress={async () => {
-          if (await save(value)) edit(false)
+          edit(false)
+          if (!(await save(value))) edit(true)
         }}
       />
       <Action title="Cancel" disabled={disabled} onPress={() => edit(false)} />
