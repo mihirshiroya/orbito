@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { View } from 'react-native'
-import Svg, { Defs, LinearGradient, Rect, Circle, Stop } from 'react-native-svg'
+import Svg, { Rect, Circle } from 'react-native-svg'
 import { useTheme } from './ui'
 
 export function Progress({
@@ -45,51 +45,25 @@ export function Progress({
     >
       {track > 0 && (
         <Svg width={width} height={48} pointerEvents="none">
-          {!solid && (
-            <Defs>
-              <LinearGradient id="fill" x1="0%" x2="100%" y1="0%" y2="0%">
-                <Stop offset="0" stopColor="#ff7862" />
-                <Stop offset="0.25" stopColor="#ffd0b1" />
-                <Stop offset="0.62" stopColor="#c9ccee" />
-                <Stop offset="1" stopColor="#efb6e4" />
-              </LinearGradient>
-              <LinearGradient id="dot" x1="0%" x2="0%" y1="0%" y2="100%">
-                <Stop offset="0" stopColor="#8bc5ff" />
-                <Stop offset="1" stopColor="#2884ff" />
-              </LinearGradient>
-            </Defs>
-          )}
           <Rect
             x={16}
-            y={19}
-            rx={5}
+            y={21}
+            rx={3}
             width={track}
-            height={10}
+            height={6}
             fill={theme.border}
           />
           <Rect
             x={16}
-            y={19}
-            rx={5}
+            y={21}
+            rx={3}
             width={x - 16}
-            height={10}
-            fill={solid || 'url(#fill)'}
+            height={6}
+            fill={solid || theme.primary}
           />
-          <Circle
-            cx={x}
-            cy={24}
-            r={16}
-            fill={solid || '#2884ff'}
-            opacity={0.15}
-          />
-          <Circle
-            cx={x}
-            cy={24}
-            r={12}
-            fill={solid || '#2884ff'}
-            opacity={0.2}
-          />
-          <Circle cx={x} cy={24} r={9} fill={solid || 'url(#dot)'} />
+          {change && (
+            <Circle cx={x} cy={24} r={10} fill={theme['text-primary']} />
+          )}
         </Svg>
       )}
     </View>

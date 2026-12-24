@@ -1,24 +1,40 @@
 import { StyleSheet } from 'react-native'
-import brand from './brand.json'
 
 export function homeColors(dark: boolean) {
-  const base = dark ? brand.dark : brand.light
+  const bg = dark ? '#0b0b0b' : '#f7f7f5'
   return {
     dark,
-    ink: base['text-primary'],
-    accent: base.primary,
-    bg: dark ? '#000000' : '#e3edef',
-    sheet: dark ? '#111414' : '#f9fcfc',
-    card: dark ? '#1c2020' : '#eaf2f4',
-    raise: dark ? '#2a2f2f' : '#ffffff',
-    line: dark ? '#2f3535' : '#d0e0e3',
-    muted: dark ? '#b0b6b6' : '#4f666b',
-    on: dark ? '#0d0d0d' : '#ffffff',
-    ok: dark ? '#4ade80' : '#15803d',
-    warn: dark ? '#fb9a5b' : '#b4470c',
-    bad: dark ? '#f87171' : '#b91c1c',
+    bg,
+    sheet: bg,
+    ink: dark ? '#f5f5f2' : '#151514',
+    accent: dark ? '#ff702f' : '#ad3900',
+    card: dark ? '#1d1d1d' : '#ffffff',
+    raise: dark ? '#292929' : '#eeeeeb',
+    line: dark ? '#333332' : '#dededb',
+    muted: dark ? '#a5a5a1' : '#63635f',
+    on: dark ? '#101010' : '#ffffff',
+    ok: dark ? '#41cf84' : '#147646',
+    warn: dark ? '#ffa15a' : '#aa5000',
+    bad: dark ? '#ff7676' : '#bb3232',
+    badSoft: dark ? '#391c1c' : '#ffe4df',
   }
 }
+
+function theme(dark: boolean) {
+  const c = homeColors(dark)
+  return {
+    primary: c.accent,
+    canvas: c.bg,
+    background: c.bg,
+    border: c.line,
+    'text-primary': c.ink,
+    'text-secondary': c.muted,
+    surface: c.card,
+    'surface-soft': c.raise,
+  }
+}
+export const mobileTheme = { light: theme(false), dark: theme(true) }
+
 export type Palette = ReturnType<typeof homeColors>
 export const s = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', gap: 6 },
@@ -29,21 +45,26 @@ export const s = StyleSheet.create({
     gap: 8,
   },
   circle: {
-    width: 48,
-    height: 48,
+    width: 44,
+    height: 44,
     borderRadius: 24,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  title: { fontFamily: 'EntryDisplay', fontSize: 18, lineHeight: 24 },
+  title: {
+    fontFamily: 'EntryDisplay',
+    fontSize: 16,
+    letterSpacing: -0.4,
+    lineHeight: 22,
+  },
   label: { fontFamily: 'InterMedium', fontSize: 14, lineHeight: 20 },
   small: { fontFamily: 'Inter', fontSize: 13, lineHeight: 19 },
-  card: { padding: 16, borderRadius: 28, gap: 12 },
+  card: { padding: 16, borderRadius: 19, gap: 12 },
   sheet: {
     borderTopLeftRadius: 36,
     borderTopRightRadius: 36,
-    paddingHorizontal: 16,
-    paddingTop: 20,
+    paddingHorizontal: 18,
+    paddingTop: 8,
     gap: 8,
   },
   button: {
@@ -54,16 +75,9 @@ export const s = StyleSheet.create({
     paddingHorizontal: 18,
   },
   dock: {
-    marginHorizontal: 16,
     flexDirection: 'row',
-    gap: 4,
-    padding: 6,
-    backgroundColor: '#2a2f2f',
-    borderRadius: 99,
-    shadowColor: 'black',
-    shadowOffset: { width: 0, height: 12 },
-    shadowOpacity: 0.35,
-    shadowRadius: 16,
-    elevation: 10,
+    paddingHorizontal: 4,
+    paddingVertical: 5,
+    borderTopWidth: StyleSheet.hairlineWidth,
   },
 })

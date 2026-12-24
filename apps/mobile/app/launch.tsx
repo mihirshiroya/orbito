@@ -2,13 +2,13 @@ import { router } from 'expo-router'
 import { StatusBar } from 'expo-status-bar'
 import { Pressable, ScrollView, Text, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
-import { Logo, Photo, styles } from '../src/entry-ui'
+import { Logo, useEntryColors, styles } from '../src/entry-ui'
 
 export default function Launch() {
+  const c = useEntryColors()
   return (
-    <View style={{ flex: 1, backgroundColor: 'black' }}>
-      <StatusBar style="light" />
-      <Photo full />
+    <View style={{ flex: 1, backgroundColor: c.bg }}>
+      <StatusBar style={c.dark ? 'light' : 'dark'} />
       <SafeAreaView style={{ flex: 1 }}>
         <ScrollView
           contentContainerStyle={{
@@ -18,40 +18,44 @@ export default function Launch() {
             paddingBottom: 40,
           }}
         >
-          <Logo size={60} />
-          <Text
-            style={{
-              color: 'white',
-              fontFamily: 'EntryDisplay',
-              fontSize: 44,
-              marginTop: 20,
-            }}
+          <View
+            style={{ flex: 1, justifyContent: 'center', paddingVertical: 48 }}
           >
-            Orbito
-          </Text>
-          <Text
-            style={{
-              color: '#f0f0f0',
-              fontFamily: 'Inter',
-              fontSize: 17,
-              lineHeight: 27,
-              maxWidth: 275,
-              marginTop: 12,
-              marginBottom: 32,
-            }}
-          >
-            Your tasks, notes and calendar in one place.
-          </Text>
+            <Logo size={56} color={c.accent} />
+            <Text
+              style={{
+                color: c.ink,
+                fontFamily: 'EntryDisplay',
+                fontSize: 44,
+                marginTop: 20,
+              }}
+            >
+              Orbito
+            </Text>
+            <Text
+              style={{
+                color: c.muted,
+                fontFamily: 'Inter',
+                fontSize: 17,
+                lineHeight: 27,
+                maxWidth: 275,
+                marginTop: 12,
+                marginBottom: 32,
+              }}
+            >
+              Your tasks, notes and calendar in one place.
+            </Text>
+          </View>
           <Pressable
             accessibilityRole="button"
-            style={[styles.pill, { backgroundColor: '#8ab6bc' }]}
+            style={[styles.pill, { backgroundColor: c.ink }]}
             onPress={() =>
               router.push({ pathname: '/login', params: { mode: 'register' } })
             }
           >
             <Text
               style={{
-                color: '#0d0d0d',
+                color: c.bg,
                 fontFamily: 'EntryDisplay',
                 fontSize: 16,
               }}
@@ -61,15 +65,12 @@ export default function Launch() {
           </Pressable>
           <Pressable
             accessibilityRole="button"
-            style={[
-              styles.pill,
-              { backgroundColor: '#ffffff26', marginTop: 8 },
-            ]}
+            style={[styles.pill, { backgroundColor: c.card, marginTop: 8 }]}
             onPress={() => router.push('/login')}
           >
             <Text
               style={{
-                color: 'white',
+                color: c.ink,
                 fontFamily: 'EntryDisplay',
                 fontSize: 16,
               }}

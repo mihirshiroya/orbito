@@ -69,16 +69,16 @@ export default function Menu() {
           <View
             style={[
               s.card,
-              { backgroundColor: c.accent, padding: 20, borderRadius: 36 },
+              { backgroundColor: c.card, padding: 18, borderRadius: 19 },
             ]}
           >
             <Text
-              style={[s.title, { color: c.on, fontSize: 22, lineHeight: 28 }]}
+              style={[s.title, { color: c.ink, fontSize: 22, lineHeight: 28 }]}
             >
               {data.dayActive ? 'Your day is active' : 'Ready when you are'}
             </Text>
             {!data.dayActive && (
-              <Text style={[s.label, { color: c.on }]}>
+              <Text style={[s.label, { color: c.muted }]}>
                 Start your day to enable focus timers.
               </Text>
             )}
@@ -88,7 +88,7 @@ export default function Menu() {
               style={[
                 s.button,
                 {
-                  backgroundColor: c.sheet,
+                  backgroundColor: c.ink,
                   opacity: offline || pending ? 0.5 : 1,
                 },
               ]}
@@ -99,7 +99,7 @@ export default function Menu() {
                 }, dayState(!data.dayActive))
               }
             >
-              <Text style={[s.label, { color: c.ink }]}>
+              <Text style={[s.label, { color: c.bg }]}>
                 {data.dayActive ? 'End day' : 'Start day'}
               </Text>
             </Pressable>

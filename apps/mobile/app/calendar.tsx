@@ -10,6 +10,7 @@ import { api } from '../src/session'
 import {
   Screen,
   Card,
+  GroupRow,
   Heading,
   Body,
   Action,
@@ -162,7 +163,9 @@ function CalendarView() {
                       height: 5,
                       borderRadius: 3,
                       backgroundColor: marked.has(id)
-                        ? c.primary
+                        ? selected
+                          ? c.background
+                          : c.primary
                         : 'transparent',
                     }}
                   />
@@ -194,22 +197,26 @@ function CalendarView() {
         </>
       ) : null}
       {data && !planned.length && <Body>No scheduled tasks</Body>}
-      {planned.map((t) => (
-        <Card key={t.id}>
-          <Heading>{t.title}</Heading>
-          <Body>
-            {data?.workspaces.find((w) => w.id === t.workspaceId)?.name} ·{' '}
-            {t.status.replace('_', ' ').toLowerCase()}
-          </Body>
-          <Body>
-            {time(new Date(t.startDate!))} –{' '}
-            {time(new Date(t.startDate! + t.plannedDurationSeconds * 1000))}
-          </Body>
-          {t.status === 'TODO' && (
-            <Action title="Reschedule" onPress={() => select(t)} />
-          )}
+      {!!planned.length && (
+        <Card>
+          {planned.map((t, index) => (
+            <GroupRow key={t.id} first={index === 0}>
+              <Heading>{t.title}</Heading>
+              <Body>
+                {data?.workspaces.find((w) => w.id === t.workspaceId)?.name} ·{' '}
+                {t.status.replace('_', ' ').toLowerCase()}
+              </Body>
+              <Body>
+                {time(new Date(t.startDate!))} –{' '}
+                {time(new Date(t.startDate! + t.plannedDurationSeconds * 1000))}
+              </Body>
+              {t.status === 'TODO' && (
+                <Action title="Reschedule" onPress={() => select(t)} />
+              )}
+            </GroupRow>
+          ))}
         </Card>
-      ))}
+      )}
       {data?.tasks
         .filter((t) => t.startDate === null && t.status === 'TODO')
         .map((t) => (

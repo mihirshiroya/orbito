@@ -705,13 +705,14 @@ export function Editor({
               onPress={() => jump(i)}
               style={{
                 borderRadius: 24,
-                padding: 14,
-                backgroundColor: i === step ? '#427E87' : '#eaf2f4',
+                paddingHorizontal: 14,
+                paddingVertical: 10,
+                backgroundColor: i === step ? colors.ink : colors.card,
               }}
             >
               <Text
                 style={{
-                  color: i === step ? 'white' : '#243b40',
+                  color: i === step ? colors.bg : colors.ink,
                   fontFamily: 'InterMedium',
                 }}
               >

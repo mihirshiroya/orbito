@@ -1,4 +1,4 @@
-import { View, Text, Pressable } from 'react-native'
+import { Image, View, Text, Pressable } from 'react-native'
 import { Heatmaps } from '../../src/heatmaps'
 import { dayKey } from '../../src/calendar'
 import { useResource } from '../../src/resource'
@@ -56,8 +56,8 @@ export default function Profile() {
           accessibilityRole="button"
           accessibilityLabel="More"
           style={{
-            width: 48,
-            height: 48,
+            width: 44,
+            height: 44,
             alignItems: 'center',
             justifyContent: 'center',
             borderRadius: 24,
@@ -68,12 +68,24 @@ export default function Profile() {
           <Text style={{ color: c.ink, fontSize: 18 }}>•••</Text>
         </Pressable>
       }
+      banner={
+        <Image
+          source={require('../../assets/profile.jpg')}
+          resizeMode="cover"
+          style={{
+            position: 'absolute',
+            top: 0,
+            left: 0,
+            right: 0,
+            height: 162,
+          }}
+        />
+      }
       hero={
         <View
           style={{
-            alignItems: 'flex-start',
-            paddingLeft: 16,
-            paddingTop: 24,
+            alignItems: 'center',
+            paddingTop: 42,
             marginBottom: -40,
             zIndex: 1,
           }}
@@ -85,13 +97,17 @@ export default function Profile() {
               borderRadius: 48,
               alignItems: 'center',
               justifyContent: 'center',
-              backgroundColor: c.accent,
+              backgroundColor: '#e0d4ff',
               borderWidth: 6,
               borderColor: c.sheet,
             }}
           >
             <Text
-              style={{ fontFamily: 'EntryDisplay', fontSize: 34, color: c.on }}
+              style={{
+                fontFamily: 'EntryDisplay',
+                fontSize: 30,
+                color: '#281d39',
+              }}
             >
               {(
                 (user.firstName[0] ?? '') + (user.lastName[0] ?? '')
@@ -101,7 +117,7 @@ export default function Profile() {
         </View>
       }
     >
-      <View style={{ alignItems: 'flex-start', gap: 4 }}>
+      <View style={{ alignItems: 'center', gap: 4 }}>
         <Heading>
           {user.firstName} {user.lastName}
         </Heading>

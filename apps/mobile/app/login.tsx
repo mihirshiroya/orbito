@@ -90,13 +90,6 @@ export default function Login() {
 
   const recovering = mode === 'forgot' || mode === 'sent'
   const resetting = mode === 'reset' || mode === 'invalid'
-  const headline = register
-    ? 'Get more done,\nevery day'
-    : recovering
-      ? "Locked out?\nWe'll get you back in"
-      : resetting
-        ? 'Set a new password\nand keep going'
-        : 'Pick up right\nwhere you left off'
   const heading = register
     ? 'Create your account'
     : recovering
@@ -122,7 +115,7 @@ export default function Login() {
   }
   if (googleBusy)
     return (
-      <Page photo header={<AuthHeader headline="One moment" />}>
+      <Page header={<AuthHeader />}>
         <Text style={[styles.heading, { color: c.ink, fontSize: 24 }]}>
           Continue with Google
         </Text>
@@ -133,17 +126,13 @@ export default function Login() {
   return (
     <Page
       key={mode}
-      photo
       header={
-        <AuthHeader
-          headline={headline}
-          back={recovering || resetting ? signIn : undefined}
-        />
+        <AuthHeader back={recovering || resetting ? signIn : undefined} />
       }
     >
       <Text
         accessibilityRole="header"
-        style={[styles.heading, { fontSize: 24, lineHeight: 32, color: c.ink }]}
+        style={[styles.heading, { fontSize: 28, lineHeight: 35, color: c.ink }]}
       >
         {heading}
       </Text>

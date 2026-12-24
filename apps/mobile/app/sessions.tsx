@@ -59,7 +59,7 @@ function History({ date }: { date: Date }) {
         style={{
           backgroundColor: c.accent,
           padding: 20,
-          borderRadius: 36,
+          borderRadius: 19,
           gap: 10,
         }}
       >
@@ -150,7 +150,7 @@ function History({ date }: { date: Date }) {
                       minWidth: 3,
                       borderRadius: 10,
                       height: 20,
-                      backgroundColor: ['#8ab6bc', '#b59be5', '#f3bb78'][i % 3],
+                      backgroundColor: ['#ff955e', '#b89aff', '#69aaff'][i % 3],
                     }}
                   />
                 ))}

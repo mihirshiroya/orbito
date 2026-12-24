@@ -112,7 +112,15 @@ export const Markdown = memo(function Markdown({ source }: { source: string }) {
   }
   return (
     <>
-      <Text selectable style={{ color: theme['text-primary'], lineHeight: 26 }}>
+      <Text
+        selectable
+        style={{
+          color: theme['text-primary'],
+          fontSize: 16,
+          fontFamily: 'Inter',
+          lineHeight: 26,
+        }}
+      >
         {content}
       </Text>
       {Array.from(videos, (source) => (

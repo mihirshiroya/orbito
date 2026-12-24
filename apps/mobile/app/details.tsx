@@ -3,13 +3,13 @@ import type { Board } from '../src/api'
 import { Progress } from '../src/progress'
 import { PickerField } from '../src/picker-field'
 import { useState } from 'react'
-import { Alert, Pressable, View } from 'react-native'
+import { Alert, Pressable, Text, View } from 'react-native'
 import { router, useLocalSearchParams } from 'expo-router'
 import { api } from '../src/session'
 import { useResource } from '../src/resource'
 import {
   Screen,
-  MetricGrid,
+  usePalette,
   Card,
   Heading,
   Action,
@@ -235,6 +235,7 @@ export default function Details() {
     'board',
     api!.board,
   )
+  const c = usePalette()
   const [editing, setEditing] = useState(edit === '1')
   const task = data?.tasks.find((row) => row.id === taskId)
   const space = data?.workspaces.find(
@@ -248,43 +249,81 @@ export default function Details() {
       back={close}
     >
       {space && task && !editing && (
-        <Card>
-          <Heading>{task.title}</Heading>
-          <Body>
-            {space.name} · {task.status.replace('_', ' ').toLowerCase()}
-          </Body>
-          <MetricGrid
-            items={[
-              ['Tracked', Math.floor((task.spentSeconds ?? 0) / 60) + 'm'],
-              ['Planned', Math.floor(task.plannedDurationSeconds / 60) + 'm'],
-            ]}
-          />
-          <Progress
-            label="Planned time"
-            value={
-              (100 * task.spentSeconds) /
-              Math.max(1, task.plannedDurationSeconds)
-            }
-          />
-          <Body>
-            {task.deadlineDate
-              ? 'Deadline · ' + new Date(task.deadlineDate).toLocaleString()
-              : 'No deadline'}
-          </Body>
+        <>
+          <View style={{ gap: 6, paddingVertical: 8 }}>
+            <Text
+              accessibilityRole="header"
+              style={{
+                fontFamily: 'InterMedium',
+                fontSize: 24,
+                letterSpacing: -0.8,
+                color: c.ink,
+              }}
+            >
+              {task.title}
+            </Text>
+            <Body>
+              {space.name} · {task.status.replace('_', ' ').toLowerCase()}
+            </Body>
+          </View>
+          <View
+            style={{
+              flexDirection: 'row',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              gap: 12,
+            }}
+          >
+            <View style={{ flex: 1 }}>
+              <Text
+                numberOfLines={1}
+                adjustsFontSizeToFit
+                style={{
+                  fontFamily: 'Inter',
+                  fontSize: 40,
+                  letterSpacing: -1.6,
+                  color: c.ink,
+                }}
+              >
+                {Math.floor((task.spentSeconds ?? 0) / 60)}m
+              </Text>
+              <Body>Tracked</Body>
+            </View>
+            <Card>
+              <Body>Planned</Body>
+              <Heading>{Math.floor(task.plannedDurationSeconds / 60)}m</Heading>
+            </Card>
+          </View>
+          <Card>
+            <Progress
+              label="Planned time"
+              value={
+                (100 * task.spentSeconds) /
+                Math.max(1, task.plannedDurationSeconds)
+              }
+            />
+            <Body>
+              {task.deadlineDate
+                ? 'Deadline · ' + new Date(task.deadlineDate).toLocaleString()
+                : 'No deadline'}
+            </Body>
+          </Card>
           {!!task.description && (
             <>
               <Heading>Description</Heading>
               <Body>{task.description}</Body>
             </>
           )}
-          <Body>Priority · {task.priority}</Body>
-          <Body>
-            Start date ·{' '}
-            {task.startDate
-              ? new Date(task.startDate).toLocaleString()
-              : 'Unscheduled'}
-          </Body>
-        </Card>
+          <Card>
+            <Body>Priority · {task.priority}</Body>
+            <Body>
+              Start date ·{' '}
+              {task.startDate
+                ? new Date(task.startDate).toLocaleString()
+                : 'Unscheduled'}
+            </Body>
+          </Card>
+        </>
       )}
 
       {error ? (

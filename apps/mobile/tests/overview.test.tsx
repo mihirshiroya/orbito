@@ -203,15 +203,12 @@ test('active focus pill opens the running task and renders the metric grid', () 
   fireEvent.press(screen.getByLabelText('Focus timer for Review design'))
   expect(router.push).toHaveBeenCalledWith('/timer')
 })
-test('Home tour can be opened and dismissed from the empty board', () => {
+test('Empty board offers workspace creation directly without a tour', () => {
   mockBoard.tasks = []
   render(<Overview />)
   expect(screen.getByText('No tasks for today')).toBeTruthy()
-  fireEvent.press(screen.getByLabelText('Overview tour'))
-  fireEvent.press(screen.getByText('Next'))
-  expect(screen.getByText('Start your day')).toBeTruthy()
-  fireEvent.press(screen.getByText('Back'))
-  fireEvent.press(screen.getByText('Skip'))
+  expect(screen.queryByLabelText('Overview tour')).toBeNull()
+  expect(screen.queryByLabelText(/Focus timer for/)).toBeNull()
   fireEvent.press(screen.getByText('Create a workspace'))
   expect(router.push).toHaveBeenCalledWith('/kanban')
 })

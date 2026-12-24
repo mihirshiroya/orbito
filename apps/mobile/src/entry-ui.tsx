@@ -2,7 +2,6 @@ import { useState, type ReactNode } from 'react'
 import {
   ActivityIndicator,
   Modal,
-  Image,
   KeyboardAvoidingView,
   Platform,
   Pressable,
@@ -25,25 +24,13 @@ import {
   Plus,
   Trash2,
 } from 'lucide-react-native'
-import Svg, { Path, Defs, LinearGradient, Stop, Rect } from 'react-native-svg'
+import Svg, { Path } from 'react-native-svg'
 import brand from './brand.json'
 
+import { homeColors } from './home-style'
+
 export function useEntryColors() {
-  const dark = useColorScheme() === 'dark'
-  const t = dark ? brand.dark : brand.light
-  return {
-    dark,
-    accent: t.primary,
-    ink: t['text-primary'],
-    muted: dark ? '#b0b6b6' : '#4f666b',
-    on: dark ? '#0d0d0d' : 'white',
-    card: dark ? '#1c2020' : '#eaf2f4',
-    sheet: dark ? '#111414' : '#f9fcfc',
-    raise: dark ? '#2a2f2f' : 'white',
-    bg: dark ? 'black' : '#e3edef',
-    bad: dark ? '#fca5a5' : '#b91c1c',
-    badSoft: dark ? '#3b1212' : '#fee2e2',
-  }
+  return homeColors(useColorScheme() === 'dark')
 }
 export const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', gap: 8 },
@@ -53,9 +40,14 @@ export const styles = StyleSheet.create({
     flexWrap: 'wrap',
     gap: 6,
   },
-  heading: { fontFamily: 'EntryDisplay', fontSize: 28, lineHeight: 35 },
+  heading: {
+    fontFamily: 'EntryDisplay',
+    fontSize: 28,
+    letterSpacing: -1,
+    lineHeight: 35,
+  },
   text: { fontFamily: 'Inter', fontSize: 14, lineHeight: 21 },
-  sheet: { flexGrow: 1, borderTopLeftRadius: 36, borderTopRightRadius: 36 },
+  sheet: { flexGrow: 1 },
   circle: {
     height: 48,
     width: 48,
@@ -64,7 +56,7 @@ export const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   pill: {
-    minHeight: 56,
+    minHeight: 52,
     borderRadius: 100,
     paddingHorizontal: 20,
     alignItems: 'center',
@@ -82,53 +74,19 @@ export function Logo({ size = 32, color = 'white' }) {
     </Svg>
   )
 }
-export function Photo({ full = false }) {
-  return (
-    <View
-      pointerEvents="none"
-      style={[StyleSheet.absoluteFill, !full && { height: 300 }]}
-    >
-      <Image
-        source={require('../assets/auth.jpg')}
-        style={StyleSheet.absoluteFill}
-        resizeMode="cover"
-      />
-      <Svg width="100%" height="100%">
-        <Defs>
-          <LinearGradient id="shade" x1="0%" x2="0%" y1="0%" y2="100%">
-            <Stop offset="0" stopColor="black" stopOpacity={full ? 0 : 0.7} />
-            <Stop
-              offset={full ? '55%' : '50%'}
-              stopColor="black"
-              stopOpacity={full ? 0.55 : 0.45}
-            />
-            <Stop
-              offset={full ? '85%' : '100%'}
-              stopColor="black"
-              stopOpacity={full ? 1 : 0}
-            />
-          </LinearGradient>
-        </Defs>
-        <Rect width="100%" height="100%" fill="url(#shade)" />
-      </Svg>
-    </View>
-  )
-}
 export function Page({
   children,
   footer,
   header,
-  photo = false,
 }: {
   children: ReactNode
   header: ReactNode
   footer?: ReactNode
-  photo?: boolean
 }) {
   const c = useEntryColors()
   return (
-    <View style={{ flex: 1, backgroundColor: photo ? 'black' : c.bg }}>
-      <StatusBar style={photo || c.dark ? 'light' : 'dark'} />
+    <View style={{ flex: 1, backgroundColor: c.bg }}>
+      <StatusBar style={c.dark ? 'light' : 'dark'} />
       <KeyboardAvoidingView
         style={{ flex: 1 }}
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
@@ -138,7 +96,6 @@ export function Page({
           keyboardDismissMode="on-drag"
           contentContainerStyle={{ flexGrow: 1 }}
         >
-          {photo && <Photo />}
           <SafeAreaView edges={['top', 'left', 'right']}>{header}</SafeAreaView>
           <SafeAreaView
             edges={footer ? ['left', 'right'] : ['left', 'right', 'bottom']}
@@ -146,8 +103,8 @@ export function Page({
           >
             <View
               style={{
-                paddingHorizontal: photo ? 20 : 16,
-                paddingTop: photo ? 28 : 24,
+                paddingHorizontal: 18,
+                paddingTop: 20,
                 paddingBottom: 28,
                 gap: 20,
                 flexGrow: 1,
@@ -169,49 +126,23 @@ export function Page({
     </View>
   )
 }
-export function AuthHeader({
-  headline,
-  back,
-}: {
-  headline: string
-  back?: () => void
-}) {
+export function AuthHeader({ back }: { back?: () => void }) {
+  const c = useEntryColors()
   return (
     <View
-      style={{ minHeight: 230, padding: 16, gap: 20, alignItems: 'flex-start' }}
+      style={[styles.row, { justifyContent: 'space-between', padding: 18 }]}
     >
-      {back ? (
+      {back && (
         <Pressable
           accessibilityRole="button"
           accessibilityLabel="Back"
           onPress={back}
-          style={[styles.circle, { backgroundColor: '#0008' }]}
+          style={[styles.circle, { backgroundColor: c.card }]}
         >
-          <ArrowLeft size={20} color="white" />
+          <ArrowLeft size={20} color={c.ink} />
         </Pressable>
-      ) : (
-        <View
-          style={[
-            styles.row,
-            {
-              height: 48,
-              borderRadius: 24,
-              backgroundColor: '#0008',
-              paddingHorizontal: 16,
-            },
-          ]}
-        >
-          <Logo size={24} />
-          <Text
-            style={{ color: 'white', fontFamily: 'EntryDisplay', fontSize: 18 }}
-          >
-            Orbito
-          </Text>
-        </View>
       )}
-      <Text style={[styles.heading, { color: 'white', lineHeight: 32 }]}>
-        {headline}
-      </Text>
+      <Logo color={c.accent} />
     </View>
   )
 }
@@ -285,7 +216,7 @@ export function Input({
         style={{
           flexDirection: 'row',
           alignItems: 'center',
-          borderRadius: 20,
+          borderRadius: 14,
           backgroundColor: c.card,
           borderWidth: 1.5,
           borderColor: focused ? c.accent : 'transparent',
@@ -349,7 +280,7 @@ export function Button({
     skip = title === 'Skip setup',
     remove = title === 'Remove'
   const color = primary
-    ? c.on
+    ? c.bg
     : remove
       ? c.bad
       : back || skip || kind === 'outline'
@@ -374,7 +305,7 @@ export function Button({
         {
           opacity: pressed || disabled ? 0.6 : 1,
           backgroundColor: primary
-            ? c.accent
+            ? c.ink
             : back || skip
               ? c.raise
               : kind === 'outline'
@@ -435,7 +366,7 @@ export function Chip({
           minHeight: 44,
           paddingHorizontal: 16,
           borderRadius: 99,
-          backgroundColor: checked ? c.accent : c.card,
+          backgroundColor: checked ? c.ink : c.card,
         },
       ]}
     >
@@ -444,7 +375,7 @@ export function Chip({
         style={{
           fontFamily: 'InterMedium',
           fontSize: 14,
-          color: checked ? c.on : c.ink,
+          color: checked ? c.bg : c.ink,
         }}
       >
         {caption ?? name}
@@ -503,8 +434,8 @@ export function SelectionSheet({
           styles.row,
           {
             backgroundColor: c.card,
-            borderRadius: 20,
-            minHeight: 56,
+            borderRadius: 14,
+            minHeight: 52,
             paddingHorizontal: 20,
           },
         ]}

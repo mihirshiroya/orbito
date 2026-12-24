@@ -18,13 +18,13 @@ import { AlertCircle, Inbox } from 'lucide-react-native'
 import Svg, { Path } from 'react-native-svg'
 import tokens from './brand.json'
 
-import { homeColors, s } from './home-style'
+import { homeColors, mobileTheme, s } from './home-style'
 const { space } = tokens
-const Theme = createContext<typeof tokens.light | null>(null)
+const Theme = createContext<typeof mobileTheme.light | null>(null)
 export function useTheme() {
   const parent = useContext(Theme)
   const dark = useColorScheme() === 'dark'
-  return parent ?? (dark ? tokens.dark : tokens.light)
+  return parent ?? (dark ? mobileTheme.dark : mobileTheme.light)
 }
 
 export function usePalette() {
@@ -35,13 +35,14 @@ export function Screen({
   children,
   light = false,
   scroll = true,
-  gutter = 16,
+  gutter = 18,
   title,
   subtitle,
   back,
   right,
   footer,
   hero,
+  banner,
 }: {
   children: ReactNode
   light?: boolean
@@ -53,9 +54,10 @@ export function Screen({
   right?: ReactNode
   footer?: ReactNode
   hero?: ReactNode
+  banner?: ReactNode
 }) {
   const dark = useColorScheme() === 'dark' && !light
-  const colors = dark ? tokens.dark : tokens.light
+  const colors = dark ? mobileTheme.dark : mobileTheme.light
   const c = homeColors(dark)
   const header = title || back || hero
   const content = (
@@ -64,7 +66,7 @@ export function Screen({
         s.sheet,
         {
           paddingHorizontal: gutter,
-          paddingTop: hero ? 60 : 20,
+          paddingTop: hero ? 48 : 6,
           flex: 1,
           backgroundColor: c.sheet,
         },
@@ -98,12 +100,13 @@ export function Screen({
           style={{ flex: 1 }}
           behavior={Platform.OS === 'ios' ? 'padding' : undefined}
         >
+          {banner}
           {!!header && (
             <View
               style={[
                 s.between,
                 {
-                  paddingHorizontal: 16,
+                  paddingHorizontal: 18,
                   paddingTop: 16,
                   paddingBottom: back ? 16 : 20,
                 },
@@ -137,7 +140,8 @@ export function Screen({
                     style={{
                       fontFamily: 'EntryDisplay',
                       color: c.ink,
-                      fontSize: back ? 20 : 28,
+                      fontSize: back ? 17 : 28,
+                      letterSpacing: back ? -0.4 : -1,
                       textAlign: back ? 'center' : 'left',
                     }}
                   >
@@ -183,12 +187,7 @@ export function Segments({
 }) {
   const c = usePalette()
   return (
-    <View
-      style={[
-        s.row,
-        { padding: 4, borderRadius: 28, backgroundColor: c.card, gap: 2 },
-      ]}
-    >
+    <View style={[s.row, { gap: 6 }]}>
       {options.map((item) => (
         <Pressable
           key={item}
@@ -200,11 +199,11 @@ export function Segments({
             {
               paddingHorizontal: 4,
               flex: 1,
-              backgroundColor: item === value ? c.accent : 'transparent',
+              backgroundColor: item === value ? c.ink : c.card,
             },
           ]}
         >
-          <Text style={[s.label, { color: item === value ? c.on : c.muted }]}>
+          <Text style={[s.label, { color: item === value ? c.bg : c.ink }]}>
             {item}
           </Text>
         </Pressable>
@@ -217,9 +216,8 @@ export function MetricGrid({ items }: { items: [string, string][] }) {
   const c = usePalette()
   return (
     <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-      {items.map(([label, value], i) => {
-        const contrast = i % 4 === 0 || i % 4 === 3
-        const color = contrast ? c.sheet : c.ink
+      {items.map(([label, value]) => {
+        const color = c.ink
         return (
           <View
             key={label}
@@ -228,7 +226,7 @@ export function MetricGrid({ items }: { items: [string, string][] }) {
               {
                 flexBasis: '46%',
                 flexGrow: 1,
-                backgroundColor: contrast ? c.ink : c.card,
+                backgroundColor: c.card,
               },
             ]}
           >
@@ -279,6 +277,28 @@ export function Card({ children }: { children: ReactNode }) {
   return <View style={[s.card, { backgroundColor: c.card }]}>{children}</View>
 }
 
+export function GroupRow({
+  children,
+  first,
+}: {
+  children: ReactNode
+  first: boolean
+}) {
+  const c = usePalette()
+  return (
+    <View
+      style={{
+        gap: 4,
+        paddingTop: first ? 0 : 12,
+        borderTopWidth: first ? 0 : StyleSheet.hairlineWidth,
+        borderColor: c.line,
+      }}
+    >
+      {children}
+    </View>
+  )
+}
+
 export function Field({ label, ...props }: TextInputProps & { label: string }) {
   const colors = useTheme()
   const [focused, setFocused] = useState(false)
@@ -304,7 +324,7 @@ export function Field({ label, ...props }: TextInputProps & { label: string }) {
         style={[
           styles.field,
           {
-            backgroundColor: colors === tokens.dark ? '#2a2f2f' : 'white',
+            backgroundColor: colors['surface-soft'],
             color: colors['text-primary'],
             borderColor: focused ? colors.primary : 'transparent',
           },
@@ -326,14 +346,13 @@ export function Action({
   busy?: boolean
   disabled?: boolean
 }) {
-  const colors = useTheme()
   const c = usePalette()
   const danger = /^(Delete|Revoke|Sign out|Disconnect)/.test(title)
   const primary =
-    /^(Save|Create|Continue|Finish|Start day|End day|Keep working|Change password|Update|Resume|Pause|Complete|Sign in)/.test(
+    /^(Edit task|Save|Create|Continue|Finish|Start day|End day|Keep working|Change password|Update|Resume|Pause|Complete|Sign in)/.test(
       title,
     )
-  const ink = danger ? c.bad : primary ? c.on : c.ink
+  const ink = danger ? c.bad : primary ? c.bg : c.ink
   return (
     <Pressable
       accessibilityRole="button"
@@ -344,7 +363,7 @@ export function Action({
       style={({ pressed }) => [
         styles.action,
         {
-          backgroundColor: primary ? colors.primary : c.raise,
+          backgroundColor: primary ? c.ink : c.raise,
           opacity: disabled ? 0.5 : pressed ? 0.8 : 1,
         },
       ]}
@@ -399,13 +418,13 @@ const styles = StyleSheet.create({
     fontSize: 16,
     paddingHorizontal: 16,
     paddingVertical: 12,
-    minHeight: 56,
-    borderRadius: 20,
+    minHeight: 50,
+    borderRadius: 14,
     borderWidth: 1,
   },
   action: {
     ...s.button,
-    minHeight: 50,
+    minHeight: 52,
     paddingHorizontal: 14,
     paddingVertical: 10,
   },
@@ -418,7 +437,8 @@ export function Heading({ children }: { children: ReactNode }) {
       accessibilityRole="header"
       style={{
         fontFamily: 'EntryDisplay',
-        fontSize: 20,
+        fontSize: 16,
+        letterSpacing: -0.4,
         color: theme['text-primary'],
       }}
     >

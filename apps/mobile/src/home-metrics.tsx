@@ -1,6 +1,5 @@
 import { Pressable, Text, View } from 'react-native'
 import {
-  ArrowUpRight,
   Clock,
   ListChecks,
   Target,
@@ -16,7 +15,7 @@ import {
   type Metric,
 } from '../../../Frontend/src/components/Ui/analytics-data'
 import type { Board, Dashboard } from './api'
-import { homeColors, s, type Palette } from './home-style'
+import { s, type Palette } from './home-style'
 
 type MetricProps = { mode: ComparisonMode; c: Palette }
 function MetricTile({ metric, mode, c }: { metric: Metric } & MetricProps) {
@@ -29,13 +28,13 @@ function MetricTile({ metric, mode, c }: { metric: Metric } & MetricProps) {
   const content = (
     <>
       <View
-        style={[s.circle, { height: 40, width: 40, backgroundColor: c.raise }]}
+        style={[s.circle, { height: 32, width: 32, backgroundColor: c.raise }]}
       >
         <Icon size={18} color={c.ink} />
       </View>
       <Text
         style={{
-          marginTop: 12,
+          marginTop: 8,
           fontFamily: 'EntryDisplay',
           fontSize: 28,
           lineHeight: 30,
@@ -44,7 +43,7 @@ function MetricTile({ metric, mode, c }: { metric: Metric } & MetricProps) {
       >
         {formatValue(metric, current)}
       </Text>
-      <Text style={[s.small, { fontSize: 14, color: c.ink, marginTop: 6 }]}>
+      <Text style={[s.small, { fontSize: 14, color: c.ink, marginTop: 3 }]}>
         {metric.label}
       </Text>
       <View style={[s.row, { gap: 3, marginTop: 4, flexWrap: 'wrap' }]}>
@@ -58,8 +57,8 @@ function MetricTile({ metric, mode, c }: { metric: Metric } & MetricProps) {
   )
   const style = {
     flex: 1,
-    padding: 16,
-    borderRadius: 28,
+    padding: 14,
+    borderRadius: 19,
     backgroundColor: c.card,
   }
   return sessions ? (
@@ -81,18 +80,15 @@ export function Metrics({
   mode,
   c,
 }: MetricProps & { data: Dashboard; board?: Board }) {
-  const flip = homeColors(!c.dark)
   const focus = data.metrics.find((m) => m.key === 'focus')
   const comparison = focus && metricValues(focus, mode)
   const points = mode === 'today' ? data.daySeries : data.weekSeries
   const peak = Math.max(1, ...points.map((p) => p.current))
   const active = board?.dayActive
   const Arrow = comparison && comparison.delta < 0 ? TrendingDown : TrendingUp
-  const tile = (key: Metric['key'], palette: Palette) => {
+  const tile = (key: Metric['key']) => {
     const metric = data.metrics.find((m) => m.key === key)
-    return metric ? (
-      <MetricTile metric={metric} mode={mode} c={palette} />
-    ) : null
+    return metric ? <MetricTile metric={metric} mode={mode} c={c} /> : null
   }
   return (
     <>
@@ -101,56 +97,31 @@ export function Metrics({
           accessibilityRole="button"
           accessibilityHint="Open reports"
           onPress={() => router.push('/reports')}
-          style={{
-            backgroundColor: c.accent,
-            borderRadius: 36,
-            padding: 20,
-            gap: 20,
-          }}
+          style={[s.between, { marginBottom: 12, alignItems: 'flex-end' }]}
         >
-          <View style={[s.between, { alignItems: 'flex-start' }]}>
-            <View style={{ flex: 1, gap: 4 }}>
-              <Text style={[s.label, { color: c.on }]}>{focus.label}</Text>
-              <Text
-                adjustsFontSizeToFit
-                numberOfLines={1}
-                style={{
-                  fontFamily: 'EntryDisplay',
-                  fontSize: 46,
-                  lineHeight: 50,
-                  letterSpacing: -1,
-                  color: c.on,
-                  fontVariant: ['tabular-nums'],
-                }}
-              >
-                {formatValue(focus, comparison.current)}
-              </Text>
-            </View>
-            <View style={[s.circle, { backgroundColor: 'white' }]}>
-              <ArrowUpRight size={22} color="#0d0d0d" />
-            </View>
-          </View>
-          <View style={[s.between, { alignItems: 'flex-end', gap: 24 }]}>
-            <View
-              style={[
-                s.row,
-                {
-                  backgroundColor: 'white',
-                  paddingVertical: 8,
-                  paddingHorizontal: 12,
-                  borderRadius: 50,
-                  maxWidth: '60%',
-                },
-              ]}
+          <View style={{ flex: 1.45, gap: 4 }}>
+            <Text
+              adjustsFontSizeToFit
+              numberOfLines={1}
+              style={{
+                fontFamily: 'Inter',
+                fontSize: 46,
+                letterSpacing: -2,
+                color: c.ink,
+              }}
             >
-              {comparison.delta !== 0 && <Arrow size={15} color="#0d0d0d" />}
+              {formatValue(focus, comparison.current)}
+            </Text>
+            <View style={s.row}>
+              {comparison.delta !== 0 && (
+                <Arrow size={15} color={comparison.delta < 0 ? c.warn : c.ok} />
+              )}
               <Text
                 style={[
                   s.small,
                   {
-                    fontFamily: 'InterMedium',
-                    color: '#0d0d0d',
                     flexShrink: 1,
+                    color: comparison.delta < 0 ? c.warn : c.ok,
                   },
                 ]}
               >
@@ -158,64 +129,65 @@ export function Metrics({
                 {mode === 'today' ? 'yesterday' : 'last week'}
               </Text>
             </View>
-            <View
-              style={{
-                height: 72,
-                flex: 1,
-                flexDirection: 'row',
-                alignItems: 'flex-end',
-                gap: 5,
-              }}
-              accessible
-              accessibilityRole="image"
-              accessibilityLabel={points
-                .map((p) => p.label + ' ' + p.current + ' minutes')
-                .join(', ')}
-            >
-              {points.map((p) => (
-                <View
-                  key={p.label}
-                  style={{
-                    flex: 1,
-                    borderRadius: 12,
-                    height: Math.max(3, (72 * p.current) / peak),
-                    backgroundColor: c.on,
-                    opacity: p.current === peak ? 1 : 0.48,
-                  }}
-                />
-              ))}
-            </View>
+          </View>
+          <View
+            style={{
+              height: 48,
+              marginBottom: 4,
+              flex: 1,
+              flexDirection: 'row',
+              alignItems: 'flex-end',
+              gap: 5,
+            }}
+            accessible
+            accessibilityRole="image"
+            accessibilityLabel={points
+              .map((p) => p.label + ' ' + p.current + ' minutes')
+              .join(', ')}
+          >
+            {points.map((p) => (
+              <View
+                key={p.label}
+                style={{
+                  flex: 1,
+                  borderRadius: 12,
+                  height: Math.max(3, (48 * p.current) / peak),
+                  backgroundColor: p.current === peak ? c.accent : c.muted,
+                  opacity: p.current === peak ? 1 : 0.48,
+                }}
+              />
+            ))}
           </View>
         </Pressable>
       )}
       <View style={{ flexDirection: 'row', gap: 8 }}>
-        {tile('tasks', c)}
-        {tile('rate', flip)}
+        {tile('tasks')}
+        {tile('rate')}
       </View>
       <View style={{ flexDirection: 'row', gap: 8 }}>
-        {tile('sessions', flip)}
+        {tile('sessions')}
         <Pressable
           accessibilityRole="button"
           accessibilityHint="Open day controls in Kanban"
           onPress={() => router.push('/kanban')}
           style={{
             flex: 1,
-            padding: 16,
-            borderRadius: 28,
+            padding: 14,
+            borderRadius: 19,
             backgroundColor: c.card,
           }}
         >
           <View
             style={[
               s.circle,
-              { height: 40, width: 40, backgroundColor: c.raise },
+              { height: 32, width: 32, backgroundColor: c.raise },
             ]}
           >
             <Sun size={18} color={c.ink} />
           </View>
           <Text
             style={{
-              marginTop: 12,
+              marginTop: 8,
               fontFamily: 'EntryDisplay',
               fontSize: 28,
               lineHeight: 30,
@@ -224,7 +196,7 @@ export function Metrics({
           >
             {active == null ? '—' : active ? 'On' : 'Off'}
           </Text>
-          <Text style={[s.small, { fontSize: 14, color: c.ink, marginTop: 6 }]}>
+          <Text style={[s.small, { fontSize: 14, color: c.ink, marginTop: 3 }]}>
             {active == null
               ? 'Day status'
               : active

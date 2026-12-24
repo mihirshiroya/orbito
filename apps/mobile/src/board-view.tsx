@@ -83,7 +83,7 @@ export function BoardView({ workspaceId }: { workspaceId?: string }) {
   const [period, setPeriod] = useState('Week')
   const [status, setStatus] = useState('TODO')
   const base = homeColors(useColorScheme() === 'dark')
-  const c = homeColors(!base.dark)
+  const c = base
   const phone = useWindowDimensions().width < 768
   const scroll = useRef<ScrollView>(null)
   if (review)
@@ -191,16 +191,23 @@ export function BoardView({ workspaceId }: { workspaceId?: string }) {
       style={[
         s.row,
         {
-          minHeight: 44,
-          paddingHorizontal: 15,
+          minHeight: 38,
+          paddingHorizontal: 10,
           borderRadius: 24,
-          backgroundColor: on ? c.accent : c.card,
+          backgroundColor: on ? c.ink : c.card,
         },
       ]}
     >
-      <Text style={[s.label, { color: on ? c.on : c.ink }]}>{label}</Text>
+      <Text style={[s.label, { fontSize: 13, color: on ? c.bg : c.ink }]}>
+        {label}
+      </Text>
       {count != null && (
-        <Text style={[s.small, { opacity: 0.7, color: on ? c.on : c.ink }]}>
+        <Text
+          style={[
+            s.small,
+            { opacity: 0.7, fontSize: 13, color: on ? c.bg : c.ink },
+          ]}
+        >
           {count}
         </Text>
       )}
@@ -222,12 +229,12 @@ export function BoardView({ workspaceId }: { workspaceId?: string }) {
       style={[
         s.button,
         {
-          backgroundColor: primary ? base.accent : base.card,
+          backgroundColor: primary ? base.ink : base.card,
           opacity: disabled ? 0.45 : 1,
         },
       ]}
     >
-      <Text style={[s.label, { color: primary ? base.on : base.ink }]}>
+      <Text style={[s.label, { color: primary ? base.bg : base.ink }]}>
         {label}
       </Text>
     </Pressable>
@@ -252,7 +259,7 @@ export function BoardView({ workspaceId }: { workspaceId?: string }) {
           backgroundColor: base.card,
           minHeight: 56,
           paddingHorizontal: 16,
-          borderRadius: 20,
+          borderRadius: 14,
         },
       ]}
     />
@@ -308,10 +315,10 @@ export function BoardView({ workspaceId }: { workspaceId?: string }) {
             <Pressable
               accessibilityRole="button"
               accessibilityLabel="Create task"
-              style={[s.circle, { backgroundColor: base.accent }]}
+              style={[s.circle, { backgroundColor: base.ink }]}
               onPress={create}
             >
-              <Text style={{ fontSize: 26, color: base.on }}>+</Text>
+              <Text style={{ fontSize: 26, color: base.bg }}>+</Text>
             </Pressable>
           )}
           {!workspaceId && active && data?.activeSession && (
@@ -328,9 +335,9 @@ export function BoardView({ workspaceId }: { workspaceId?: string }) {
             style={[
               s.row,
               {
-                height: 56,
+                height: 48,
                 paddingHorizontal: 16,
-                borderRadius: 20,
+                borderRadius: 99,
                 backgroundColor: c.card,
                 gap: 10,
               },
@@ -346,7 +353,7 @@ export function BoardView({ workspaceId }: { workspaceId?: string }) {
                 fontFamily: 'Inter',
                 fontSize: 16,
                 color: c.ink,
-                height: 56,
+                height: 48,
               }}
               value={query}
               onChangeText={search}
@@ -363,7 +370,7 @@ export function BoardView({ workspaceId }: { workspaceId?: string }) {
           </View>
           <View style={[s.row, { marginVertical: 4 }]}>
             <Text style={[s.small, { flex: 1, fontSize: 14, color: c.muted }]}>
-              Showing
+              Time range
             </Text>
             {['Day', 'Week', 'Month'].map((p) =>
               chip(p, p === period, () => setPeriod(p)),
@@ -402,7 +409,7 @@ export function BoardView({ workspaceId }: { workspaceId?: string }) {
                 accessibilityLabel="Loading tasks"
                 style={{
                   height: 178,
-                  borderRadius: 28,
+                  borderRadius: 19,
                   backgroundColor: c.card,
                 }}
               />
@@ -476,7 +483,8 @@ export function BoardView({ workspaceId }: { workspaceId?: string }) {
             bottom: 0,
             left: 0,
             right: 0,
-            paddingBottom: 20,
+            paddingBottom: 8,
+            backgroundColor: c.bg,
           }}
         >
           <Dock

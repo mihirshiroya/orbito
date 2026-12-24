@@ -42,7 +42,7 @@ export default function Workspaces() {
             key={w.id}
             style={[
               s.row,
-              { backgroundColor: c.card, borderRadius: 28, paddingRight: 4 },
+              { backgroundColor: c.card, borderRadius: 19, paddingRight: 4 },
             ]}
           >
             <Pressable

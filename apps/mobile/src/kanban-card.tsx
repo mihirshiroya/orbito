@@ -70,7 +70,9 @@ export function TaskCard({
       : null
   const Icon = active ? Pause : Play
   return (
-    <View style={[s.card, { backgroundColor: c.card }]}>
+    <View
+      style={[s.card, { paddingVertical: 12, gap: 8, backgroundColor: c.card }]}
+    >
       <View style={[s.row, { gap: 8 }]}>
         <View
           style={{
@@ -88,7 +90,7 @@ export function TaskCard({
             borderRadius: 99,
             paddingHorizontal: 10,
             paddingVertical: 4,
-            backgroundColor: colors?.[c.dark ? 2 : 0] ?? c.raise,
+            backgroundColor: 'transparent',
           }}
         >
           <Text
@@ -197,7 +199,7 @@ export function TaskCard({
               key={i}
               style={{
                 flex: 1,
-                height: 8,
+                height: 4,
                 borderRadius: 4,
                 backgroundColor:
                   i < Math.round(percent * 0.16) ? c.accent : c.raise,

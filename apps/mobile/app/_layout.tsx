@@ -1,19 +1,17 @@
 import { Monitor } from '../src/monitor'
-import { Outfit_500Medium } from '@expo-google-fonts/outfit/500Medium'
 import { SessionProvider, useSession } from '../src/session'
 import { Stack } from 'expo-router'
 import { useFonts } from 'expo-font'
 import { Inter_400Regular } from '@expo-google-fonts/inter/400Regular'
 import { Inter_500Medium } from '@expo-google-fonts/inter/500Medium'
-import { Outfit_600SemiBold } from '@expo-google-fonts/outfit/600SemiBold'
 import { Screen, Feedback } from '../src/ui'
 
 export default function RootLayout() {
   const [ready, error] = useFonts({
     Inter: Inter_400Regular,
     InterMedium: Inter_500Medium,
-    Outfit: Outfit_600SemiBold,
-    EntryDisplay: Outfit_500Medium,
+    Outfit: Inter_500Medium,
+    EntryDisplay: Inter_500Medium,
   })
   if (!ready && !error)
     return (

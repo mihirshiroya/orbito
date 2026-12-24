@@ -65,7 +65,7 @@ export default function Timer() {
             <Heading>{task?.title ?? 'No active task'}</Heading>
             <View
               style={{
-                backgroundColor: c.card,
+                backgroundColor: c.bg,
                 borderRadius: 160,
                 width: '88%',
                 maxWidth: 320,
@@ -87,7 +87,7 @@ export default function Timer() {
                   r={144}
                   fill="none"
                   stroke={c.line}
-                  strokeWidth={10}
+                  strokeWidth={7}
                 />
                 <Circle
                   cx={150}
@@ -95,7 +95,7 @@ export default function Timer() {
                   r={144}
                   fill="none"
                   stroke={c.accent}
-                  strokeWidth={10}
+                  strokeWidth={7}
                   strokeLinecap="round"
                   transform="rotate(-90 150 150)"
                   strokeDasharray={[Math.PI * 288, Math.PI * 288]}
@@ -114,7 +114,8 @@ export default function Timer() {
                 style={{
                   fontFamily: 'EntryDisplay',
                   color: c.ink,
-                  fontSize: 50,
+                  fontSize: 54,
+                  letterSpacing: -2,
                   fontVariant: ['tabular-nums'],
                 }}
               >
@@ -122,18 +123,6 @@ export default function Timer() {
                 {String(Math.floor(seconds / 60)).padStart(2, '0')}:
                 {String(seconds % 60).padStart(2, '0')}
               </Text>
-              {task && (
-                <Action
-                  title="Pause"
-                  disabled={offline || pending}
-                  onPress={() =>
-                    mutate(
-                      (t) => api!.taskAction(t, task.id, 'hold'),
-                      transition(task.id, 'hold'),
-                    )
-                  }
-                />
-              )}
             </View>
             {task && (
               <Body>
@@ -141,6 +130,18 @@ export default function Timer() {
               </Body>
             )}
           </View>
+          {task && (
+            <Action
+              title="Pause"
+              disabled={offline || pending}
+              onPress={() =>
+                mutate(
+                  (t) => api!.taskAction(t, task.id, 'hold'),
+                  transition(task.id, 'hold'),
+                )
+              }
+            />
+          )}
           {task ? (
             <Action
               title="Task details"

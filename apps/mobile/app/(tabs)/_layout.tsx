@@ -1,7 +1,7 @@
 import { Tabs } from 'expo-router'
 import { House, Columns3, Notebook, CircleUserRound } from 'lucide-react-native'
 import { useColorScheme, useWindowDimensions } from 'react-native'
-import brand from '../../src/brand.json'
+import { mobileTheme } from '../../src/home-style'
 
 const routes = [
   ['overview', 'Overview', House],
@@ -11,7 +11,8 @@ const routes = [
 ] as const
 
 export default function Workspace() {
-  const colors = useColorScheme() === 'dark' ? brand.dark : brand.light
+  const colors =
+    useColorScheme() === 'dark' ? mobileTheme.dark : mobileTheme.light
   const tablet = useWindowDimensions().width >= 768
   return (
     <Tabs

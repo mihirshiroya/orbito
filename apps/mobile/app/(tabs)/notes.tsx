@@ -1,17 +1,9 @@
 import { Folder, Plus, Search, X } from 'lucide-react-native'
 import { MobileDock, Running } from '../../src/mobile-dock'
 import { s } from '../../src/home-style'
-const tones = [
-  ['#ede5fc', '#3a2954'],
-  ['#dfedff', '#203955'],
-  ['#ffefce', '#483520'],
-  ['#def5e8', '#163d34'],
-  ['#ffe5ec', '#50293a'],
-  ['#d5f2f5', '#173c42'],
-]
 import { FlatList, View, Text, Image, Pressable, TextInput } from 'react-native'
 import { router } from 'expo-router'
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import {
   Screen,
   Card,
@@ -24,6 +16,8 @@ import {
 import { api } from '../../src/session'
 import { useResource } from '../../src/resource'
 
+const tones = ['#b89aff', '#69aaff', '#ffc34a', '#ff83be', '#52dcaa', '#44d3ee']
+
 export default function Notes() {
   const { data, error, mutate, reload, pending, offline } = useResource(
     'folders',
@@ -34,6 +28,15 @@ export default function Notes() {
   const [creating, create] = useState(false)
   const [search, filter] = useState('')
   const [title, rename] = useState('')
+  const folderTones = useMemo(
+    () =>
+      new Map(
+        data?.map(
+          (folder, index) => [folder.id, tones[index % tones.length]] as const,
+        ),
+      ),
+    [data],
+  )
   const folders = data?.filter((folder) =>
     folder.title.toLowerCase().includes(search.toLowerCase().trim()),
   )
@@ -49,10 +52,10 @@ export default function Notes() {
             disabled={pending || !data}
             accessibilityLabel={creating ? 'Cancel' : 'New folder'}
             accessibilityRole="button"
-            style={[s.circle, { backgroundColor: c.raise }]}
+            style={[s.circle, { backgroundColor: c.ink }]}
             onPress={() => create(!creating)}
           >
-            {creating ? <X color={c.ink} /> : <Plus color={c.ink} />}
+            {creating ? <X color={c.bg} /> : <Plus color={c.bg} />}
           </Pressable>
         </View>
       }
@@ -73,7 +76,7 @@ export default function Notes() {
               style={[
                 s.row,
                 {
-                  borderRadius: 20,
+                  borderRadius: 99,
                   backgroundColor: c.card,
                   paddingHorizontal: 16,
                 },
@@ -87,7 +90,7 @@ export default function Notes() {
                 value={search}
                 onChangeText={filter}
                 style={{
-                  height: 56,
+                  height: 48,
                   flex: 1,
                   fontFamily: 'Inter',
                   fontSize: 16,
@@ -172,7 +175,7 @@ export default function Notes() {
             )}
           </View>
         }
-        renderItem={({ item: folder, index }) => (
+        renderItem={({ item: folder }) => (
           <Pressable
             accessibilityRole="button"
             disabled={folder.id === 'pending:folder'}
@@ -181,16 +184,22 @@ export default function Notes() {
               s.card,
               {
                 width: '48.7%',
-                minHeight: 154,
-                backgroundColor: tones[index % tones.length][c.dark ? 1 : 0],
+                minHeight: 172,
+                justifyContent: 'space-between',
+                backgroundColor: c.card,
               },
             ]}
             onPress={() =>
               router.push({ pathname: '/folder', params: { id: folder.id } })
             }
           >
-            <View style={[s.circle, { backgroundColor: c.raise }]}>
-              <Folder color={c.ink} size={22} />
+            <View
+              style={[
+                s.circle,
+                { backgroundColor: folderTones.get(folder.id) },
+              ]}
+            >
+              <Folder color="#151514" size={22} />
             </View>
             <View style={{ gap: 4 }}>
               <Text numberOfLines={2} style={[s.title, { color: c.ink }]}>

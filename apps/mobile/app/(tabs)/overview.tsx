@@ -20,7 +20,7 @@ import { useResource } from '../../src/resource'
 import { useBoardRefresh } from '../../src/monitor'
 import { Trends, FocusGrid } from '../../src/overview-charts'
 import { Metrics } from '../../src/home-metrics'
-import { Header, Dock, HomeTour } from '../../src/home-navigation'
+import { Header, Dock, FocusPill } from '../../src/home-navigation'
 import { homeColors, s, type Palette } from '../../src/home-style'
 import { dayKey } from '../../src/calendar'
 import type { Task, Dashboard } from '../../src/api'
@@ -47,7 +47,7 @@ function priorityColors(priority: string, dark: boolean) {
     case 'LOW':
       return dark ? ['#0c2d19', '#4ade80'] : ['#dcfce7', '#15803d']
     default:
-      return dark ? ['#2a2f2f', '#f0f0f0'] : ['#ffffff', '#243b40']
+      return dark ? ['#292929', '#f5f5f2'] : ['#ffffff', '#151514']
   }
 }
 
@@ -91,7 +91,7 @@ function TodayTasks({
         <View style={{ alignItems: 'center', gap: 12, paddingVertical: 16 }}>
           <Image
             source={require('../../assets/home-empty.png')}
-            style={{ width: 160, height: 160, borderRadius: 36 }}
+            style={{ width: 108, height: 108, borderRadius: 54 }}
           />
           <Text style={[s.label, { color: c.ink }]}>No tasks for today</Text>
           <Text style={[s.small, { color: c.muted }]}>
@@ -100,9 +100,9 @@ function TodayTasks({
           <Pressable
             accessibilityRole="button"
             onPress={() => router.push('/kanban')}
-            style={[s.button, { backgroundColor: c.accent }]}
+            style={[s.button, { backgroundColor: c.ink }]}
           >
-            <Text style={[s.label, { color: c.on }]}>
+            <Text style={[s.label, { color: c.bg }]}>
               {hasWorkspace ? 'Open Kanban' : 'Create a workspace'}
             </Text>
           </Pressable>
@@ -113,12 +113,12 @@ function TodayTasks({
             accessibilityRole="progressbar"
             accessibilityLabel="Today’s task completion"
             accessibilityValue={{ min: 0, max: 100, now: percent }}
-            style={{ backgroundColor: c.raise, height: 10, borderRadius: 5 }}
+            style={{ backgroundColor: c.raise, height: 4, borderRadius: 5 }}
           >
             <View
               style={{
                 backgroundColor: c.accent,
-                height: 10,
+                height: 4,
                 borderRadius: 5,
                 width: `${percent}%`,
               }}
@@ -301,9 +301,9 @@ function ResourceState({
         <Pressable
           accessibilityRole="button"
           onPress={retry}
-          style={[s.button, { backgroundColor: c.accent }]}
+          style={[s.button, { backgroundColor: c.ink }]}
         >
-          <Text style={[s.label, { color: c.on }]}>
+          <Text style={[s.label, { color: c.bg }]}>
             {tasks ? 'Retry tasks' : 'Retry'}
           </Text>
         </Pressable>
@@ -319,7 +319,7 @@ function ResourceState({
       {(tasks ? [180] : [200, 150, 150]).map((height, i) => (
         <View
           key={i}
-          style={{ height, backgroundColor: c.card, borderRadius: 28 }}
+          style={{ height, backgroundColor: c.card, borderRadius: 19 }}
         />
       ))}
     </View>
@@ -332,8 +332,12 @@ export default function Overview() {
   const board = useResource('board', api!.board)
   useBoardRefresh(board.reload)
   const [mode, setMode] = useState<ComparisonMode>('today')
-  const [panel, setPanel] = useState<'activity' | 'tour' | null>(null)
+  const [panel, setPanel] = useState(false)
 
+  const session = board.data?.activeSession
+  const running =
+    session && board.data?.tasks.find((t) => t.id === session.taskId)
+  const focus = data?.metrics.find((metric) => metric.key === 'focus')
   const system = useColorScheme()
   const c = homeColors(system === 'dark')
   const phone = useWindowDimensions().width < 768
@@ -346,8 +350,8 @@ export default function Overview() {
       .map((n) => n?.[0])
       .join('')
       .toUpperCase() || 'O'
-  const openActivity = () => setPanel('activity')
-  const close = () => setPanel(null)
+  const openActivity = () => setPanel(true)
+  const close = () => setPanel(false)
   return (
     <SafeAreaView
       style={{ flex: 1, backgroundColor: c.bg }}
@@ -363,10 +367,8 @@ export default function Overview() {
           name={names.join(' ') || 'there'}
           initials={initials}
           c={c}
-          board={board.data}
           theme={() => Appearance.setColorScheme(c.dark ? 'light' : 'dark')}
           activity={openActivity}
-          tour={() => setPanel('tour')}
           hasActivity={!!data?.activity.length}
         />
         <View
@@ -379,32 +381,51 @@ export default function Overview() {
             },
           ]}
         >
-          <View
-            accessibilityRole="tablist"
-            accessibilityLabel="Time range"
-            style={[s.row, { marginBottom: 8 }]}
-          >
-            {(['today', 'week'] as const).map((m) => (
+          <View style={[s.between, { flexWrap: 'wrap' }]}>
+            {focus && (
               <Pressable
-                key={m}
-                accessibilityRole="tab"
-                accessibilityState={{ selected: mode === m }}
-                onPress={() => setMode(m)}
-                style={[
-                  s.button,
-                  { backgroundColor: mode === m ? c.accent : c.card },
-                ]}
+                accessibilityRole="button"
+                accessibilityHint="Open reports"
+                hitSlop={6}
+                onPress={() => router.push('/reports')}
               >
-                <Text style={[s.label, { color: mode === m ? c.on : c.ink }]}>
-                  {m === 'today' ? 'Today' : 'This week'}
-                </Text>
+                <Text style={[s.small, { color: c.muted }]}>{focus.label}</Text>
               </Pressable>
-            ))}
+            )}
+            <View
+              accessibilityRole="tablist"
+              accessibilityLabel="Time range"
+              style={[s.row, { justifyContent: 'flex-end' }]}
+            >
+              {(['today', 'week'] as const).map((m) => (
+                <Pressable
+                  key={m}
+                  accessibilityRole="tab"
+                  accessibilityState={{ selected: mode === m }}
+                  onPress={() => setMode(m)}
+                  style={[
+                    s.button,
+                    {
+                      minHeight: 36,
+                      paddingHorizontal: 12,
+                      backgroundColor: mode === m ? c.ink : c.card,
+                    },
+                  ]}
+                >
+                  <Text style={[s.label, { color: mode === m ? c.bg : c.ink }]}>
+                    {m === 'today' ? 'Today' : 'This week'}
+                  </Text>
+                </Pressable>
+              ))}
+            </View>
           </View>
           {(error || !data) && (
             <ResourceState error={error} retry={reload} c={c} />
           )}
           {data && <Metrics data={data} board={board.data} mode={mode} c={c} />}
+          {session && running && (
+            <FocusPill expanded session={session} task={running} c={c} />
+          )}
           {(board.error || !board.data) && (
             <ResourceState
               tasks
@@ -478,7 +499,8 @@ export default function Overview() {
             bottom: 0,
             left: 0,
             right: 0,
-            paddingBottom: 20,
+            paddingBottom: 8,
+            backgroundColor: c.bg,
           }}
         >
           <View>
@@ -517,7 +539,7 @@ export default function Overview() {
           >
             <View style={s.between}>
               <Text style={[s.title, { fontSize: 24, color: c.ink }]}>
-                {panel === 'tour' ? 'Orbito' : 'Recent activity'}
+                Recent activity
               </Text>
               <Pressable
                 accessibilityRole="button"
@@ -529,9 +551,7 @@ export default function Overview() {
               </Pressable>
             </View>
             <ScrollView contentContainerStyle={{ gap: 8, paddingVertical: 12 }}>
-              {panel === 'tour' ? (
-                <HomeTour c={c} close={close} />
-              ) : data ? (
+              {data ? (
                 <>
                   <ActivityList c={c} items={data.activity} />
                   <Pressable

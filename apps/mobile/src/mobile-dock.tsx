@@ -18,6 +18,7 @@ export function MobileDock({
 }: {
   selected: 'Notes' | 'Calendar' | 'More'
 }) {
+  const c = usePalette()
   const wide = useWindowDimensions().width >= 768
   if (wide && selected === 'Notes') return null
   return (
@@ -29,7 +30,8 @@ export function MobileDock({
         bottom: 0,
         left: 0,
         right: 0,
-        paddingBottom: 20,
+        paddingBottom: 8,
+        backgroundColor: c.bg,
       }}
     >
       <Dock

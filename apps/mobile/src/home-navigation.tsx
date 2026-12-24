@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
-import { Pressable, View, Text } from 'react-native'
+import { Pressable, View, Text, useColorScheme } from 'react-native'
 import {
+  Clock,
   House,
   Columns3,
   CalendarDays,
@@ -11,17 +12,16 @@ import {
   Moon,
 } from 'lucide-react-native'
 import { router } from 'expo-router'
-import { SvgXml } from 'react-native-svg'
 import type { Board, Task } from './api'
-import { Logo } from './entry-ui'
-import { s, type Palette } from './home-style'
-import { timerMascot } from './home-mascot'
+import { homeColors, s, type Palette } from './home-style'
 
 export function FocusPill({
   session,
+  expanded = false,
   task,
   c,
 }: {
+  expanded?: boolean
   session: NonNullable<Board['activeSession']>
   task: Task
   c: Palette
@@ -50,16 +50,24 @@ export function FocusPill({
         s.row,
         {
           flexShrink: 1,
-          height: 48,
-          borderRadius: 24,
-          backgroundColor: c.raise,
-          paddingLeft: 6,
+          height: expanded ? 60 : 40,
+          borderRadius: expanded ? 19 : 24,
+          backgroundColor: c.card,
+          paddingLeft: 12,
           paddingRight: 12,
           gap: 4,
         },
       ]}
     >
-      <SvgXml xml={timerMascot} width={34} height={34} />
+      <Clock size={18} color={c.accent} />
+      {expanded && (
+        <Text
+          numberOfLines={1}
+          style={[s.label, { flex: 1, marginHorizontal: 6, color: c.ink }]}
+        >
+          {task.title}
+        </Text>
+      )}
       <Text
         numberOfLines={1}
         adjustsFontSizeToFit
@@ -68,7 +76,7 @@ export function FocusPill({
           fontFamily: 'EntryDisplay',
           fontVariant: ['tabular-nums'],
           fontSize: 14,
-          color: c.ink,
+          color: c.accent,
         }}
       >
         {remaining < 0 ? '+' : ''}
@@ -83,20 +91,16 @@ export function Header({
   c,
   name,
   initials,
-  board,
   theme,
   activity,
   hasActivity,
-  tour,
 }: {
   c: Palette
   name: string
   initials: string
-  board?: Board
   theme: () => void
   activity: () => void
   hasActivity: boolean
-  tour: () => void
 }) {
   const hour = new Date().getHours()
   const greeting =
@@ -107,23 +111,29 @@ export function Header({
         : hour < 21
           ? 'evening'
           : 'night'
-  const session = board?.activeSession
-  const task = session && board?.tasks.find((t) => t.id === session.taskId)
   const Mode = c.dark ? Sun : Moon
-  const circle = [s.circle, { backgroundColor: c.raise }]
+  const circle = [s.circle, { backgroundColor: c.card }]
   return (
     <View style={{ paddingHorizontal: 16, paddingTop: 16, paddingBottom: 20 }}>
       <View style={s.row}>
         <Pressable
-          style={circle}
+          style={[s.circle, { backgroundColor: '#e0d4ff' }]}
+          accessibilityLabel="Your profile"
           accessibilityRole="button"
-          accessibilityLabel="Overview tour"
-          onPress={tour}
+          onPress={() => router.push('/profile')}
         >
-          <Logo size={24} color={c.accent} />
+          <Text style={[s.label, { color: '#281d39' }]}>{initials}</Text>
         </Pressable>
-        {session && task && <FocusPill session={session} task={task} c={c} />}
-        <View style={{ flexGrow: 1 }} />
+        <View style={{ flex: 1, marginLeft: 4 }}>
+          <Text style={[s.small, { color: c.muted }]}>Good {greeting},</Text>
+          <Text
+            numberOfLines={1}
+            accessibilityRole="header"
+            style={[s.title, { color: c.ink }]}
+          >
+            {name}
+          </Text>
+        </View>
         <Pressable
           accessibilityRole="button"
           accessibilityLabel="Switch light or dark theme"
@@ -155,40 +165,7 @@ export function Header({
             />
           )}
         </Pressable>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel="Your profile"
-          onPress={() => router.push('/profile')}
-          style={[s.circle, { backgroundColor: c.accent }]}
-        >
-          <Text
-            style={{ color: c.on, fontFamily: 'EntryDisplay', fontSize: 16 }}
-          >
-            {initials}
-          </Text>
-        </Pressable>
       </View>
-      <Text
-        style={{
-          fontFamily: 'Inter',
-          fontSize: 15,
-          color: c.muted,
-          marginTop: 24,
-        }}
-      >
-        Good {greeting},
-      </Text>
-      <Text
-        accessibilityRole="header"
-        style={{
-          fontFamily: 'EntryDisplay',
-          fontSize: 34,
-          lineHeight: 43,
-          color: c.ink,
-        }}
-      >
-        {name}
-      </Text>
     </View>
   )
 }
@@ -204,6 +181,7 @@ export function Dock({
   selected?: 'Calendar' | 'Notes' | 'More'
   kanban?: () => void
 }) {
+  const c = homeColors(useColorScheme() === 'dark')
   const links = [
     ['Home', House, home],
     ['Kanban', Columns3, kanban ?? (() => router.push('/kanban'))],
@@ -212,7 +190,7 @@ export function Dock({
     ['More', LayoutGrid, more],
   ] as const
   return (
-    <View style={s.dock}>
+    <View style={[s.dock, { backgroundColor: c.bg, borderTopColor: c.line }]}>
       {links.map(([label, Icon, onPress]) => {
         const active = label === (selected ?? (kanban ? 'Kanban' : 'Home'))
         return (
@@ -222,128 +200,33 @@ export function Dock({
             accessibilityState={{ selected: active }}
             accessibilityLabel={label}
             onPress={onPress}
-            style={[
-              s.row,
-              {
-                height: 52,
-                justifyContent: 'center',
-                borderRadius: 26,
-                gap: 8,
-              },
-              active
-                ? { backgroundColor: '#8ab6bc', paddingHorizontal: 16 }
-                : { backgroundColor: '#434a4a', flex: 1 },
-            ]}
+            style={{
+              flex: 1,
+              minHeight: 56,
+              alignItems: 'center',
+              justifyContent: 'center',
+              gap: 4,
+            }}
           >
-            <Icon size={20} color={active ? '#0d0d0d' : '#f0f0f0'} />
-            {active && (
-              <Text
-                style={{
-                  color: '#0d0d0d',
-                  fontFamily: 'EntryDisplay',
-                  fontSize: 15,
-                }}
-              >
-                {label}
-              </Text>
-            )}
+            <Icon
+              size={21}
+              strokeWidth={active ? 2.3 : 1.6}
+              color={active ? c.ink : c.muted}
+            />
+            <Text
+              numberOfLines={1}
+              adjustsFontSizeToFit
+              style={{
+                fontFamily: active ? 'InterMedium' : 'Inter',
+                fontSize: 11,
+                color: active ? c.ink : c.muted,
+              }}
+            >
+              {label}
+            </Text>
           </Pressable>
         )
       })}
-    </View>
-  )
-}
-
-const tourSteps = [
-  ['Overview', 'See your focus time, recent activity and progress here.'],
-  [
-    'Start your day',
-    'Open Day controls in More to enable task timers. End your day to pause your task and see a summary.',
-  ],
-  [
-    'Kanban',
-    'Create a workspace, then add tasks and move them across the board. Start a task to track focus time.',
-  ],
-  [
-    'Calendar',
-    'Schedule tasks and see what’s coming up by day, week or month.',
-  ],
-  [
-    'Notes',
-    'Keep ideas and learning resources together in folders and topics.',
-  ],
-  [
-    'Session',
-    'Open Reports in More to review your focus sessions and see where you spent your time.',
-  ],
-]
-export function HomeTour({ c, close }: { c: Palette; close: () => void }) {
-  const [step, setStep] = useState(0)
-  const last = step === tourSteps.length - 1
-  return (
-    <View style={{ gap: 20 }}>
-      <View style={{ gap: 6 }}>
-        <Text
-          accessibilityRole="header"
-          accessibilityLiveRegion="polite"
-          style={[s.title, { fontSize: 24, lineHeight: 32, color: c.ink }]}
-        >
-          {tourSteps[step][0]}
-        </Text>
-        <Text
-          style={{
-            fontFamily: 'Inter',
-            fontSize: 15,
-            lineHeight: 24,
-            color: c.muted,
-          }}
-        >
-          {tourSteps[step][1]}
-        </Text>
-      </View>
-      <View
-        style={s.row}
-        accessibilityRole="progressbar"
-        accessibilityValue={{ min: 1, now: step + 1, max: tourSteps.length }}
-      >
-        {tourSteps.map(([title], i) => (
-          <View
-            key={title}
-            style={{
-              flex: 1,
-              height: 6,
-              borderRadius: 3,
-              backgroundColor: i <= step ? c.accent : c.card,
-            }}
-          />
-        ))}
-      </View>
-      <View style={s.row}>
-        <Pressable
-          accessibilityRole="button"
-          style={[
-            s.button,
-            { flex: 1, minHeight: 56, backgroundColor: c.card },
-          ]}
-          onPress={step ? () => setStep(step - 1) : close}
-        >
-          <Text style={[s.label, { color: c.ink }]}>
-            {step ? 'Back' : 'Skip'}
-          </Text>
-        </Pressable>
-        <Pressable
-          accessibilityRole="button"
-          style={[
-            s.button,
-            { flex: 1, minHeight: 56, backgroundColor: c.accent },
-          ]}
-          onPress={last ? close : () => setStep(step + 1)}
-        >
-          <Text style={[s.label, { color: c.on }]}>
-            {last ? 'Got it' : 'Next'}
-          </Text>
-        </Pressable>
-      </View>
     </View>
   )
 }
