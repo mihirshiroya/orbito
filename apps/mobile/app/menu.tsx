@@ -1,4 +1,4 @@
-import { dayState } from '../src/optimistic'
+import { useBoardRefresh } from '../src/monitor'
 import { useState } from 'react'
 import { router } from 'expo-router'
 import { View, Text, Pressable } from 'react-native'
@@ -44,6 +44,7 @@ export default function Menu() {
   const { account } = useSession()
   const board = useResource('board', api!.board)
   const { data, error, pending, offline, mutate, reload } = board
+  useBoardRefresh(reload)
   const [day, review] = useState<Review>()
   const c = usePalette()
   const user = account?.user
@@ -94,9 +95,16 @@ export default function Menu() {
               ]}
               onPress={() =>
                 mutate(async (token) => {
-                  if (!data.dayActive) return api!.startDay(token)
-                  review(await api!.endDay(token))
-                }, dayState(!data.dayActive))
+                  if (!data.dayActive)
+                    return api!.startDay(token, data.dayVersion)
+                  review(
+                    await api!.endDay(
+                      token,
+                      data.activeSession?.id ?? '',
+                      data.dayVersion,
+                    ),
+                  )
+                })
               }
             >
               <Text style={[s.label, { color: c.bg }]}>

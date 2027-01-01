@@ -98,6 +98,23 @@ func Load() (*Config, error) {
 		DesktopSecretsStdin: envBool("DESKTOP_SECRETS_STDIN", true),
 	}
 
+	if !c.Desktop {
+		switch os.Getenv("ORBITO_DATABASE_MODE") {
+		case "", "default":
+		case "neon":
+			shared, err := NeonURL(os.Getenv("NEON_DATABASE_URL"))
+			if err != nil {
+				return nil, err
+			}
+			c.DatabaseURL = shared
+			// Worker writes bypass Redis invalidation. Deploy schema changes separately.
+			c.RedisURL = ""
+			c.AutoMigrate = false
+		default:
+			return nil, errors.New("ORBITO_DATABASE_MODE must be neon or default")
+		}
+	}
+
 	if c.Desktop {
 		// Never expose the desktop backend to the network.
 		c.Host = "127.0.0.1"

@@ -57,7 +57,7 @@ export function Monitor({ children }: { children: ReactNode }) {
   const clockOffset = useRef(0)
   const latest = useRef<TimerState | undefined>(undefined)
   const [ack, setAck] = useState(() => cache.checkIn)
-  const [paused, setPaused] = useState<number | null>(null)
+  const [paused, setPaused] = useState<number | string | null>(null)
   const [deadline, setDeadline] = useState<number>()
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
@@ -78,21 +78,43 @@ export function Monitor({ children }: { children: ReactNode }) {
       )
         return
       latest.current = state
-      if (
+      const unchanged =
         last &&
+        last.dayVersion === state.dayVersion &&
         last.status === state.status &&
+        last.sessionId === state.sessionId &&
+        last.committedSeconds === state.committedSeconds &&
         last.taskId === state.taskId &&
         last.sessionStartedAt === state.sessionStartedAt &&
         last.taskTitle === state.taskTitle
-      )
-        return
-      clockOffset.current = state.serverTime - Date.now()
-      setTimer(state)
-      setDeadline(undefined)
-      setError('')
-      if (last) listeners.forEach((fn) => void fn())
+      if (!unchanged) {
+        clockOffset.current = state.serverTime - Date.now()
+        setTimer(state)
+        setDeadline(undefined)
+        setError('')
+      }
+      // Retry on a heartbeat if an in-flight write or a lost response
+      // prevented the previous frame from refreshing the cached board.
+      const cached = cache.read<Board>('board')?.value
+      const mismatch =
+        cached &&
+        ((state.sessionId !== undefined &&
+          (cached.activeSession?.id ?? '') !== state.sessionId) ||
+          (state.dayVersion !== undefined &&
+            cached.dayVersion !== state.dayVersion))
+      if (cache.writing('board') || (unchanged && !mismatch)) return
+      listeners.forEach((fn) => void fn())
+      if (!listeners.size && mismatch) {
+        const revision = cache.begin('board')
+        void run((t) => api!.board(t))
+          .then((next) => {
+            if (cache.valid('board', revision))
+              cache.commit('board', revision, next)
+          })
+          .catch(() => {})
+      }
     },
-    [listeners],
+    [listeners, cache, run],
   )
   useTimerStream(signal)
   useEffect(() => {
@@ -107,13 +129,14 @@ export function Monitor({ children }: { children: ReactNode }) {
   }, [])
   const matches =
     timer &&
-    timer.sessionStartedAt !== paused &&
+    (timer.sessionId ?? timer.sessionStartedAt) !== paused &&
     (!board ||
       (board.activeSession?.taskId === timer.taskId &&
         board.activeSession &&
-        Math.abs(
-          board.activeSession.startedAt - (timer.sessionStartedAt ?? 0),
-        ) < 30000))
+        (timer.sessionId
+          ? board.activeSession.id === timer.sessionId
+          : board.activeSession.startedAt === timer.sessionStartedAt) &&
+        board.activeSession.committedSeconds <= (timer.committedSeconds ?? 0)))
   const pause = useCallback(async () => {
     if (
       !timer?.taskId ||
@@ -121,6 +144,8 @@ export function Monitor({ children }: { children: ReactNode }) {
       !matches ||
       latest.current?.sessionStartedAt !== timer.sessionStartedAt ||
       latest.current.taskId !== timer.taskId ||
+      latest.current.sessionId !== timer.sessionId ||
+      latest.current.committedSeconds !== timer.committedSeconds ||
       latest.current.status !== 'running' ||
       cache.checkIn !== ack
     )
@@ -135,18 +160,29 @@ export function Monitor({ children }: { children: ReactNode }) {
     setBusy(true)
     setDeadline(undefined)
     try {
-      const result = await run((t) => api!.taskAction(t, task, 'hold'))
-      if (txn.finish(result)) setPaused(timer.sessionStartedAt)
+      const result = await run((t) =>
+        api!.taskAction(t, task, 'hold', {
+          expectedSessionId: timer.sessionId,
+          expectedCommittedSeconds: timer.committedSeconds ?? 0,
+        }),
+      )
+      if (txn.finish(result))
+        setPaused(timer.sessionId ?? timer.sessionStartedAt)
     } catch {
       txn.rollback()
-      if (latest.current?.sessionStartedAt === timer.sessionStartedAt)
+      listeners.forEach((fn) => void fn())
+      if (
+        latest.current?.sessionStartedAt === timer.sessionStartedAt &&
+        latest.current.sessionId === timer.sessionId &&
+        latest.current.committedSeconds === timer.committedSeconds
+      )
         setError(
           'Could not pause this task. Check your connection and try again.',
         )
     } finally {
       setBusy(false)
     }
-  }, [timer, busy, matches, cache, ack, run])
+  }, [timer, busy, matches, cache, ack, run, listeners])
 
   useEffect(() => {
     setDeadline(undefined)
@@ -154,7 +190,9 @@ export function Monitor({ children }: { children: ReactNode }) {
     const at = checkAt(
       timer,
       minutes,
-      ack.session === timer.sessionStartedAt ? ack.time : 0,
+      ack.session === (timer.sessionId ?? timer.sessionStartedAt)
+        ? ack.time
+        : 0,
     )
     if (at === null) return
     // Keep one absolute deadline across timer frames, navigation and resume.
@@ -172,10 +210,33 @@ export function Monitor({ children }: { children: ReactNode }) {
       clearTimeout(hold)
     }
   }, [timer, minutes, ack, matches, busy, writing, error, pause])
-  function confirm() {
-    if (!timer?.sessionStartedAt) return
+  async function confirm() {
+    if (!timer?.sessionStartedAt || !timer.taskId || busy || !matches) return
+    const { sessionId, taskId } = timer
+    if (sessionId) {
+      setBusy(true)
+      try {
+        const result = await run((t) =>
+          api!.confirmActive(t, taskId, sessionId),
+        )
+        if (latest.current?.sessionId !== sessionId) return
+        const seconds = Math.max(
+          latest.current.committedSeconds ?? 0,
+          result.committedSeconds,
+        )
+        latest.current = { ...latest.current, committedSeconds: seconds }
+        setTimer(latest.current)
+        listeners.forEach((fn) => void fn())
+      } catch {
+        if (latest.current?.sessionId === sessionId)
+          setError('Could not confirm this check-in. Refresh and try again.')
+        return
+      } finally {
+        setBusy(false)
+      }
+    }
     cache.checkIn = {
-      session: timer.sessionStartedAt,
+      session: timer.sessionId ?? timer.sessionStartedAt,
       time: Date.now() + clockOffset.current,
     }
     setAck(cache.checkIn)

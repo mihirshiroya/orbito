@@ -15,6 +15,7 @@ import type { Board, Task } from '../src/api'
 const mockCache = new SessionCache()
 const mockRun = (fn: (token: string) => unknown) => fn('token')
 let mockSignal: (raw: string) => void
+const mockConfirm = jest.fn()
 const mockPause = jest.fn()
 jest.mock('../src/session', () => ({
   useSession: () => ({
@@ -22,7 +23,11 @@ jest.mock('../src/session', () => ({
     run: mockRun,
     account: { preferences: { fields: { reminderMinutes: 5 } } },
   }),
-  api: { taskAction: (...args: unknown[]) => mockPause(...args) },
+  api: {
+    board: async () => mockCache.read<Board>('board')?.value,
+    confirmActive: (...args: unknown[]) => mockConfirm(...args),
+    taskAction: (...args: unknown[]) => mockPause(...args),
+  },
 }))
 jest.mock('../src/live', () => ({
   useTimerStream: (fn: typeof mockSignal) => {
@@ -131,7 +136,12 @@ function startCheckIn(elapsed = 300000) {
   const start = Date.now() - elapsed
   const active = {
     ...board,
-    activeSession: { taskId: 'a', startedAt: start, committedSeconds: 0 },
+    activeSession: {
+      id: 'session',
+      taskId: 'a',
+      startedAt: start,
+      committedSeconds: 0,
+    },
     tasks: [{ ...task, status: 'IN_PROGRESS' }],
   }
   mockCache.commit('board', mockCache.begin('board'), active)
@@ -140,10 +150,12 @@ function startCheckIn(elapsed = 300000) {
       <Text>Tabs</Text>
     </Monitor>,
   )
-  const frame = (status = 'running') =>
+  const frame = (status = 'running', committedSeconds = 0) =>
     mockSignal(
       JSON.stringify({
         status,
+        sessionId: 'session',
+        committedSeconds,
         taskId: 'a',
         taskTitle: 'Read',
         serverTime: Date.now(),
@@ -166,11 +178,14 @@ test('unanswered check-in holds exactly once after 30 seconds despite repeated t
   await act(async () => {
     jest.advanceTimersByTime(1)
   })
-  expect(mockPause).toHaveBeenCalledWith('token', 'a', 'hold')
+  expect(mockPause).toHaveBeenCalledWith('token', 'a', 'hold', {
+    expectedSessionId: 'session',
+    expectedCommittedSeconds: 0,
+  })
   expect(mockCache.read<Board>('board')?.value.tasks[0].status).toBe('ON_HOLD')
   expect(mockCache.read<Board>('board')?.value.activeSession).toBeNull()
   expect(screen.queryByText('Keep working')).toBeNull()
-  act(() => frame())
+  await act(async () => frame())
   act(() => jest.advanceTimersByTime(60000))
   expect(mockPause).toHaveBeenCalledTimes(1)
 })
@@ -202,4 +217,24 @@ test('failed auto-hold rolls back and leaves manual retry available without a lo
     fireEvent.press(screen.getByText('Pause task'))
   })
   expect(mockCache.read<Board>('board')?.value.activeSession).toBeNull()
+})
+
+test('a remote confirmation cancels an imminent timeout', () => {
+  const frame = startCheckIn()
+  act(() => jest.advanceTimersByTime(29000))
+  act(() => frame('running', 329))
+  act(() => jest.advanceTimersByTime(2000))
+  expect(mockPause).not.toHaveBeenCalled()
+  expect(screen.queryByText('Keep working')).toBeNull()
+})
+test('keep working checkpoints the observed session on the server', async () => {
+  mockConfirm.mockResolvedValue({ committedSeconds: 300 })
+  startCheckIn()
+  await act(async () => {
+    fireEvent.press(screen.getByText('Keep working'))
+  })
+  expect(mockConfirm).toHaveBeenCalledWith('token', 'a', 'session')
+  act(() => jest.advanceTimersByTime(31000))
+  expect(mockPause).not.toHaveBeenCalled()
+  expect(screen.queryByText('Keep working')).toBeNull()
 })

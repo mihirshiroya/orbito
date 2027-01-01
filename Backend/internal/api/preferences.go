@@ -146,9 +146,15 @@ func (s *Server) preferences(w http.ResponseWriter, r *http.Request) {
 	httpx.JSON(w, 200, httpx.M{"conditionalUpdates": true, "fields": fields, "habitStreaks": streaks, "onboardingComplete": complete, "firstCompletion": firstCompletion})
 }
 
-func dayActive(ctx context.Context, q database.Querier, userID string) (bool, error) {
+func readDay(ctx context.Context, q database.Querier, userID string) (bool, int, error) {
 	var active bool
-	err := q.QueryRow(ctx, `SELECT "dayActive" FROM users WHERE id=$1`, userID).Scan(&active)
+	var version int
+	err := q.QueryRow(ctx, `SELECT "dayActive","dayVersion" FROM users WHERE id=$1`, userID).Scan(&active, &version)
+	return active, version, err
+}
+
+func dayActive(ctx context.Context, q database.Querier, userID string) (bool, error) {
+	active, _, err := readDay(ctx, q, userID)
 	return active, err
 }
 
@@ -158,9 +164,12 @@ func (s *Server) setDay(active bool) http.HandlerFunc {
 		userID := reqctx.UserID(ctx)
 		result := httpx.M{"dayActive": active}
 		err := s.inUserTx(ctx, userID, func(tx pgx.Tx) error {
-			if _, err := tx.Exec(ctx, `UPDATE users SET "dayActive"=$2 WHERE id=$1`, userID, active); err != nil {
+			var version int
+			if err := tx.QueryRow(ctx, `UPDATE users SET "dayActive"=$2,
+ "dayVersion"="dayVersion"+("dayActive"<>$2)::int WHERE id=$1 RETURNING "dayVersion"`, userID, active).Scan(&version); err != nil {
 				return err
 			}
+			result["dayVersion"] = version
 			if active {
 				return nil
 			}

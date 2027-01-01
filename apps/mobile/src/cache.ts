@@ -2,7 +2,7 @@ import type { Folder, Note } from './api'
 // One cache per signed-in session. Never serialize note bodies or task data.
 export type Snapshot<T> = { value: T; at: number }
 export class SessionCache {
-  checkIn = { session: 0, time: 0 }
+  checkIn: { session: number | string; time: number } = { session: 0, time: 0 }
   private rows = new Map<string, Snapshot<unknown>>()
   private versions = new Map<string, number>()
   private revision = 0

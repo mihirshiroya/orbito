@@ -18,7 +18,7 @@ export { Limits } from './limits'
 import { auth } from './auth'
 import { notes } from './notes'
 import { preferences } from './preferences'
-import { board } from './board'
+import { active, board } from './board'
 import { analytics } from './analytics'
 export { Timers } from './timer'
 import { timer, signalTimer } from './timer'
@@ -245,6 +245,50 @@ export function createApp(factory: (env: Env) => Connection = connect) {
         if (!user) fail(401, 'User not found')
         if (!user.isActive) fail(401, 'Account is deactivated')
         c.set('user', user)
+        if (write && /^\/api\/(tasks|timer|workspaces)\//.test(path)) {
+          const {
+            expectedSessionId,
+            expectedCommittedSeconds,
+            expectedTimerTaskVersion,
+          } = c.var.body
+          if (
+            c.var.body.expectedDayVersion !== undefined &&
+            c.var.body.expectedDayVersion !== user.dayVersion
+          )
+            fail(
+              409,
+              'Day changed on another device. Refresh before trying again.',
+            )
+          const conflict = () =>
+            fail(
+              409,
+              'Timer changed on another device. Refresh before trying again.',
+            )
+          if (
+            expectedSessionId !== undefined ||
+            expectedCommittedSeconds !== undefined
+          ) {
+            const running = await active(db, uid)
+            if (
+              (expectedSessionId !== undefined &&
+                expectedSessionId !== (running?.id ?? '')) ||
+              (expectedCommittedSeconds !== undefined &&
+                expectedCommittedSeconds !== (running?.durationSeconds ?? 0))
+            )
+              conflict()
+          }
+          if (expectedTimerTaskVersion !== undefined) {
+            const target = await db.one(
+              'select "updatedAt" from tasks where id=$1 and "userId"=$2',
+              path.startsWith('/api/timer/')
+                ? c.var.body.taskId
+                : decodeURIComponent(path.split('/')[3]),
+              uid,
+            )
+            if (!target || +target.updatedAt !== expectedTimerTaskVersion)
+              conflict()
+          }
+        }
       }
       await next()
       if (write)

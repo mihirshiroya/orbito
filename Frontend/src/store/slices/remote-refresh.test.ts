@@ -21,3 +21,24 @@ it('keeps a note on transient errors and evicts it on remote deletion', () => {
   const deleted = notes(retry,fetchDoc.rejected(null,'b','doc','Document no longer available'))
   expect(deleted.docs.doc).toBeUndefined()
 })
+
+it('clears an expired prompt on a remote checkpoint or a restart of the same task', () => {
+  const board = (id: string, committedSeconds: number) => fetchTasks.fulfilled({
+    tasks: [{
+      id: 'a', title: 'Read', description: null, status: 'IN_PROGRESS', priority: 'LOW',
+      workspaceId: 'w', position: 0, createdAt: 1, updatedAt: 1,
+    }],
+    workspaces: [], dayActive: true, activeAccumulatedSeconds: 0,
+    activeSession: { id, taskId: 'a', startedAt: 1000, endedAt: null, committedSeconds },
+  }, 'read', undefined)
+  const initial = tasks(tasks(undefined, fetchTasks.pending('read', undefined)), board('first', 0))
+  const expired = { ...initial, timer: { ...initial.timer, isStale: true, checkDeadline: 331000 } }
+  const reading = tasks(expired, fetchTasks.pending('read', undefined))
+  expect(tasks(reading, board('first', 0)).timer.isStale).toBe(true)
+  expect(tasks(reading, board('first', 310)).timer).toMatchObject({
+    lastCheckTime: 311000, isStale: false, checkDeadline: null,
+  })
+  expect(tasks(reading, board('second', 0)).timer).toMatchObject({
+    sessionId: 'second', isStale: false, checkDeadline: null,
+  })
+})

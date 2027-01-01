@@ -12,6 +12,11 @@ export interface TimerState {
   plannedSeconds: number
   spentSeconds: number
   remainingSeconds: number
+  dayVersion?: number
+  dayActive?: boolean
+  taskVersion?: number
+  sessionId?: string
+  committedSeconds?: number
   sessionStartedAt: number | null
   serverTime: number
 }

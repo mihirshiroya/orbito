@@ -31,10 +31,12 @@ const (
 	// timerRefreshEvery re-reads state for every open stream. Besides acting
 	// as a keep-alive, it catches changes made by other devices and wall-clock
 	// jumps after the computer wakes from sleep.
-	timerRefreshEvery = 15 * time.Second
+	timerRefreshEvery = 5 * time.Second
 )
 
 type timerState struct {
+	DayActive        bool    `json:"dayActive"`
+	DayVersion       int     `json:"dayVersion"`
 	Status           string  `json:"status"`
 	SessionType      string  `json:"sessionType"` // "focus", "overtime" or "none"
 	TaskID           *string `json:"taskId"`
@@ -44,6 +46,9 @@ type timerState struct {
 	PlannedSeconds   int     `json:"plannedSeconds"`
 	SpentSeconds     int     `json:"spentSeconds"`
 	RemainingSeconds int     `json:"remainingSeconds"`
+	TaskVersion      int64   `json:"taskVersion"`
+	SessionID        string  `json:"sessionId"`
+	CommittedSeconds int     `json:"committedSeconds"`
 	SessionStartedAt *int64  `json:"sessionStartedAt"`
 	ServerTime       int64   `json:"serverTime"`
 }
@@ -54,6 +59,11 @@ func loadTimerState(ctx context.Context, q database.Querier, userID string) (*ti
 	now := compat.Now()
 	state := &timerState{Status: timerIdle, SessionType: "none", ServerTime: ms(now)}
 
+	active, version, err := readDay(ctx, q, userID)
+	if err != nil {
+		return nil, err
+	}
+	state.DayActive, state.DayVersion = active, version
 	session, err := findActiveSession(ctx, q, userID)
 	if err != nil {
 		return nil, err
@@ -69,6 +79,10 @@ func loadTimerState(ctx context.Context, q database.Querier, userID string) (*ti
 		state.Status = timerRunning
 		started := ms(session.StartedAt)
 		state.SessionStartedAt = &started
+		state.SessionID = session.ID
+		if session.DurationSeconds != nil {
+			state.CommittedSeconds = *session.DurationSeconds
+		}
 		if state.SpentSeconds, err = liveSpentSeconds(ctx, q, task.ID); err != nil {
 			return nil, err
 		}
@@ -92,6 +106,7 @@ func loadTimerState(ctx context.Context, q database.Querier, userID string) (*ti
 		return nil, err
 	}
 
+	state.TaskVersion = ms(task.UpdatedAt)
 	state.TaskID = &task.ID
 	state.TaskTitle = task.Title
 	state.WorkspaceID = &task.WorkspaceID
@@ -161,6 +176,11 @@ func (s *Server) notifyTimer(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if r.Method == http.MethodGet || r.Method == http.MethodHead || r.Method == http.MethodOptions {
 			next.ServeHTTP(w, r)
+			return
+		}
+		r, err := withTimerExpectation(r)
+		if err != nil {
+			s.taskTxError(w, err)
 			return
 		}
 		rec := &statusRecorder{ResponseWriter: w}
@@ -244,9 +264,9 @@ func (s *Server) timerToggle(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if active != nil {
-		err = s.pauseTimer(ctx, userID)
+		err = s.pauseTimer(observedTimer(ctx, active.ID), userID)
 	} else {
-		err = s.startTimer(ctx, userID, "")
+		err = s.startTimer(observedTimer(ctx, ""), userID, httpx.BodyFrom(r).Trim("taskId"))
 	}
 	if err != nil {
 		s.taskTxError(w, err)
@@ -308,13 +328,13 @@ func (s *Server) pauseTimer(ctx context.Context, userID string) error {
 	if err != nil || active == nil {
 		return err
 	}
-	_, err = s.holdTaskTx(ctx, userID, active.TaskID)
+	_, err = s.holdTaskTx(observedTimer(ctx, active.ID), userID, active.TaskID)
 	return err
 }
 
 // GET /api/timer/events — Server-Sent Events stream of timer state.
 //
-//	event: state      full timerState, on every change and every 15s
+//	event: state      full timerState, on every change and every 5s
 //	event: completed  the running task just reached its planned duration
 //	event: unavailable the database could not be read (client shows reconnect)
 func (s *Server) timerEvents(w http.ResponseWriter, r *http.Request) {
@@ -339,7 +359,7 @@ func (s *Server) timerEvents(w http.ResponseWriter, r *http.Request) {
 	refresh := time.NewTicker(timerRefreshEvery)
 	defer refresh.Stop()
 	// Fires exactly when the running task reaches its plan, so the completion
-	// event is on time rather than up to 15s late.
+	// event is on time rather than up to one refresh late.
 	completion := time.NewTimer(time.Hour)
 	completion.Stop()
 	defer completion.Stop()
@@ -390,7 +410,7 @@ func (s *Server) timerEvents(w http.ResponseWriter, r *http.Request) {
 func reachedPlan(prev, next *timerState) bool {
 	return prev != nil && next.Status == timerRunning && next.PlannedSeconds > 0 &&
 		prev.TaskID != nil && next.TaskID != nil && *prev.TaskID == *next.TaskID &&
-		prev.RemainingSeconds > 0 && next.RemainingSeconds == 0
+		prev.SessionID == next.SessionID && prev.RemainingSeconds > 0 && next.RemainingSeconds == 0
 }
 
 func writeSSE(w http.ResponseWriter, rc *http.ResponseController, event string, data any) error {

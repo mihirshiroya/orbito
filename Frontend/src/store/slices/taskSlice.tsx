@@ -60,6 +60,8 @@ export interface Task {
 export type TimerPhase = "stopped" | "running" | "paused"
 
 export interface TimerState {
+  sessionId?: string
+  committedSeconds?: number
   taskId: string | null
   phase: TimerPhase
   startedAt: number | null
@@ -445,6 +447,7 @@ export type LoadStatus = "idle" | "loading" | "succeeded" | "failed"
 export interface TaskSliceState {
   latestRead?: string
   checkIntervalMs?: number
+  dayVersion?: number
   dayActive: boolean
   tasks: Task[]
   workspaces: Workspace[]
@@ -504,6 +507,7 @@ function syncTimer(state: TaskSliceState) {
 }
 
 interface FetchPayload {
+  dayVersion?: number
   dayActive: boolean
   tasks: ApiTask[]
   workspaces: Workspace[]
@@ -526,6 +530,7 @@ export const fetchTasks = createAsyncThunk<
     let data: {
       tasks: ApiTask[]
       workspaces?: Workspace[]
+      dayVersion?: number
       dayActive: boolean
       activeSession?: ApiSession | null
     }
@@ -536,6 +541,7 @@ export const fetchTasks = createAsyncThunk<
         request<{
           tasks: ApiTask[]
           workspaces?: Workspace[]
+          dayVersion?: number
           dayActive: boolean
           activeSession?: ApiSession | null
         }>(TASKS_API, ""),
@@ -582,6 +588,7 @@ export const fetchTasks = createAsyncThunk<
 
     return {
       dayActive: data.dayActive === true,
+      dayVersion: data.dayVersion,
       tasks: data.tasks ?? [],
       workspaces: resolvedWorkspaces,
       activeSession,
@@ -611,14 +618,6 @@ const taskSlice = createSlice({
   reducers: {
     checkIntervalChanged: (state, { payload }: PayloadAction<number>) => {
       state.checkIntervalMs = [5, 10, 15, 30].includes(payload) ? payload * 60_000 : CHECK_INTERVAL_MS
-    },
-    dayChanged: (state, action: PayloadAction<boolean>) => {
-      state.dayActive = action.payload
-      if (!action.payload) {
-        const running = state.tasks.find(t => t.id === state.timer.taskId)
-        if (running) running.status = "ON_HOLD"
-        state.timer = IDLE_TIMER
-      }
     },
     tasksReplaced: (state, action: PayloadAction<Task[]>) => {
       state.tasks = action.payload
@@ -822,6 +821,7 @@ const taskSlice = createSlice({
         if (state.latestRead !== action.meta.requestId) return
         delete state.latestRead
         state.dayActive = action.payload.dayActive
+        state.dayVersion = action.payload.dayVersion
         const { tasks, workspaces, activeSession, activeAccumulatedSeconds } =
           action.payload
 
@@ -843,14 +843,18 @@ const taskSlice = createSlice({
           const prev = state.timer
 
           const sameSession =
-            prev.taskId === activeSession.taskId && prev.phase === "running"
+            prev.taskId === activeSession.taskId && prev.phase === "running" &&
+            prev.sessionId === activeSession.id && prev.startedAt === activeSession.startedAt &&
+            prev.committedSeconds === activeSession.committedSeconds
 
           state.timer = {
             taskId: activeSession.taskId,
+            sessionId: activeSession.id,
+            committedSeconds: activeSession.committedSeconds,
             phase: "running",
             startedAt: activeSession.startedAt,
             accumulatedSeconds: activeAccumulatedSeconds,
-            lastCheckTime: sameSession ? prev.lastCheckTime : Date.now(),
+            lastCheckTime: sameSession ? prev.lastCheckTime : (activeSession.startedAt ?? Date.now()) + (activeSession.committedSeconds ?? 0) * 1000,
             isStale: sameSession ? prev.isStale : false,
             checkDeadline: sameSession ? prev.checkDeadline : null,
             now: Date.now(),
@@ -896,7 +900,6 @@ export const {
   checkIntervalChanged,
   pendingAdd,
   pendingRemove,
-  dayChanged,
   errorSet,
 } = taskSlice.actions
 
@@ -941,6 +944,7 @@ async function run(
   try {
     await fn()
   } catch (err) {
+    if (err instanceof TaskApiError && err.status === 409) await dispatch(fetchTasks())
     dispatch(
       errorSet(err instanceof Error ? err.message : "An error occurred")
     )
@@ -1008,14 +1012,23 @@ export const updateTask =
     return success
   }
 
+function timerGuard(state: TasksRootState["tasks"], id: string) {
+  return {
+    expectedDayVersion: state.dayVersion,
+    expectedSessionId: state.timer.sessionId ?? "",
+    expectedTimerTaskVersion: state.tasks.find(task => task.id === id)?.updatedAt,
+  }
+}
+
 export const deleteTask =
   (id: string) =>
-  async (dispatch: AppDispatch): Promise<boolean> => {
+  async (dispatch: AppDispatch, getState: () => TasksRootState): Promise<boolean> => {
     let success = false
 
     await run(dispatch, id, async () => {
       await request<void>(TASKS_API, `/${id}`, {
         method: "DELETE",
+        ...body(timerGuard(getState().tasks, id)),
       })
 
       dispatch(taskDeletedLocally(id))
@@ -1073,6 +1086,7 @@ export const moveTask =
         await request<ApiTask>(TASKS_API, `/${id}/move`, {
           method: "PATCH",
           ...body({
+            ...timerGuard(state, id),
             status: to,
             index,
             ...(workspaceId ? { workspaceId } : {}),
@@ -1120,6 +1134,7 @@ export const startTask =
 
       const raw = await request<ApiTask>(TASKS_API, `/${id}/start`, {
         method: "POST",
+        ...body(timerGuard(state, id)),
       })
 
       dispatch(taskUpdatedLocally(toTask(raw, task)))
@@ -1133,7 +1148,7 @@ export const startTask =
   }
 
 export const holdTask =
-  (id: string) =>
+  (id: string, timeout = false) =>
   async (
     dispatch: AppDispatch,
     getState: () => TasksRootState
@@ -1145,6 +1160,7 @@ export const holdTask =
 
       const raw = await request<ApiTask>(TASKS_API, `/${id}/hold`, {
         method: "POST",
+        ...body({ ...timerGuard(getState().tasks, id), expectedCommittedSeconds: timeout ? getState().tasks.timer.committedSeconds ?? 0 : undefined }),
       })
 
       dispatch(taskUpdatedLocally(toTask(raw, prev)))
@@ -1190,6 +1206,7 @@ export const completeTask =
 
       const raw = await request<ApiTask>(TASKS_API, `/${id}/complete`, {
         method: "POST",
+        ...body(timerGuard(state, id)),
       })
 
       dispatch(taskUpdatedLocally(toTask(raw, prev)))
@@ -1214,15 +1231,18 @@ export const confirmActive =
     let success = false
 
     await run(dispatch, id, async () => {
-      await request<{ committedSeconds: number }>(TASKS_API, `/${id}/sync`, {
+      const sessionId = getState().tasks.timer.sessionId
+      const result = await request<{ committedSeconds: number }>(TASKS_API, `/${id}/sync`, {
         method: "POST",
+        ...body({ expectedSessionId: sessionId ?? "" }),
       })
 
       const state = getState().tasks
 
-      if (state.timer.taskId === id && state.timer.phase === "running") {
+      if (state.timer.sessionId === sessionId && state.timer.taskId === id && state.timer.phase === "running") {
         dispatch(
           timerUpdated({
+            committedSeconds: result.committedSeconds,
             lastCheckTime: Date.now(),
             isStale: false,
             checkDeadline: null,
@@ -1321,12 +1341,13 @@ export const updateWorkspace =
 
 export const deleteWorkspace =
   (id: string) =>
-  async (dispatch: AppDispatch): Promise<boolean> => {
+  async (dispatch: AppDispatch, getState: () => TasksRootState): Promise<boolean> => {
     dispatch(errorSet(null))
 
     try {
       await request<void>(WORKSPACES_API, `/${id}`, {
         method: "DELETE",
+        ...body({ expectedSessionId: getState().tasks.timer.sessionId ?? "" }),
       })
 
       dispatch(workspaceDeletedLocally(id))
@@ -1369,7 +1390,7 @@ export const autoHoldIfExpired =
       return
     }
 
-    await dispatch(holdTask(timer.taskId))
+    await dispatch(holdTask(timer.taskId, true))
   }
 
 /* -------------------------------------------------------------------------- */
@@ -1414,6 +1435,7 @@ export function useTaskStore() {
   const error = useSelector(selectTasksError)
   const pendingIds = useSelector(selectPendingIds)
   const checkIntervalMs = useSelector((state: TasksRootState) => state.tasks.checkIntervalMs ?? CHECK_INTERVAL_MS)
+  const dayVersion = useSelector((state: TasksRootState) => state.tasks.dayVersion)
   const dayActive = useSelector((state: TasksRootState) => state.tasks.dayActive)
   const hasActiveTask = useSelector(selectHasInProgressTask)
 
@@ -1431,6 +1453,7 @@ export function useTaskStore() {
     error,
     pendingIds,
     dayActive,
+    dayVersion,
     checkIntervalMs,
     hasActiveTask,
     clearError,

@@ -77,8 +77,10 @@ export type Task = {
 export type Board = {
   tasks: Task[]
   workspaces: Workspace[]
+  dayVersion?: number
   dayActive: boolean
   activeSession: {
+    id?: string
     taskId: string
     startedAt: number
     committedSeconds: number
@@ -213,7 +215,7 @@ export function createApi(origin: string, development = false) {
       if (!response.ok || !data || data.success === false) {
         throw new ApiError(
           response.status,
-          data?.message || 'Could not reach Orbito',
+          data?.message || data?.error || 'Could not reach Orbito',
         )
       }
       return data
@@ -398,11 +400,11 @@ export function createApi(origin: string, development = false) {
         changes,
         'PATCH',
       ),
-    removeWorkspace: (token: string, id: string) =>
+    removeWorkspace: (token: string, id: string, expectedSessionId?: string) =>
       request(
         '/api/workspaces/' + encodeURIComponent(id),
         token,
-        undefined,
+        { expectedSessionId },
         'DELETE',
       ),
     reorderTasks: (
@@ -439,11 +441,11 @@ export function createApi(origin: string, development = false) {
         patch,
         'PATCH',
       ),
-    removeTask: (token: string, id: string) =>
+    removeTask: (token: string, id: string, expectedSessionId?: string) =>
       request<void>(
         '/api/tasks/' + encodeURIComponent(id),
         token,
-        undefined,
+        { expectedSessionId },
         'DELETE',
       ),
     newTask: (
@@ -458,24 +460,41 @@ export function createApi(origin: string, development = false) {
         { workspaceId, title, plannedDurationSeconds: minutes * 60 },
         'POST',
       ),
+    confirmActive: (token: string, id: string, expectedSessionId: string) =>
+      request<{ committedSeconds: number }>(
+        '/api/tasks/' + encodeURIComponent(id) + '/sync',
+        token,
+        { expectedSessionId },
+        'POST',
+      ),
     taskAction: (
       token: string,
       id: string,
       action: 'start' | 'hold' | 'complete',
+      expected: {
+        expectedSessionId?: string
+        expectedCommittedSeconds?: number
+        expectedDayVersion?: number
+        expectedTimerTaskVersion?: number
+      } = {},
     ) =>
       request<Task>(
         '/api/tasks/' + encodeURIComponent(id) + '/' + action,
         token,
-        {},
+        expected,
         'POST',
       ),
-    startDay: (token: string) =>
-      request('/api/tasks/day/start', token, {}, 'POST'),
-    endDay: (token: string) =>
+    startDay: (token: string, expectedDayVersion?: number) =>
+      request('/api/tasks/day/start', token, { expectedDayVersion }, 'POST'),
+    endDay: (
+      token: string,
+      expectedSessionId?: string,
+      expectedDayVersion?: number,
+    ) =>
       request<Review>(
         '/api/tasks/day/end?tz=' + new Date().getTimezoneOffset(),
         token,
-        {},
+        { expectedSessionId, expectedDayVersion },
         'POST',
       ),
     habits: (token: string, day: string, checked: string[]) =>
@@ -580,5 +599,13 @@ export function createApi(origin: string, development = false) {
           : undefined,
         finish || patch ? 'PATCH' : 'GET',
       ),
+  }
+}
+
+export function timerGuard(board: Board | undefined, task: Task) {
+  return {
+    expectedSessionId: board?.activeSession?.id ?? '',
+    expectedDayVersion: board?.dayVersion,
+    expectedTimerTaskVersion: task.updatedAt,
   }
 }

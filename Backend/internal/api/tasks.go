@@ -177,6 +177,9 @@ func (s *Server) inUserTx(ctx context.Context, userID string, fn func(tx pgx.Tx)
 		if err := database.LockUser(ctx, tx, userID); err != nil {
 			return err
 		}
+		if err := checkTimer(ctx, tx, userID); err != nil {
+			return err
+		}
 		return fn(tx)
 	})
 }
@@ -255,7 +258,7 @@ func (s *Server) getTasks(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	started, err := dayActive(ctx, s.db, userID)
+	started, version, err := readDay(ctx, s.db, userID)
 	if err != nil {
 		s.taskServerError(w, err)
 		return
@@ -264,7 +267,7 @@ func (s *Server) getTasks(w http.ResponseWriter, r *http.Request) {
 	for i, t := range tasks {
 		out[i] = serializeTask(t, &spent[i])
 	}
-	httpx.JSON(w, http.StatusOK, httpx.M{"dayActive": started, "tasks": out, "workspaces": workspaces, "activeSession": serializeSession(active)})
+	httpx.JSON(w, http.StatusOK, httpx.M{"dayActive": started, "dayVersion": version, "tasks": out, "workspaces": workspaces, "activeSession": serializeSession(active)})
 }
 
 // GET /api/tasks/today — open tasks plus anything touched since local midnight.
@@ -874,30 +877,30 @@ func (s *Server) completeTask(w http.ResponseWriter, r *http.Request) {
 // time survives a crash.
 func (s *Server) syncTime(w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
-	task, err := findOwnedTask(ctx, s.db, urlParam(r, "taskId"), reqctx.UserID(ctx))
+	userID := reqctx.UserID(ctx)
+	var elapsed int
+	err := s.inUserTx(ctx, userID, func(tx pgx.Tx) error {
+		task, err := requireTask(ctx, tx, urlParam(r, "taskId"), userID)
+		if err != nil {
+			return err
+		}
+		open, err := findOpenSession(ctx, tx, task.ID)
+		if err != nil {
+			return err
+		}
+		if open == nil {
+			return reject(400, "No active session")
+		}
+		now := compat.Now()
+		elapsed = elapsedSeconds(open.StartedAt, now)
+		if open.DurationSeconds != nil {
+			elapsed = max(elapsed, *open.DurationSeconds)
+		}
+		_, err = tx.Exec(ctx, `UPDATE task_sessions SET "durationSeconds"=$2,"updatedAt"=$3 WHERE id=$1 AND "endedAt" IS NULL`, open.ID, elapsed, now)
+		return err
+	})
 	if err != nil {
-		s.taskServerError(w, err)
-		return
-	}
-	if task == nil {
-		httpx.Error(w, http.StatusNotFound, "Task not found")
-		return
-	}
-	open, err := findOpenSession(ctx, s.db, task.ID)
-	if err != nil {
-		s.taskServerError(w, err)
-		return
-	}
-	if open == nil {
-		httpx.Error(w, http.StatusBadRequest, "No active session")
-		return
-	}
-	now := compat.Now()
-	elapsed := elapsedSeconds(open.StartedAt, now)
-	// The endedAt guard keeps a concurrent hold/complete from being overwritten.
-	if _, err := s.db.Exec(ctx, `UPDATE task_sessions SET "durationSeconds" = $2, "updatedAt" = $3
-		WHERE id = $1 AND "endedAt" IS NULL`, open.ID, elapsed, now); err != nil {
-		s.taskServerError(w, err)
+		s.taskTxError(w, err)
 		return
 	}
 	httpx.JSON(w, http.StatusOK, httpx.M{"committedSeconds": elapsed})

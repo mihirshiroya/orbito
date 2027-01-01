@@ -158,3 +158,56 @@ func (r *sseReader) next(t *testing.T) string {
 		return ""
 	}
 }
+
+func TestIntegrationTimerConflicts(t *testing.T) {
+	h := newHarness(t)
+	token := h.register("timer-conflict")
+	post := func(path string, body any) resp { return h.do("POST", "/api/"+path, token, body) }
+	h.expect(post("tasks/day/start", nil), 200, "day")
+	ws := h.expect(post("workspaces", map[string]any{"name": "Focus"}), 201, "workspace")
+	create := func(title string) resp {
+		return h.expect(post("tasks", map[string]any{"title": title, "workspaceId": str(ws.body, "data", "workspace", "id")}), 201, "task")
+	}
+	a, b := create("A"), create("B")
+	results := make(chan resp, 2)
+	for _, task := range []resp{a, b} {
+		go func() {
+			results <- post("tasks/"+str(task.body, "id")+"/start", map[string]any{"expectedSessionId": "", "expectedTimerTaskVersion": task.body["updatedAt"]})
+		}()
+	}
+	one, two := <-results, <-results
+	if one.status == 409 {
+		one, two = two, one
+	}
+	h.expect(one, 200, "winner")
+	h.expect(two, 409, "loser")
+	read := func() resp { return h.expect(h.do("GET", "/api/timer", token, nil), 200, "timer") }
+	running := read()
+	id := str(running.body, "taskId")
+	path := "tasks/" + id + "/"
+	first := str(running.body, "sessionId")
+	if first == "" {
+		t.Fatal("missing session ID")
+	}
+	old := map[string]any{"expectedSessionId": first}
+	h.expect(post("timer/pause", old), 200, "pause")
+	h.expect(post(path+"start", map[string]any{"expectedSessionId": "", "expectedTimerTaskVersion": 0}), 409, "stale task")
+	h.expect(post(path+"start", map[string]any{"expectedSessionId": ""}), 200, "restart")
+	second := str(read().body, "sessionId")
+	if second == "" || first == second {
+		t.Fatal("expected new session")
+	}
+	for _, route := range []string{"timer/reset", "timer/toggle", "timer/pause", path + "hold", path + "sync", path + "complete", "tasks/day/end"} {
+		h.expect(post(route, old), 409, route)
+	}
+	h.expect(h.do("PATCH", "/api/"+path+"move", token, map[string]any{"status": "ON_HOLD", "index": 0, "expectedSessionId": first}), 409, "move")
+	h.expect(h.do("DELETE", "/api/tasks/"+id, token, old), 409, "stale task deletion")
+	h.expect(h.do("DELETE", "/api/workspaces/"+str(ws.body, "data", "workspace", "id"), token, old), 409, "stale workspace deletion")
+	h.backdateOpenSession(t, id, 300)
+	h.expect(post(path+"sync", map[string]any{"expectedSessionId": second}), 200, "keep working")
+	h.expect(post(path+"hold", map[string]any{"expectedSessionId": second, "expectedCommittedSeconds": 0}), 409, "obsolete timeout")
+	now := read()
+	if str(now.body, "sessionId") != second || num(now.body, "committedSeconds") < 300 || h.openSessions(t, id) != 1 {
+		t.Fatal(now.raw)
+	}
+}

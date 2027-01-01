@@ -72,7 +72,7 @@ function connect() {
     const state = parse(event)
     if (!state) return
     retryDelayMs = 1000
-    emit({ state, receivedAt: Date.now(), connection: "open" })
+    if (source === es) timerStore.applyState(state)
   })
   es.addEventListener("completed", (event) => {
     const state = parse(event)
@@ -146,18 +146,27 @@ export const timerStore = {
   },
 
   applyState(state: TimerState) {
-    emit({ state, receivedAt: Date.now(), connection: "open" })
+    if (!snapshot.state || state.serverTime >= snapshot.state.serverTime) {
+      emit({ state, receivedAt: Date.now(), connection: "open" })
+    }
   },
 }
 
 /** Performs a timer action on the backend; every window updates via SSE. */
 export async function timerAction(action: TimerAction, body: Record<string, unknown> = {}): Promise<TimerState> {
+  const observed = snapshot.state
+  if (action === "toggle" && !observed) throw new Error("Wait for the timer to reconnect.")
+  const expected = {
+    expectedDayVersion: observed?.dayVersion,
+    expectedSessionId: observed?.sessionId ?? "",
+    ...(observed?.status === "paused" && !body.taskId ? { taskId: observed.taskId, expectedTimerTaskVersion: observed.taskVersion } : {}),
+  }
   const send = () =>
     fetch(`${API_BASE_URL}/timer/${action}`, {
       method: "POST",
       credentials: "include",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(body),
+      body: JSON.stringify({ ...body, ...expected }),
     })
 
   let response = await send()
@@ -168,6 +177,7 @@ export async function timerAction(action: TimerAction, body: Record<string, unkn
   if (response.status === 401) {
     throw new Error("Sign in to the dashboard to use the timer.")
   }
+  if (response.status === 409) timerStore.reconnect()
   if (!response.ok) {
     throw new Error(payload?.error ?? payload?.message ?? `Timer request failed (${response.status}).`)
   }

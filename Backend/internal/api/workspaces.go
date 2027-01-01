@@ -226,14 +226,19 @@ func (s *Server) updateWorkspace(w http.ResponseWriter, r *http.Request) {
 // DELETE /api/workspaces/{workspaceId}   (tasks cascade)
 func (s *Server) deleteWorkspace(w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
-	tag, err := s.db.Exec(ctx, `DELETE FROM workspaces WHERE id = $1 AND "userId" = $2`,
-		urlParam(r, "workspaceId"), reqctx.UserID(ctx))
+	userID := reqctx.UserID(ctx)
+	err := s.inUserTx(ctx, userID, func(tx pgx.Tx) error {
+		tag, err := tx.Exec(ctx, `DELETE FROM workspaces WHERE id = $1 AND "userId" = $2`, urlParam(r, "workspaceId"), userID)
+		if err != nil {
+			return err
+		}
+		if tag.RowsAffected() == 0 {
+			return reject(http.StatusNotFound, "Workspace not found")
+		}
+		return nil
+	})
 	if err != nil {
-		s.serverError(w, "Delete workspace", err, "Failed to delete workspace")
-		return
-	}
-	if tag.RowsAffected() == 0 {
-		httpx.Fail(w, http.StatusNotFound, "Workspace not found")
+		s.taskTxError(w, err)
 		return
 	}
 	httpx.JSON(w, http.StatusOK, httpx.M{"success": true, "message": "Workspace deleted successfully"})

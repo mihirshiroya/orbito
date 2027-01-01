@@ -1,3 +1,5 @@
+import { useBoardRefresh } from '../src/monitor'
+import { timerGuard } from '../src/api'
 import { transition } from '../src/optimistic'
 import { useState, useEffect } from 'react'
 import { Text, View } from 'react-native'
@@ -25,6 +27,7 @@ export default function Timer() {
     api!.board,
   )
   const c = usePalette()
+  useBoardRefresh(reload)
   const [now, tick] = useState(Date.now)
   const session = data?.activeSession
   useEffect(() => {
@@ -136,7 +139,8 @@ export default function Timer() {
               disabled={offline || pending}
               onPress={() =>
                 mutate(
-                  (t) => api!.taskAction(t, task.id, 'hold'),
+                  (t) =>
+                    api!.taskAction(t, task.id, 'hold', timerGuard(data, task)),
                   transition(task.id, 'hold'),
                 )
               }
@@ -176,7 +180,13 @@ export default function Timer() {
                   disabled={!!session || offline || pending || !data.dayActive}
                   onPress={() =>
                     mutate(
-                      (token) => api!.taskAction(token, t.id, 'start'),
+                      (token) =>
+                        api!.taskAction(
+                          token,
+                          t.id,
+                          'start',
+                          timerGuard(data, t),
+                        ),
                       transition(t.id, 'start'),
                     )
                   }

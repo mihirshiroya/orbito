@@ -5,7 +5,7 @@ import { Menu } from '@base-ui/react/menu'
 import './day-control.css'
 import api from '../api/config'
 import { useAppDispatch, useAppSelector } from '../store'
-import { dayChanged, fetchTasks, useTaskStore } from '../store/slices/taskSlice'
+import { fetchTasks, useTaskStore } from '../store/slices/taskSlice'
 import { fetchOverview, fetchSessions, selectSessions } from '../store/slices/analyticsSlice'
 import { AppDialog, AppDialogButton } from '../components/Ui/app-dialog'
 import { toast } from '../lib/toast'
@@ -22,7 +22,7 @@ function duration(seconds: number) {
 
 export function useDayControl() {
   const dispatch = useAppDispatch()
-  const { dayActive, status } = useTaskStore()
+  const { dayActive, dayVersion, status, timer } = useTaskStore()
   const { selectedDate } = useAppSelector(selectSessions)
   const [busy, setBusy] = useState(false)
   const [review, setReview] = useState(false)
@@ -36,10 +36,9 @@ export function useDayControl() {
       const path = dayActive ? 'end' : 'start'
       const response = await api.post(
         '/tasks/day/' + path,
-        {},
+        { expectedDayVersion: dayVersion, expectedSessionId: timer?.sessionId ?? "" },
         { params: { tz: new Date().getTimezoneOffset() } },
       )
-      dispatch(dayChanged(response.data.dayActive))
       if (dayActive) {
         setReview(!!response.data.habits?.length)
         setSummary(response.data)

@@ -54,7 +54,7 @@ Suppose you have 25 minutes to draft a launch email. Here's how to track it on m
 | Desktop | Keeping an always-on-top timer visible while working in another app, with tray controls and global shortcuts | [Run the desktop app](#run-the-desktop-app) |
 | Android & iOS | Checking your plan, capturing notes, and tracking sessions from your phone | [Run the mobile app](#run-the-mobile-app) |
 
-Web and mobile can use the same account and data when they connect to the same API. The standalone desktop app starts its own local API and uses the PostgreSQL database you choose during setup.
+Web and mobile can share one Neon PostgreSQL database through the Go API and the Cloudflare Worker. [Import local data and switch web to Neon](docs/neon-cutover.md). The standalone desktop app starts its own local API and uses the PostgreSQL database you choose during setup.
 
 ### Explore the mobile design without an account
 

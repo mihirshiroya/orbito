@@ -36,6 +36,7 @@ async function migrate() {
       "00002_open_session_index.sql",
       "00003_app_settings.sql",
       "00004_preferences_and_day.sql",
+      "00005_day_version.sql",
     ];
 
     for (const file of files) {

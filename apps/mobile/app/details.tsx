@@ -68,11 +68,13 @@ function Editor({
   task,
   workspace,
   spaces,
+  sessionId,
   pending,
   mutate,
 }: {
   task?: Task
   workspace: Workspace
+  sessionId: string
   spaces: Workspace[]
   pending: boolean
   mutate: <R>(
@@ -150,8 +152,8 @@ function Editor({
               await mutate(
                 (t) =>
                   task
-                    ? api!.removeTask(t, task.id)
-                    : api!.removeWorkspace(t, workspace.id),
+                    ? api!.removeTask(t, task.id, sessionId)
+                    : api!.removeWorkspace(t, workspace.id, sessionId),
                 removeItem(task?.id ?? workspace.id, !task),
               )
             )
@@ -343,6 +345,7 @@ export default function Details() {
             <Editor
               key={taskId || workspaceId}
               spaces={data.workspaces}
+              sessionId={data.activeSession?.id ?? ''}
               task={task}
               workspace={space}
               mutate={mutate}

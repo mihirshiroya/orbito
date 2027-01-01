@@ -2,7 +2,7 @@
 
 The Worker runs TypeScript, Hono and the Neon serverless PostgreSQL driver.
 It uses the existing Orbito schema. Only the Expo app needs a new API origin.
-The web and desktop apps keep their existing configuration.
+For a shared web and mobile database, follow the [Neon cutover guide](../docs/neon-cutover.md).
 
 ## Deploy
 
@@ -19,7 +19,7 @@ The web and desktop apps keep their existing configuration.
 2. Create or select a Neon database. To share existing accounts, tasks and notes,
    use the same database as the Go backend or migrate the existing data first.
    Use a backup or a Neon branch before upgrading an existing database.
-   The Worker expects all four migrations in `Backend/internal/database/migrations`.
+   The Worker expects all five migrations in `Backend/internal/database/migrations`.
    Run the [Goose CLI](https://github.com/pressly/goose) once from this folder
    using a direct PostgreSQL connection with TLS. These commands read the
    connection string from the environment.
@@ -34,12 +34,12 @@ The web and desktop apps keep their existing configuration.
 
    Goose tracks applied migrations. The Worker does not run migrations at startup.
 
-3. Set the Worker secrets at the prompts. Use the Neon pooled URL for
-   `DATABASE_URL`. Use the Go server's signing secrets to keep existing sessions
+3. Point the deployed `HYPERDRIVE` binding at the same Neon database as web.
+   Disable query caching on that binding. Set the Worker secrets at the prompts.
+   Use the Go server's signing secrets to keep existing sessions
    valid. For a new installation generate two separate random secrets.
 
    ```sh
-   npx wrangler secret put DATABASE_URL
    npx wrangler secret put JWT_SECRET
    npx wrangler secret put JWT_REFRESH_SECRET
    npx wrangler secret put GOOGLE_CLIENT_ID
@@ -69,7 +69,7 @@ The web and desktop apps keep their existing configuration.
 
    Expect `database: true`. The Worker reads PostgreSQL directly, so
    `cache: false` is expected. Timer events are pushed on Worker writes and
-   refreshed every 15 seconds to catch changes made through other backends.
+   refreshed every 5 seconds to catch changes made through other backends.
 
 5. Set `EXPO_PUBLIC_API_URL` in the mobile build environment to the Worker
    origin without `/api`. Set `EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID` to match

@@ -125,14 +125,6 @@ export function reorder(ids: string[]): Patch<Board> {
     }
   }
 }
-export function dayState(active: boolean): Patch<Board> {
-  return (board) => {
-    const id = board.activeSession?.taskId
-    const next = !active && id ? transition(id, 'hold')(board) : board
-    return { ...next, dayActive: active }
-  }
-}
-
 // A cached GET may lag behind a committed write. Retain only affected rows
 // until reads catch up, allowing newer changes from another device through.
 export function boardFence(before: Board, after: Board) {
@@ -148,10 +140,9 @@ export function boardFence(before: Board, after: Board) {
   const deleted = before.workspaces
     .filter((w) => !workspaceIds.has(w.id))
     .map((w) => w.id)
-  const { activeSession, dayActive } = after
+  const { activeSession } = after
   const oldActive = before.activeSession?.taskId
   const sessionChanged = oldActive !== activeSession?.taskId
-  const dayChanged = before.dayActive !== dayActive
   const order =
     !tasks.length &&
     after.tasks.some((t, i) => before.tasks[i] !== t) &&
@@ -181,7 +172,6 @@ export function boardFence(before: Board, after: Board) {
       order &&
       order.length === incoming.tasks.length &&
       order.some((id, i) => incoming.tasks[i].id !== id)
-    const wrongDay = dayChanged && incoming.dayActive !== dayActive
     const changedTask = tasks.find(
       (t) => t.id === (activeSession?.taskId ?? oldActive),
     )
@@ -198,7 +188,6 @@ export function boardFence(before: Board, after: Board) {
       !stale.length &&
       !missing.length &&
       !wrongOrder &&
-      !wrongDay &&
       !wrongSession &&
       !removed.some((id) => rows.has(id)) &&
       !incoming.workspaces.some((w) => deleted.includes(w.id))
@@ -215,7 +204,6 @@ export function boardFence(before: Board, after: Board) {
         ),
         ...missing,
       ],
-      dayActive: wrongDay ? dayActive : incoming.dayActive,
       activeSession: wrongSession ? activeSession : incoming.activeSession,
     }
     return wrongOrder ? reorder(order)(next) : next

@@ -334,6 +334,7 @@ export function board(app: App) {
     return c.json({
       tasks: tasks.map(ms),
       dayActive: user.dayActive,
+      dayVersion: user.dayVersion,
       workspaces: await listSpaces(db, user.id),
       activeSession: session(await active(db, user.id)),
     })
@@ -525,7 +526,7 @@ export function board(app: App) {
       s = await active(c.var.db, c.var.user.id)
     if (s?.taskId !== t.id) fail(400, 'No active session')
     const committedSeconds = Math.max(
-      0,
+      s.durationSeconds ?? 0,
       Math.floor((Date.now() - s.startedAt) / 1000),
     )
     await c.var.db.one(
@@ -536,11 +537,11 @@ export function board(app: App) {
     return c.json({ committedSeconds })
   })
   app.post('/api/tasks/day/start', async (c) => {
-    await c.var.db.one(
-      'update users set "dayActive"=true where id=$1',
+    const dayState = await c.var.db.one(
+      'update users set "dayActive"=true,"dayVersion"="dayVersion"+(not "dayActive")::int where id=$1 returning "dayActive","dayVersion"',
       c.var.user.id,
     )
-    return c.json({ dayActive: true })
+    return c.json(dayState)
   })
   app.post('/api/tasks/day/end', async (c) => {
     const { db, user } = c.var,
@@ -556,8 +557,8 @@ export function board(app: App) {
       start = Date.parse(today) + tz,
       end = start + day
     const { patch, habits } = review(user.preferences, today)
-    await db.one(
-      'update users set "dayActive"=false,preferences=preferences||$2::jsonb where id=$1',
+    const dayState = await db.one(
+      'update users set "dayActive"=false,"dayVersion"="dayVersion"+"dayActive"::int,preferences=preferences||$2::jsonb where id=$1 returning "dayActive","dayVersion"',
       user.id,
       JSON.stringify(patch),
     )
@@ -590,7 +591,7 @@ export function board(app: App) {
       tasks.set(r.taskId, item)
     }
     return c.json({
-      dayActive: false,
+      ...dayState,
       paused,
       habits,
       day: today,

@@ -8,8 +8,8 @@ const mock = vi.hoisted(() => ({ active: false, post: vi.fn(), dispatch: vi.fn()
 vi.mock('../api/config', () => ({ default: { post: mock.post } }))
 vi.mock('../store', () => ({ useAppDispatch: () => mock.dispatch, useAppSelector: () => ({ selectedDate: '2026-12-17' }) }))
 vi.mock('../store/slices/taskSlice', () => ({
-  useTaskStore: () => ({ dayActive: mock.active, status: 'succeeded' }),
-  dayChanged: (active: boolean) => ({ active }), fetchTasks: vi.fn()
+  useTaskStore: () => ({ dayActive: mock.active, dayVersion: 7, timer: { sessionId: mock.active ? 'running' : '' }, status: 'succeeded' }),
+  fetchTasks: () => ({ type: 'fetchBoard' })
 }))
 vi.mock('../store/slices/analyticsSlice', () => ({ selectSessions: vi.fn(), fetchOverview: vi.fn(), fetchSessions: vi.fn() }))
 vi.mock('../lib/toast', () => ({ toast: { success: vi.fn(), error: vi.fn() } }))
@@ -34,7 +34,11 @@ it.each([false, true])('switches the day from active=%s', async active => {
   const control = await screen.findByRole('menuitemcheckbox', { name: active ? 'End day' : 'Start day' })
   expect(control.getAttribute('aria-checked')).toBe(String(active))
   fireEvent.click(control)
-  await vi.waitFor(() => expect(mock.dispatch).toHaveBeenCalledWith({ active: !active }))
+  await vi.waitFor(() => expect(mock.dispatch).toHaveBeenCalledWith({ type: 'fetchBoard' }))
   expect(mock.post.mock.calls[0][0]).toBe(active ? '/tasks/day/end' : '/tasks/day/start')
+  expect(mock.post.mock.calls[0][1]).toEqual({
+    expectedDayVersion: 7,
+    expectedSessionId: active ? 'running' : '',
+  })
   if (active) await screen.findByText('Today’s summary')
 })

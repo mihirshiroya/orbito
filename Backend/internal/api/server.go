@@ -189,7 +189,7 @@ func (s *Server) Routes() http.Handler {
 		r.Post("/day/habits", s.saveHabitReview)
 		cached := s.cache.Response(cache.NS("tasks"), 120*time.Second)
 
-		r.With(cached).Get("/", s.getTasks)
+		r.Get("/", s.getTasks)
 		r.Post("/", s.createTask)
 		r.Patch("/reorder", s.reorderTasks)
 		r.With(s.cache.Response(cache.NS("tasks"), 60*time.Second)).Get("/today", s.getTodayTasks)

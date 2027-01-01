@@ -9,8 +9,12 @@ import {
 } from './core'
 import { active, transition, task } from './board'
 async function state(db: DB, uid: string) {
+  const dayState = await db.one(
+    'select "dayActive","dayVersion" from users where id=$1',
+    uid,
+  )
   const row = await db.one(
-    `select t.*,w.name,s."startedAt" as running,coalesce((select sum("durationSeconds") from task_sessions where "taskId"=t.id and "endedAt" is not null),0)::int as spent from tasks t join workspaces w on w.id=t."workspaceId" left join task_sessions s on s."taskId"=t.id and s."endedAt" is null where t."userId"=$1 and (s.id is not null or t.status='ON_HOLD') order by s."startedAt" desc nulls last,t."updatedAt" desc limit 1`,
+    `select t.*,w.name,s.id as "sessionId",s."durationSeconds" as "committedSeconds",s."startedAt" as running,coalesce((select sum("durationSeconds") from task_sessions where "taskId"=t.id and "endedAt" is not null),0)::int as spent from tasks t join workspaces w on w.id=t."workspaceId" left join task_sessions s on s."taskId"=t.id and s."endedAt" is null where t."userId"=$1 and (s.id is not null or t.status='ON_HOLD') order by s."startedAt" desc nulls last,t."updatedAt" desc limit 1`,
     uid,
   )
   const serverTime = Date.now(),
@@ -21,6 +25,7 @@ async function state(db: DB, uid: string) {
         ? Math.max(0, Math.floor((serverTime - row.running) / 1000))
         : 0)
   return {
+    ...dayState,
     status: row?.running ? 'running' : row ? 'paused' : 'idle',
     sessionType: !row
       ? 'none'
@@ -34,6 +39,9 @@ async function state(db: DB, uid: string) {
     plannedSeconds,
     spentSeconds,
     remainingSeconds: Math.max(0, plannedSeconds - spentSeconds),
+    taskVersion: row ? +row.updatedAt : 0,
+    sessionId: row?.sessionId ?? '',
+    committedSeconds: row?.committedSeconds ?? 0,
     sessionStartedAt: row?.running ? +row.running : null,
     serverTime,
   }
@@ -139,6 +147,7 @@ export class TimerHub {
               if (
                 last &&
                 last.taskId === next.taskId &&
+                last.sessionId === next.sessionId &&
                 last.remainingSeconds > 0 &&
                 next.status === 'running' &&
                 next.plannedSeconds > 0 &&
@@ -155,8 +164,8 @@ export class TimerHub {
             if (closed || dirty) continue
             const delay =
               last?.status === 'running' && last.remainingSeconds > 0
-                ? Math.min(15000, last.remainingSeconds * 1000 + 500)
-                : 15000
+                ? Math.min(5000, last.remainingSeconds * 1000 + 500)
+                : 5000
             await new Promise<void>((resolve) => {
               waiting = resolve
               timeout = setTimeout(resolve, delay)

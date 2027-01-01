@@ -40,7 +40,6 @@ function Bridge() {
   const live = useTimer({ enabled: isAuthenticated })
 
   useTrayRelay(live, isAuthenticated)
-  useBoardSync(live, store, dispatch)
 
   // Access tokens are short-lived. While the dashboard sits hidden in the
   // tray it makes no requests, so renew the session here to keep the
@@ -132,28 +131,4 @@ function useTrayRelay(live: LiveTimer, isAuthenticated: boolean) {
     last.current = key
     updateTray(JSON.parse(key) as TrayStatus).catch(() => {})
   }, [key])
-}
-
-/**
- * When the timer changes outside this window (tray, shortcut, floating
- * window, another device), reload tasks so the board and Redux timer match
- * the backend.
- */
-function useBoardSync(live: LiveTimer, store: { getState(): TasksRootState }, dispatch: AppDispatch) {
-  const state = live.state
-  const signature = state ? `${state.status}:${state.taskId ?? ""}:${state.sessionStartedAt ?? ""}` : ""
-
-  useEffect(() => {
-    if (!state || !signature) return
-    const { tasks } = store.getState()
-    if (tasks.pendingIds.length > 0 || tasks.status !== "succeeded") return
-
-    const inProgress = tasks.tasks.find((t) => t.status === "IN_PROGRESS")
-    const backendRunningId = state.status === "running" ? state.taskId : null
-    if ((inProgress?.id ?? null) !== backendRunningId) {
-      void dispatch(fetchTasks())
-    }
-    // `signature` captures every relevant change of `state`.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [signature, store, dispatch])
 }

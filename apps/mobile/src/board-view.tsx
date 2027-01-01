@@ -1,10 +1,10 @@
+import { timerGuard } from './api'
 import {
   newTask,
   newWorkspace,
   temporaryId,
   reorder,
   transition,
-  dayState,
   removeItem,
 } from './optimistic'
 import { OrderList } from './reorder'
@@ -171,7 +171,7 @@ export function BoardView({ workspaceId }: { workspaceId?: string }) {
     close()
     if (
       !(await mutate(
-        (token) => api!.taskAction(token, t.id, action),
+        (token) => api!.taskAction(token, t.id, action, timerGuard(data, t)),
         transition(t.id, action),
       ))
     )
@@ -561,10 +561,15 @@ export function BoardView({ workspaceId }: { workspaceId?: string }) {
                       async () => {
                         if (
                           await mutate(async (token) => {
-                            if (!data.dayActive) return api!.startDay(token)
-                            const day = await api!.endDay(token)
+                            if (!data.dayActive)
+                              return api!.startDay(token, data.dayVersion)
+                            const day = await api!.endDay(
+                              token,
+                              data.activeSession?.id ?? '',
+                              data.dayVersion,
+                            )
                             setReview(day)
-                          }, dayState(!data.dayActive))
+                          })
                         )
                           close()
                       },
@@ -733,7 +738,12 @@ export function BoardView({ workspaceId }: { workspaceId?: string }) {
                             if (
                               !(await mutate(
                                 (token) =>
-                                  api!.taskAction(token, task.id, 'complete'),
+                                  api!.taskAction(
+                                    token,
+                                    task.id,
+                                    'complete',
+                                    timerGuard(data, task),
+                                  ),
                                 transition(task.id, 'complete'),
                               ))
                             )
@@ -786,7 +796,12 @@ export function BoardView({ workspaceId }: { workspaceId?: string }) {
                       async () => {
                         close()
                         await mutate(
-                          (token) => api!.removeTask(token, task.id),
+                          (token) =>
+                            api!.removeTask(
+                              token,
+                              task.id,
+                              data?.activeSession?.id ?? '',
+                            ),
                           removeItem(task.id),
                         )
                       },

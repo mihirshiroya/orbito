@@ -115,7 +115,12 @@ test('workspace board stays scoped', () => {
 test('timer pauses the active task', () => {
   render(<Timer />)
   fireEvent.press(screen.getByText('Pause'))
-  expect(mockAction).toHaveBeenCalledWith('token', 'three', 'hold')
+  expect(mockAction).toHaveBeenCalledWith(
+    'token',
+    'three',
+    'hold',
+    expect.any(Object),
+  )
 })
 test('session log calculates progress from recorded time', () => {
   render(<Sessions />)
