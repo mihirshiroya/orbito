@@ -109,7 +109,7 @@ function FullView({ live, onCompact }: { live: LiveTimer; onCompact: () => void 
   const state = live.state
   const session = sessionLabel(live)
   const display = timerDisplay(live)
-  const hasTask = Boolean(state?.taskId) && state?.status !== "idle"
+  const hasTask = live.connection === "open" && Boolean(state?.taskId) && state?.status !== "idle"
   const planned = state?.plannedSeconds ?? 0
   const pct = planned > 0 ? Math.min(100, (live.spentSeconds / planned) * 100) : 0
   const reset = useResetConfirm()
@@ -137,7 +137,7 @@ function FullView({ live, onCompact }: { live: LiveTimer; onCompact: () => void 
 
       <section data-tauri-drag-region className="flex min-h-0 flex-1 flex-col justify-center px-4" aria-live="polite">
         {live.connection === "unavailable" ? (
-          <p className="pointer-events-none text-sm text-destructive">Database unavailable. Reconnect from the dashboard.</p>
+          <p className="pointer-events-none text-sm text-muted-foreground">Sync paused. Checking for updates…</p>
         ) : !state ? (
           <p className="pointer-events-none text-sm text-muted-foreground">Connecting to the timer...</p>
         ) : hasTask ? (
@@ -200,7 +200,7 @@ function CompactView({ live, onExpand }: { live: LiveTimer; onExpand: () => void
   const state = live.state
   const session = sessionLabel(live)
   const display = timerDisplay(live)
-  const hasTask = Boolean(state?.taskId) && state?.status !== "idle"
+  const hasTask = live.connection === "open" && Boolean(state?.taskId) && state?.status !== "idle"
 
   return (
     <main

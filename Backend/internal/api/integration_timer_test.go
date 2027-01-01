@@ -211,3 +211,40 @@ func TestIntegrationTimerConflicts(t *testing.T) {
 		t.Fatal(now.raw)
 	}
 }
+
+func TestTimerLeaseExpiry(t *testing.T) {
+	h := newHarness(t)
+	token := h.register("lease")
+	post := func(route string, data any) resp { return h.do("POST", "/api/"+route, token, data) }
+	h.expect(post("tasks/day/start", nil), 200, "day")
+	ws := h.expect(post("workspaces", map[string]any{"name": "Focus"}), 201, "workspace")
+	task := h.expect(post("tasks", map[string]any{"title": "Test", "workspaceId": str(ws.body, "data", "workspace", "id")}), 201, "task")
+	id := str(task.body, "id")
+	running := h.expect(post("timer/start", map[string]any{"taskId": id}), 200, "start")
+	sid := str(running.body, "sessionId")
+	ctx := context.Background()
+	var minutes float64
+	if err := h.api.db.QueryRow(ctx, `SELECT extract(epoch from ("leaseUntil"-"startedAt"))/60 FROM task_sessions WHERE id=$1`, sid).Scan(&minutes); err != nil || minutes < 19.9 || minutes > 20.1 {
+		t.Fatal(minutes, err)
+	}
+	old := map[string]any{"expectedSessionId": sid}
+	h.expect(post("timer/heartbeat", old), 200, "renew")
+	if _, err := h.api.db.Exec(ctx, `UPDATE task_sessions SET "startedAt"=now()-interval '45 minutes',"leaseUntil"=now()-interval '25 minutes' WHERE id=$1`, sid); err != nil {
+		t.Fatal(err)
+	}
+	h.expect(post("timer/heartbeat", old), 409, "late renewal")
+	if err := h.api.expireDue(ctx); err != nil {
+		t.Fatal(err)
+	}
+	var status string
+	var spent, count int
+	err := h.api.db.QueryRow(ctx, `SELECT status,"actualDurationSeconds",(SELECT count(*) FROM daily_activities WHERE "taskId"=$1 AND type='SESSION_COMPLETED') FROM tasks WHERE id=$1`, id).Scan(&status, &spent, &count)
+	if err != nil || status != "ON_HOLD" || spent != 1200 || count != 1 {
+		t.Fatal(status, spent, count, err)
+	}
+	h.expect(post("timer/start", map[string]any{"taskId": id}), 200, "restart")
+	h.expect(post("timer/heartbeat", old), 409, "prior device")
+	if h.openSessions(t, id) != 1 {
+		t.Fatal("stale heartbeat changed new session")
+	}
+}

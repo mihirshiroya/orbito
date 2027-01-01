@@ -397,7 +397,7 @@ export function BoardView({ workspaceId }: { workspaceId?: string }) {
               style={[s.card, { backgroundColor: c.card }]}
             >
               <Text style={[s.label, { color: c.bad }]}>
-                {error || 'Offline'} · Try again
+                {error || 'Sync paused'} · Try again
               </Text>
             </Pressable>
           )}

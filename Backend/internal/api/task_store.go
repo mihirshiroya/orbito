@@ -260,8 +260,8 @@ func findActiveSession(ctx context.Context, q database.Querier, userID string) (
 
 func openSession(ctx context.Context, q database.Querier, userID, taskID string) error {
 	now := compat.Now()
-	_, err := q.Exec(ctx, `INSERT INTO task_sessions (id, "userId", "taskId", "startedAt", "createdAt", "updatedAt")
-		VALUES ($1, $2, $3, $4, $4, $4)`, newID(), userID, taskID, now)
+	_, err := q.Exec(ctx, `INSERT INTO task_sessions (id, "userId", "taskId", "startedAt", "createdAt", "updatedAt", "leaseUntil")
+		VALUES ($1, $2, $3, $4, $4, $4, (clock_timestamp() AT TIME ZONE 'UTC') + interval '20 minutes')`, newID(), userID, taskID, now)
 	return err
 }
 

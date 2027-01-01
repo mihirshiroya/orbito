@@ -157,6 +157,8 @@ export function createApi(origin: string, development = false) {
 
   // Scope concurrent reads by credential. Never coalesce writes or reuse
   // an in-flight read across a mutation boundary.
+  let blocked = false
+  let lost: (() => void) | undefined
   let serial = 0
   const reads = new Map<string, Promise<unknown>>()
   function request<T>(
@@ -166,6 +168,12 @@ export function createApi(origin: string, development = false) {
     method = 'GET',
   ): Promise<T> {
     if (method !== 'GET') {
+      if (
+        blocked &&
+        !path.startsWith('/api/auth/') &&
+        path !== '/api/timer/heartbeat'
+      )
+        return Promise.reject(new ApiError(0, 'Sync paused'))
       reads.clear()
       return send<T>(path, token, body, method).finally(() => reads.clear())
     }
@@ -219,12 +227,25 @@ export function createApi(origin: string, development = false) {
         )
       }
       return data
+    } catch (e) {
+      if (token && !(e instanceof ApiError)) lost?.()
+      throw e
     } finally {
       clearTimeout(timeout)
     }
   }
 
   return {
+    pauseWrites: (value: boolean) => {
+      blocked = value
+      if (value) reads.clear()
+    },
+    onDisconnect: (fn?: () => void) => {
+      lost = fn
+    },
+    heartbeat: (token: string, expectedSessionId: string) =>
+      request('/api/timer/heartbeat', token, { expectedSessionId }, 'POST'),
+    freshBoard: (token: string) => send<Board>('/api/tasks', token),
     timerUrl: url.origin + '/api/timer/events',
     report: async (token: string, month: string) =>
       (

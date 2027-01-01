@@ -112,9 +112,7 @@ function useSessionState() {
       }
     } catch (e) {
       if (!(e instanceof ApiError && rejectedRefresh(e.status)))
-        setError(
-          'Unable to connect to Orbito. Check your network and server configuration.',
-        )
+        setError('Sync paused. Retry to continue.')
     } finally {
       setLoading(false)
     }
@@ -122,6 +120,11 @@ function useSessionState() {
   useEffect(() => {
     void restore()
   }, [])
+  useEffect(() => {
+    if (!error || loading || !api) return
+    const retry = setTimeout(() => void restore(), 15000)
+    return () => clearTimeout(retry)
+  }, [error, loading])
   async function login(body: Login, register: boolean) {
     await store(await api!.login(body, register))
     await load()
@@ -189,10 +192,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   if (value.loading || value.error)
     return (
       <Screen>
-        <Feedback
-          kind={value.error ? 'error' : 'loading'}
-          message={value.error || 'Opening Orbito…'}
-        />
+        <Feedback kind="loading" message={value.error || 'Opening Orbito…'} />
         {value.error ? <Action title="Retry" onPress={value.restore} /> : null}
       </Screen>
     )

@@ -37,6 +37,9 @@
 !/packages/notes
 /packages/notes/*
 !/packages/notes/media.ts
+!/packages/timer
+/packages/timer/*
+!/packages/timer/link.ts
 
 node_modules
 .env*

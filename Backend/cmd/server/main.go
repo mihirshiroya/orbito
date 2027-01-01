@@ -150,6 +150,7 @@ func buildAPI(ctx context.Context, cfg *config.Config, log *slog.Logger) (*apiAp
 	srv := api.New(api.Deps{Config: cfg, DB: db, Cache: store, Mailer: mailer, Logger: log})
 
 	go cleanupExpiredTokens(ctx, db, log)
+	go srv.RunTimerExpiry(ctx)
 
 	return &apiApp{server: srv, close: func() {
 		store.Close()

@@ -162,7 +162,7 @@ export async function transition(
       )
     if (!open)
       await db.one(
-        'insert into task_sessions(id,"userId","taskId","startedAt","updatedAt") values($1,$2,$3,now(),now())',
+        `insert into task_sessions(id,"userId","taskId","startedAt","updatedAt","leaseUntil") values($1,$2,$3,now(),now(),(clock_timestamp() at time zone 'UTC') + interval '20 minutes')`,
         id(),
         user.id,
         t.id,
@@ -405,7 +405,7 @@ export function board(app: App) {
     })
     if (r.status === 'IN_PROGRESS') {
       await db.one(
-        'insert into task_sessions(id,"userId","taskId","startedAt","updatedAt") values($1,$2,$3,now(),now())',
+        `insert into task_sessions(id,"userId","taskId","startedAt","updatedAt","leaseUntil") values($1,$2,$3,now(),now(),(clock_timestamp() at time zone 'UTC') + interval '20 minutes')`,
         id(),
         user.id,
         t.id,

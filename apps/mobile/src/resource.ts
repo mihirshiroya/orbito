@@ -62,7 +62,7 @@ export function useResource<T>(
         setError(
           cached
             ? 'Read only · Last synced ' + new Date(cached.at).toLocaleString()
-            : 'Unable to load data. Check your connection.',
+            : 'Waiting to sync…',
         )
         if (focused.current && (!(e instanceof ApiError) || e.status >= 500))
           retry.current = setTimeout(refresh, 15000)
@@ -121,7 +121,7 @@ export function useResource<T>(
       setError(
         e instanceof ApiError
           ? e.message
-          : 'Save not confirmed. Refresh before trying again.',
+          : 'Save unconfirmed. Review after syncing.',
       )
       if (!(e instanceof ApiError)) {
         setOffline(true)

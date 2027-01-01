@@ -231,6 +231,12 @@ export function createApp(factory: (env: Env) => Connection = connect) {
     c.set('db', db)
     try {
       await conn.connect()
+      if (
+        uid &&
+        /^\/api\/(tasks|timer|analytics|workspaces)(\/|$)/.test(path)
+      ) {
+        await db.one('select orbito_expire_timer($1)', uid)
+      }
       if (write) await db.one('BEGIN')
       if (uid) {
         if (write)

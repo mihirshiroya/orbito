@@ -47,6 +47,19 @@ async function state(db: DB, uid: string) {
   }
 }
 export function timer(app: App, factory: (env: Env) => Connection) {
+  app.post('/api/timer/heartbeat', async (c) => {
+    const { db, user, body } = c.var
+    if (!body.expectedSessionId) fail(400, 'Session required')
+    const renewed = await db.one(
+      `update task_sessions set "leaseUntil"=(clock_timestamp() at time zone 'UTC') + interval '20 minutes'
+      where id=$1 and "userId"=$2 and "endedAt" is null and ("leaseUntil" is null or "leaseUntil">clock_timestamp() at time zone 'UTC') returning id`,
+      body.expectedSessionId,
+      user.id,
+    )
+    if (!renewed)
+      fail(409, 'Timer changed on another device. Refresh before trying again.')
+    return c.json({ ok: true })
+  })
   app.get('/api/timer', async (c) =>
     c.json(await state(c.var.db, c.var.user.id)),
   )
@@ -143,7 +156,10 @@ export class TimerHub {
             const conn = this.factory(this.env)
             try {
               await conn.connect()
-              const next = await state(new DB(conn), this.uid)
+              const db = new DB(conn)
+              if (last?.status === 'running')
+                await db.one('select orbito_expire_timer($1)', this.uid)
+              const next = await state(db, this.uid)
               if (
                 last &&
                 last.taskId === next.taskId &&

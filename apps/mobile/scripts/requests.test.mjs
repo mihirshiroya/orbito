@@ -72,3 +72,17 @@ test('note creation responses keep the folder revision with each server-assigned
     assert.deepEqual(result.folder, folder)
   }
 })
+
+test('paused client blocks writes, allows recovery reads and never replays', async (t) => {
+  const api = createApi('https://example.test')
+  const network = t.mock.method(globalThis, 'fetch', async () =>
+    Response.json({ tasks: [] }),
+  )
+  api.pauseWrites(true)
+  await assert.rejects(api.startDay('first'), { status: 0 })
+  await assert.rejects(api.taskAction('first', 'a', 'hold'), { status: 0 })
+  await api.freshBoard('first')
+  api.pauseWrites(false)
+  assert.equal(network.mock.callCount(), 1)
+  assert.equal(network.mock.calls[0].arguments[1].method, 'GET')
+})

@@ -19,7 +19,7 @@ For a shared web and mobile database, follow the [Neon cutover guide](../docs/ne
 2. Create or select a Neon database. To share existing accounts, tasks and notes,
    use the same database as the Go backend or migrate the existing data first.
    Use a backup or a Neon branch before upgrading an existing database.
-   The Worker expects all five migrations in `Backend/internal/database/migrations`.
+   The Worker expects all six migrations in `Backend/internal/database/migrations`.
    Run the [Goose CLI](https://github.com/pressly/goose) once from this folder
    using a direct PostgreSQL connection with TLS. These commands read the
    connection string from the environment.

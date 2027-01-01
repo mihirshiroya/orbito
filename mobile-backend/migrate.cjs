@@ -37,6 +37,7 @@ async function migrate() {
       "00003_app_settings.sql",
       "00004_preferences_and_day.sql",
       "00005_day_version.sql",
+      "00006_timer_lease.sql",
     ];
 
     for (const file of files) {

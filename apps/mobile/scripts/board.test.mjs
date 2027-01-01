@@ -158,6 +158,12 @@ test('racing devices cannot replace a running or restarted timer', async () => {
   await assert.rejects(api.confirmActive(t, first.taskId, first.id), {
     status: 409,
   })
+  await assert.rejects(api.heartbeat(t, first.id), { status: 409 })
+  assert.equal((await api.heartbeat(t, second.id)).ok, true)
+  assert.equal(
+    (await api.board(t)).activeSession.committedSeconds,
+    second.committedSeconds,
+  )
   await api.confirmActive(t, second.taskId, second.id)
   await assert.rejects(
     api.taskAction(t, first.taskId, 'hold', {

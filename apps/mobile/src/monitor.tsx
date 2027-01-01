@@ -116,7 +116,7 @@ export function Monitor({ children }: { children: ReactNode }) {
     },
     [listeners, cache, run],
   )
-  useTimerStream(signal)
+  const blocked = useTimerStream(signal)
   useEffect(() => {
     const sub = AppState.addEventListener('change', (state) => {
       if (state !== 'active') {
@@ -176,9 +176,7 @@ export function Monitor({ children }: { children: ReactNode }) {
         latest.current.sessionId === timer.sessionId &&
         latest.current.committedSeconds === timer.committedSeconds
       )
-        setError(
-          'Could not pause this task. Check your connection and try again.',
-        )
+        setError('Could not pause this task. Refresh before trying again.')
     } finally {
       setBusy(false)
     }
@@ -186,7 +184,7 @@ export function Monitor({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     setDeadline(undefined)
-    if (!timer || !matches || busy || writing) return
+    if (blocked || !timer || !matches || busy || writing) return
     const at = checkAt(
       timer,
       minutes,
@@ -209,7 +207,7 @@ export function Monitor({ children }: { children: ReactNode }) {
       clearTimeout(show)
       clearTimeout(hold)
     }
-  }, [timer, minutes, ack, matches, busy, writing, error, pause])
+  }, [timer, minutes, ack, matches, busy, writing, error, pause, blocked])
   async function confirm() {
     if (!timer?.sessionStartedAt || !timer.taskId || busy || !matches) return
     const { sessionId, taskId } = timer
@@ -246,28 +244,40 @@ export function Monitor({ children }: { children: ReactNode }) {
   return (
     <BoardContext.Provider value={listeners}>
       {children}
-      {timer && matches && deadline !== undefined && !writing && !busy && (
+      {blocked && (
         <Modal visible animationType="fade" onRequestClose={() => {}}>
-          <Screen title="Focus check-in">
-            <Card>
-              <View style={{ gap: 16 }}>
-                <Heading>Still working on {timer.taskTitle}?</Heading>
-                {error ? (
-                  <Body>{error}</Body>
-                ) : (
-                  <Countdown key={deadline} deadline={deadline} />
-                )}
-                <Action
-                  title="Keep working"
-                  onPress={confirm}
-                  disabled={busy}
-                />
-                <Action title="Pause task" onPress={pause} busy={busy} />
-              </View>
-            </Card>
+          <Screen title="Sync paused">
+            <Body>Checking for updates…</Body>
           </Screen>
         </Modal>
       )}
+      {!blocked &&
+        timer &&
+        matches &&
+        deadline !== undefined &&
+        !writing &&
+        !busy && (
+          <Modal visible animationType="fade" onRequestClose={() => {}}>
+            <Screen title="Focus check-in">
+              <Card>
+                <View style={{ gap: 16 }}>
+                  <Heading>Still working on {timer.taskTitle}?</Heading>
+                  {error ? (
+                    <Body>{error}</Body>
+                  ) : (
+                    <Countdown key={deadline} deadline={deadline} />
+                  )}
+                  <Action
+                    title="Keep working"
+                    onPress={confirm}
+                    disabled={busy}
+                  />
+                  <Action title="Pause task" onPress={pause} busy={busy} />
+                </View>
+              </Card>
+            </Screen>
+          </Modal>
+        )}
     </BoardContext.Provider>
   )
 }

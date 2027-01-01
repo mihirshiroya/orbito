@@ -8,6 +8,7 @@ import type { AppDispatch } from "../store"
 import { fetchTasks, type TasksRootState } from "../store/slices/taskSlice"
 import { DESKTOP_EVENTS, desktopStatusKey, notify, preferencesKey, updateTray } from "./desktop-api"
 import { errorMessage, isTauri, listen } from "./tauri"
+import { writesPaused } from "../lib/write-gate"
 import { timerAction, timerStore, useTimer, type LiveTimer } from "./timer-store"
 import type { DesktopPreferences, TimerAction, TrayStatus } from "./types"
 
@@ -54,8 +55,9 @@ function Bridge() {
     const unlisteners = [
       listen<string>(DESKTOP_EVENTS.action, (name) => {
         const action = ACTIONS[name]
-        if (!action) return
+        if (!action || writesPaused()) return
         timerAction(action).catch((error) => {
+          if (writesPaused()) return
           void notify("Timer", errorMessage(error, "The timer action failed."))
         })
       }),
@@ -100,7 +102,7 @@ function trayStatusFor(live: LiveTimer, isAuthenticated: boolean): TrayStatus {
     return { label: "Sign in to use the timer", tooltip: "Notch Buddy", running: false, hasTask: false }
   }
   if (live.connection === "unavailable") {
-    return { label: "Database unavailable", tooltip: "Notch Buddy: database unavailable", running: false, hasTask: false }
+    return { label: "Sync paused", tooltip: "Checking for updates…", running: false, hasTask: false }
   }
   if (!state || state.status === "idle" || !state.taskId) {
     return { label: "No active task", tooltip: "Notch Buddy", running: false, hasTask: false }

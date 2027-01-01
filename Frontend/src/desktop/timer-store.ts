@@ -1,4 +1,5 @@
 import { useEffect, useState, useSyncExternalStore } from "react"
+import { writesPaused,connectionLost } from "../lib/write-gate"
 import { API_BASE_URL } from "../lib/api-origin"
 import { refreshSession, isSessionRejected } from "../api/session"
 import type { TimerAction, TimerState } from "./types"
@@ -76,11 +77,13 @@ function connect() {
   })
   es.addEventListener("completed", (event) => {
     const state = parse(event)
-    if (state) completedListeners.forEach((listener) => listener(state))
+    if (source === es && state && !writesPaused()) completedListeners.forEach((listener) => listener(state))
   })
-  es.addEventListener("unavailable", () => emit({ connection: "unavailable" }))
+  es.addEventListener("unavailable", () => { if (source === es) emit({ connection: "unavailable" }) })
 
   es.onerror = () => {
+    if (source !== es) return
+    emit({ connection: "unavailable" })
     // CONNECTING means the browser is already retrying (network blip or
     // backend restart). CLOSED means the server refused, usually a 401 from
     // an expired access token.
@@ -154,6 +157,7 @@ export const timerStore = {
 
 /** Performs a timer action on the backend; every window updates via SSE. */
 export async function timerAction(action: TimerAction, body: Record<string, unknown> = {}): Promise<TimerState> {
+  if (writesPaused() || snapshot.connection !== "open") throw new Error("Sync paused")
   const observed = snapshot.state
   if (action === "toggle" && !observed) throw new Error("Wait for the timer to reconnect.")
   const expected = {
@@ -161,13 +165,18 @@ export async function timerAction(action: TimerAction, body: Record<string, unkn
     expectedSessionId: observed?.sessionId ?? "",
     ...(observed?.status === "paused" && !body.taskId ? { taskId: observed.taskId, expectedTimerTaskVersion: observed.taskVersion } : {}),
   }
-  const send = () =>
-    fetch(`${API_BASE_URL}/timer/${action}`, {
+  const send = () => {
+    if (writesPaused()) throw new Error("Sync paused")
+    return fetch(`${API_BASE_URL}/timer/${action}`, {
       method: "POST",
       credentials: "include",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ ...body, ...expected }),
+    }).catch(() => {
+      connectionLost()
+      throw new Error("Sync paused")
     })
+  }
 
   let response = await send()
   if (response.status === 401 && allowRefresh && (await refreshSession()).ok) {
@@ -198,7 +207,7 @@ export interface LiveTimer {
 export function useTimer({ enabled = true }: { enabled?: boolean } = {}): LiveTimer {
   const current = useSyncExternalStore(timerStore.subscribe, timerStore.getSnapshot)
   const [now, setNow] = useState(() => Date.now())
-  const isRunning = current.state?.status === "running"
+  const isRunning = !writesPaused() && current.connection === "open" && current.state?.status === "running"
 
   useEffect(() => {
     if (!enabled) return

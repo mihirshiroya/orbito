@@ -183,7 +183,7 @@ func (s *Server) Routes() http.Handler {
 	r.With(taskLimit, s.authenticate).Patch("/api/preferences", s.preferences)
 	r.Route("/api/tasks", func(r chi.Router) {
 		// Task writes change task lists, workspace contents and every analytics view.
-		r.Use(taskLimit, s.authenticate, s.cache.InvalidateOn(cache.NS("tasks"), cache.NS("workspaces"), cache.NS("analytics")), s.notifyTimer)
+		r.Use(taskLimit, s.authenticate, s.expireTimer, s.cache.InvalidateOn(cache.NS("tasks"), cache.NS("workspaces"), cache.NS("analytics")), s.notifyTimer)
 		r.Post("/day/start", s.setDay(true))
 		r.Post("/day/end", s.setDay(false))
 		r.Post("/day/habits", s.saveHabitReview)
@@ -208,7 +208,7 @@ func (s *Server) Routes() http.Handler {
 
 	r.Route("/api/workspaces", func(r chi.Router) {
 		// Deleting/renaming a workspace also affects its tasks and analytics.
-		r.Use(taskLimit, s.authenticate, s.cache.InvalidateOn(cache.NS("workspaces"), cache.NS("tasks"), cache.NS("analytics")), s.notifyTimer)
+		r.Use(taskLimit, s.authenticate, s.expireTimer, s.cache.InvalidateOn(cache.NS("workspaces"), cache.NS("tasks"), cache.NS("analytics")), s.notifyTimer)
 		cached := s.cache.Response(cache.NS("workspaces"), 300*time.Second)
 
 		r.With(cached).Get("/", s.getWorkspaces)
@@ -219,7 +219,8 @@ func (s *Server) Routes() http.Handler {
 	})
 
 	r.Route("/api/timer", func(r chi.Router) {
-		r.Use(taskLimit, s.authenticate)
+		r.Use(taskLimit, s.authenticate, s.expireTimer)
+		r.Post("/heartbeat", s.heartbeat)
 		r.Get("/", s.getTimer)
 		// The SSE stream is kept outside the cache middleware so nothing
 		// buffers or wraps its writer.
@@ -234,7 +235,7 @@ func (s *Server) Routes() http.Handler {
 	})
 
 	r.Route("/api/analytics", func(r chi.Router) {
-		r.Use(taskLimit, s.authenticate)
+		r.Use(taskLimit, s.authenticate, s.expireTimer)
 		// Analytics include "now"-relative values, so keep the TTL short; task
 		// and workspace writes also invalidate this namespace immediately.
 		cached := s.cache.Response(cache.NS("analytics"), 30*time.Second)

@@ -11,6 +11,7 @@ import { useDispatch, useSelector, useStore } from "react-redux"
 import { useCallback, useEffect, useMemo } from "react"
 import type { TintKey, IconKey } from "../../components/Ui/project-data"
 import { refreshSession } from "../../api/session"
+import { writesPaused, connectionLost } from "../../lib/write-gate"
 import { API_ORIGIN } from "../../lib/api-origin"
 
 /* -------------------------------------------------------------------------- */
@@ -281,13 +282,19 @@ async function request<T>(
   init?: RequestInit,
   retried = false
 ): Promise<T> {
+  if (init?.method && init.method !== "GET" && writesPaused()) throw new Error("Sync paused")
   const response = await fetch(`${base}${path}`, {
     credentials: "include",
+    signal: AbortSignal.timeout(20000),
     ...init,
     headers: {
       "Content-Type": "application/json",
       ...(init?.headers ?? {}),
     },
+  }).catch((error) => {
+    if (init?.signal?.aborted) throw error
+    connectionLost()
+    throw new Error("Sync paused")
   })
 
   if (response.status === 401 && !retried) {
@@ -1571,6 +1578,7 @@ export function useTaskTimerEngine() {
       engineInterval = setInterval(() => {
         // The native check-in window remains answerable while the dashboard
         // is hidden. Never defer its deadline based on document visibility.
+        if (writesPaused()) return
         dispatch(timerTick())
         void dispatch(autoHoldIfExpired())
       }, 1000)

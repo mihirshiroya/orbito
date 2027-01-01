@@ -1,13 +1,14 @@
 // src/api/config.ts
 import axios, {
   type AxiosInstance,
-  type AxiosRequestConfig,
+
   type AxiosResponse,
 } from "axios";
 import { toast, getErrorMessage } from "../lib/toast";
 import { store } from "../store";
 import { clearAuth } from "../store/slices/authSlice";
 import { refreshSession, isSessionRejected } from "./session";
+import { connectionLost, writesPaused } from "../lib/write-gate";
 import { API_BASE_URL } from "../lib/api-origin";
 
 const AUTH_ENDPOINTS =
@@ -23,7 +24,10 @@ const api: AxiosInstance = axios.create({
 });
 
 api.interceptors.request.use(
-  (config: AxiosRequestConfig) => {
+  (config) => {
+    if (writesPaused() && config.method !== "get" && !AUTH_ENDPOINTS.test(config.url || "")) {
+      throw new axios.CanceledError("Sync paused")
+    }
     return config;
   },
   (error) => Promise.reject(error)
@@ -49,6 +53,7 @@ const endSession = () => {
 api.interceptors.response.use(
   (response: AxiosResponse) => response,
   async (error) => {
+    if (axios.isCancel(error)) return Promise.reject(error)
     const originalRequest = error.config || {};
     const isAuthEndpoint = AUTH_ENDPOINTS.test(originalRequest.url || "");
 
@@ -77,7 +82,8 @@ api.interceptors.response.use(
     // friendly, specific string from error.response.data.message.
     const friendly = getErrorMessage(error);
     if (!error.response) {
-      error.response = { data: { message: friendly } };
+      if (!isAuthEndpoint) connectionLost()
+      error.response = { data: { message: "Sync paused" } };
     } else if (typeof error.response.data !== "object" || error.response.data === null) {
       error.response.data = { message: friendly };
     } else if (!error.response.data.message) {
@@ -86,9 +92,9 @@ api.interceptors.response.use(
 
     // Auth form errors are shown by the form itself with a clearer title;
     // 401s elsewhere are handled by the refresh flow above.
-    const isSilent = error.response?.status === 401 || isAuthEndpoint;
+    const isSilent = !error.response?.status || error.response?.status === 401 || isAuthEndpoint;
     if (!isSilent) {
-      toast.error(error.response?.status ? "Request failed" : "Connection problem", {
+      toast.error("Request failed", {
         description: friendly,
       });
     }

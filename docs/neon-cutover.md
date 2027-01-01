@@ -13,7 +13,7 @@ An already open screen may still need to refresh.
 1. Pause running tasks and stop writes on both clients during cutover. Back up
    local PostgreSQL and create a Neon recovery branch. Keep the original
    database read-only after cutover. Rehearse on a separate Neon branch first.
-2. Verify both databases have the five Orbito Goose migrations under
+2. Verify both databases have the six Orbito Goose migrations under
    `Backend/internal/database/migrations`. Use a trusted source only. The import
    copies all users' data, including password hashes for new accounts.
 3. On a machine with access to both databases and Go 1.26, inject
@@ -77,7 +77,7 @@ of those new changes.
 
 ## Cross-device timer verification
 
-Apply migration 00005_day_version.sql before deploying the APIs. It preserves
+Apply migrations `00005_day_version.sql` and `00006_timer_lease.sql` before deploying either API. The first preserves
 the existing day status and initializes each user's version to zero. Start Day
 and End Day increment that version only when the status changes. Updated clients
 send the version they observed, so an old request cannot close a reopened day.
@@ -105,6 +105,24 @@ timers. Importing data once does not connect that installation to Neon.
    the new timer continues. End the day from a current board and verify the
    active session closes on both devices.
 
-The 30-second response window runs on connected clients. If all clients are
-offline or suspended, the database has no background scheduler to close the
-session at the deadline. A resumed client checks elapsed time on reconnect.
+## Offline timers
+
+Deploy the APIs and updated clients together. New sessions expire after 20
+minutes unless a connected client renews them. Older clients cannot renew.
+Sessions already open during migration acquire a deadline on the first
+heartbeat from an updated client.
+
+- A connected client sends a session-specific heartbeat at first observation
+  and every 15 minutes while running. This leaves five minutes for retries.
+  It never answers a focus check-in. The 30-second check-in window still
+  applies while a client is connected.
+- A stream failure or 20 seconds without frames pauses interactions. Recovery
+  fetches the board before renewing the current session and releasing writes.
+  User actions are never queued for replay. Check the refreshed board if a
+  request was in flight when the connection dropped.
+- Any connected device on the same account can keep the session running.
+  If every client disconnects, the last server deadline caps recorded time.
+  The Go server checks due sessions every minute. With only the Worker
+  running, expiry is applied on the next timer, board or analytics request
+  or active timer stream refresh. The database closes at the original cutoff
+  even if that request arrives later. Reconnection never restarts a held task.
